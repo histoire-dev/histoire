@@ -23,8 +23,7 @@ module.exports = {
       // or purging a precompiled v4 sheet imported by a consumer like Nuxt.
       // Order statements must not declare generic names either: layer names are
       // global, so declaring them first would reorder a story's own layers.
-      const names = layer.params.split(',').map(name => name.trim())
-        .filter(name => layer.nodes || !genericLayers.has(name))
+      const names = layer.params.split(',').map(name => name.trim()).filter(name => layer.nodes || !genericLayers.has(name))
       if (!names.length) {
         layer.remove()
         return
