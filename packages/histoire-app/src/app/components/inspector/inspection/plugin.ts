@@ -66,7 +66,7 @@ function setupInspection(api: WorkbenchPluginApi, session: HistoireSession, curr
       remove = undefined
     }
     if (canPick && !removeTool) {
-      removeTool = api.canvas.addTool({ id: 'pick', label: 'Pick element', icon: 'cursor-1', cursor: 'crosshair', available: context => typeof context.canvas.viewportToFrame === 'function', onPointerUp: (event, context) => void picker.pick(event, context), onCancel: picker.cancel, onDeactivate: picker.cancel })
+      removeTool = api.canvas.addTool({ id: 'pick', label: 'Pick element', icon: 'target', cursor: 'crosshair', available: context => typeof context.canvas.viewportToFrame === 'function', onPointerUp: (event, context) => void picker.pick(event, context), onCancel: picker.cancel, onDeactivate: picker.cancel })
     }
     else if (!canPick && removeTool) {
       picker.cancel()
