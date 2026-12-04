@@ -91,8 +91,9 @@ textarea.histoire-control-field { resize: vertical; }
   max-height: var(--histoire-icon-button-size, var(--histoire-control-height, 32px));
   padding: 0;
 }
-.histoire-switch-input { appearance: none; display: block; flex: none; width: 36px; height: 20px; margin: 0; border: 0; border-radius: 12px; background: var(--histoire-control-resolved-border); cursor: pointer; }
-.histoire-switch-input::before { content: ''; display: block; width: 16px; height: 16px; margin: 2px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .14); transition: transform 120ms ease-out; }
+/* Anchor the thumb to the track so Firefox cannot collapse its top margin. */
+.histoire-switch-input { appearance: none; position: relative; display: block; flex: none; width: 36px; height: 20px; margin: 0; border: 0; border-radius: 12px; background: var(--histoire-control-resolved-border); cursor: pointer; }
+.histoire-switch-input::before { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .14); transition: transform 120ms ease-out; }
 .histoire-switch-input:checked { background: var(--histoire-control-resolved-accent); }
 .histoire-switch-input:checked::before { transform: translateX(16px); }
 .histoire-switch-input:focus-visible { outline: 2px solid var(--histoire-control-resolved-accent); outline-offset: 3px; }
