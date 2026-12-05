@@ -11,6 +11,7 @@ import { createCanvasFrames, provideCanvas } from '../../../histoire-app/src/app
 import { provideExtensionHost } from '../../../histoire-app/src/app/composables/extensions.js'
 import { registerPluginShortcuts } from '../../../histoire-app/src/app/extensions/shortcuts.js'
 import { createCanvasStore } from '../../../histoire-app/src/app/stores/canvas.js'
+import { createStoryCanvasViews, provideStoryCanvasViews } from '../../../histoire-app/src/app/stores/story-canvas-views.js'
 import { createShortcutRegistry, provideShortcutRegistry } from '../../../histoire-app/src/app/util/shortcuts.js'
 import { sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
 import { createTestWorkbenchHost, pluginEntry } from '../../../histoire/src/node/__tests__/utils/workbench-extensions.js'
@@ -44,6 +45,7 @@ async function fixture(setup: (api: WorkbenchPluginApi) => void, arrange = 'grid
   const stopShortcuts = registerPluginShortcuts(workbench, shortcuts, () => {})
   const Host = defineComponent(() => {
     provideCanvas(canvas, frames)
+    provideStoryCanvasViews(createStoryCanvasViews())
     provideExtensionHost(workbench)
     provideShortcutRegistry(shortcuts)
     return () => h('div', { class: 'toolbar-test-host histoire-canvas-viewport' }, h(CanvasToolbar, { arrange }, slots))

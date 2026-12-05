@@ -8,6 +8,7 @@ import CanvasToolbar from '../../../../histoire-app/src/app/components/canvas/to
 import ScreenshotPopover from '../../../../histoire-app/src/app/components/canvas/toolbar/ScreenshotPopover.vue'
 import { createCanvasFrames, provideCanvas } from '../../../../histoire-app/src/app/composables/canvas-settings.js'
 import { createCanvasStore } from '../../../../histoire-app/src/app/stores/canvas.js'
+import { createStoryCanvasViews, provideStoryCanvasViews } from '../../../../histoire-app/src/app/stores/story-canvas-views.js'
 import { sourceFixture } from '../../../../histoire-sdk/src/__tests__/fixtures/session.js'
 import { toolbarGeometry } from './toolbar-geometry.js'
 
@@ -31,6 +32,7 @@ export async function toolbarFixture(options: {
   const Host = defineComponent({
     setup() {
       provideCanvas(canvas, frames)
+      provideStoryCanvasViews(createStoryCanvasViews())
       return () => h('div', { class: 'toolbar-test-host histoire-canvas-viewport', onWheel: wheel, onPointerdown: pointer }, h(CanvasToolbar, { arrange: arrange.value, onArrange: arrangement }, {
         screenshot: (slot: { open: string | null, setOpen: (value: string | null) => void }) => h(ScreenshotPopover, { 'storyId': 'a:b', 'variantId': 'c', 'open': screenshotOpen.value === undefined ? slot.open : screenshotOpen.value, 'trigger': screenshotTrigger.value, 'onUpdate:open': slot.setOpen }),
       }))
