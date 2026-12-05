@@ -1,3 +1,62 @@
+## v1.0.0-beta.3
+
+[compare changes](https://github.com/Akryum/histoire/compare/v1.0.0-beta.2...v1.0.0-beta.3)
+
+### 🚀 Enhancements
+
+- **marketplace:** Refresh the official catalog independently ([17ed1066](https://github.com/Akryum/histoire/commit/17ed1066))
+- **dev:** Honor configured server.port and server.host ([#856](https://github.com/Akryum/histoire/pull/856))
+- **canvas:** Remount a frame's story to replay mount animations ([#864](https://github.com/Akryum/histoire/pull/864))
+- **canvas:** Add story layout width, height and padding ([#862](https://github.com/Akryum/histoire/pull/862))
+
+### 🩹 Fixes
+
+- **ci:** Stabilize workflow test gates ([84590990](https://github.com/Akryum/histoire/commit/84590990))
+- **docs:** Use Histoire primary colors in VitePress ([5ad34f8d](https://github.com/Akryum/histoire/commit/5ad34f8d))
+- **ci:** Bound Playwright browser installs ([003ad860](https://github.com/Akryum/histoire/commit/003ad860))
+- **build:** Bundle Vue template assets ([3dba22a6](https://github.com/Akryum/histoire/commit/3dba22a6))
+- **collect:** Provide blob URLs during story collection ([0140f4e1](https://github.com/Akryum/histoire/commit/0140f4e1))
+- **vue:** Skip local values in implicit story state ([18c86000](https://github.com/Akryum/histoire/commit/18c86000))
+- **vue:** Expose full setupApp callback types ([47678b3b](https://github.com/Akryum/histoire/commit/47678b3b))
+- **vue:** Replace RouterLink fallback without warning ([903727fc](https://github.com/Akryum/histoire/commit/903727fc))
+- **ci:** Use Azure APT mirror for WebKit ([04211d42](https://github.com/Akryum/histoire/commit/04211d42))
+- **ci:** Stabilize browser tests and APT installs ([986f602a](https://github.com/Akryum/histoire/commit/986f602a))
+- **browser:** Allow slow Chromium setup ([24137dd4](https://github.com/Akryum/histoire/commit/24137dd4))
+- **dev:** Keep the host name in the public origin ([#857](https://github.com/Akryum/histoire/pull/857))
+- **test:** Ignore Vitest reachable only through NODE_PATH ([#858](https://github.com/Akryum/histoire/pull/858))
+- **dev:** Preserve rapid config saves during restarts ([40c99b52](https://github.com/Akryum/histoire/commit/40c99b52))
+- **dev:** Keep the runtime on HTTP when a plugin enables server.https asynchronously ([#861](https://github.com/Akryum/histoire/pull/861))
+- **protocol:** Accept additive source configuration ([ef00dd4f](https://github.com/Akryum/histoire/commit/ef00dd4f))
+- **canvas:** Align auto-fit grid and matrix cards ([8dbb61cf](https://github.com/Akryum/histoire/commit/8dbb61cf))
+- **ui:** Space menu items consistently ([22f67bae](https://github.com/Akryum/histoire/commit/22f67bae))
+- **style:** Stop declaring generic Tailwind layer names ([#866](https://github.com/Akryum/histoire/pull/866))
+- **vite:** Keep the workspace root in server.fs.allow ([#865](https://github.com/Akryum/histoire/pull/865))
+- **ui:** Distinguish the Pick element tool icon ([c41f0701](https://github.com/Akryum/histoire/commit/c41f0701))
+- **controls:** Center switch thumb in Firefox ([5e8ed9e6](https://github.com/Akryum/histoire/commit/5e8ed9e6))
+- **test:** Pin marketplace update tests to the bundled official catalog ([3c7ba459](https://github.com/Akryum/histoire/commit/3c7ba459))
+
+### 📖 Documentation
+
+- **guide:** Clarify Histoire usage ([1d197409](https://github.com/Akryum/histoire/commit/1d197409))
+- **guide:** Move maintainer material out of guides ([b808cd9c](https://github.com/Akryum/histoire/commit/b808cd9c))
+- **guide:** Remove obsolete section anchors ([2bc00c83](https://github.com/Akryum/histoire/commit/2bc00c83))
+
+### ✅ Tests
+
+- **ci:** Stabilize browser integration checks ([306f6699](https://github.com/Akryum/histoire/commit/306f6699))
+- **embed:** Wait for rendered dynamic source ([e5f926c7](https://github.com/Akryum/histoire/commit/e5f926c7))
+- **embed:** Normalize fixture paths on Windows ([#863](https://github.com/Akryum/histoire/pull/863))
+
+### 🤖 CI
+
+- Deduplicate and shard test workflows ([#859](https://github.com/Akryum/histoire/pull/859))
+- Balance slow test shards ([#860](https://github.com/Akryum/histoire/pull/860))
+
+### ❤️ Contributors
+
+- Guillaume Chau ([@Akryum](http://github.com/Akryum))
+- Hugo ATTAL ([@hugoattal](http://github.com/hugoattal))
+
 ## v1.0.0-beta.2
 
 [compare changes](https://github.com/Akryum/histoire/compare/v1.0.0-beta.1...v1.0.0-beta.2)

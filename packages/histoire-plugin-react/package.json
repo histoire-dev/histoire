@@ -1,7 +1,7 @@
 {
   "name": "@histoire/plugin-react",
   "type": "module",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "description": "Histoire plugin for React 18/19 stories",
   "license": "MIT",
   "repository": {
