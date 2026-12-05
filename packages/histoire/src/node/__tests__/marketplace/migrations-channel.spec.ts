@@ -19,7 +19,8 @@ it('keeps update metadata bundled with consent off and validates requests before
   await inventoryPackage(root, percy.name, '1.0.0-beta.0')
   const fixture = uiChannelFixture()
   onTestFinished(() => fixture.channel.close())
-  registerMigrationHandlers({ root, mode: 'dev' } as Context, fixture.channel, () => true)
+  // Pin the bundled catalog: the hosted feed lags until the release is published.
+  registerMigrationHandlers({ root, mode: 'dev', config: { plugins: [], marketplace: { refreshOfficialCatalog: false } } } as Context, fixture.channel, () => true)
   await fixture.request('histoire:ui:marketplace-update-detail', { requestId: 'invalid', id: '../secret', prefs })
   expect(fixture.client.send).toHaveBeenLastCalledWith('histoire:ui:marketplace-update-detail-result', { requestId: 'invalid', error: { code: 'invalid', message: 'Invalid plugin update request' } })
   await fixture.request('histoire:ui:marketplace-update-detail', { requestId: 'bundled', id: percy.name, prefs })

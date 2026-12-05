@@ -60,7 +60,8 @@ describe('inventory catalog registry integration', () => {
     const { root } = await inventoryProject()
     const id = percy.name
     await inventoryPackage(root, id, '1.0.0-beta.0')
-    const ctx = { root, mode: 'dev', config: { plugins: [{ name: id }] } } as Context
+    // Pin the bundled catalog: the hosted feed lags until the release is published.
+    const ctx = { root, mode: 'dev', config: { plugins: [{ name: id }], marketplace: { refreshOfficialCatalog: false } } } as Context
     ctx.pluginInventory = (await createPluginInventory(ctx)).rows
     const fixture = uiChannelFixture()
     onTestFinished(() => fixture.channel.close())
