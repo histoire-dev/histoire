@@ -18,7 +18,7 @@
     "lint:fix": "eslint . --fix --cache",
     "build": "pnpm run -r --filter \"./packages/**\" --filter \"./examples/plugin-reference\" build",
     "watch": "pnpm run build && pnpm run -r --parallel --filter \"./packages/**\" watch",
-    "test": "pnpm run build && pnpm run -r --parallel --filter \"./packages/**\" test",
+    "test": "pnpm run build && pnpm run -r --workspace-concurrency 4 --filter \"./packages/**\" test",
     "test:dev": "pnpm run -r --parallel --filter \"./packages/**\" test:dev",
     "test:examples": "pnpm run -r --workspace-concurrency 1 --filter \"./examples/vue**\"  test:examples",
     "test:examples:all": "pnpm run -r --workspace-concurrency 1 --filter \"./examples/**\" test:examples",
