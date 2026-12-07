@@ -77,7 +77,7 @@ h1 { max-width: 900px; margin: 0 auto; border: 0; padding: 0; color: var(--h-tex
 .install b { flex: none; font-size: 11px; color: var(--h-muted); }
 .stage { position: relative; margin: 56px auto 0; max-width: 1280px; }
 .stage::before { content: ''; position: absolute; inset: -40px 5% auto; height: 70%; z-index: 0; pointer-events: none; background: radial-gradient(50% 60% at 50% 40%, var(--h-accent-soft), transparent 75%); filter: blur(30px); }
-.window { position: relative; z-index: 1; overflow: hidden; border: 1px solid var(--h-border); border-radius: var(--h-radius-panel); background: var(--h-surface); box-shadow: var(--h-shadow-panel), 0 40px 120px -40px rgb(16 185 129 / .35); }
+.window { position: relative; z-index: 1; overflow: hidden; border: 1px solid var(--h-border); border-radius: 28px; background: var(--h-surface); box-shadow: var(--h-shadow-panel), 0 40px 120px -40px rgb(16 185 129 / .35); }
 .bar { display: flex; align-items: center; gap: 6px; padding: 0 14px; height: 38px; border-bottom: 1px solid var(--h-border); background: var(--h-chip); }
 .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--h-border); }
 .url { flex: 1; margin: 0 12px; padding: 3px 12px; border-radius: 6px; background: var(--h-surface); font: 12px var(--h-mono); color: var(--h-muted); text-align: center; }

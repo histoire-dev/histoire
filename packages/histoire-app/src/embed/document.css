@@ -5,10 +5,6 @@ html, body {
   width: 100%;
   height: 100%;
 }
-/* This document only hosts Histoire chrome (controls, explorer); story content renders in separate sandbox documents. Supporting both schemes keeps the frame transparent in a dark host; a light-only document gets an opaque white backdrop there. */
-html {
-  color-scheme: light dark;
-}
 body {
   margin: 0;
   overflow: hidden;

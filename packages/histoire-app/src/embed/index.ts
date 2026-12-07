@@ -16,6 +16,11 @@ export function bootstrapEmbedSource() {
 
 /** Explicit document bootstrap: data bridge plus exact-parent handshake, no story imports. */
 export function bootstrapEmbedDocument() {
+  // This document only hosts Histoire chrome (controls, explorer); story content renders in separate sandbox documents.
+  // Supporting both schemes keeps the frame transparent in a dark host, as a light-only document gets an opaque white backdrop there.
+  // Set here rather than in document.css: the built stylesheet is shared with story sandbox documents, where a scheme that differs from
+  // the host's paints an opaque backdrop behind the story.
+  document.documentElement.style.colorScheme = 'light dark'
   const sourceConnection = bootstrapEmbedSource()
   if (new URL(window.location.href).searchParams.get('view') === 'embed') {
     const lifecycle = createEmbedDocumentLifecycle(window)
