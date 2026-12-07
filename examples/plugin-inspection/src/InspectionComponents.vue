@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { HistoireComponentInspection, HistoireComponentTreeInspection, HistoireReadonly } from '@histoire/protocol'
 import { HstButton } from '@histoire/controls/vue'
+import { WorkbenchEmptyState } from '@histoire/plugin-kit/vue'
 import { computed } from 'vue'
-import WorkbenchEmptyState from '../../shell/WorkbenchEmptyState.vue'
 
 const props = defineProps<{
   /** Detached tree belonging to the current actor. */
@@ -15,19 +15,24 @@ const props = defineProps<{
   running: boolean
 }>()
 const emit = defineEmits<{ select: [id: string] }>()
+/** Safe details as shown text; read through a plain shape so the deeply readonly type is not instantiated. */
+const detailsText = computed(() => {
+  const details = props.details as unknown as { props: unknown, state?: unknown } | undefined
+  return details ? JSON.stringify({ props: details.props, ...(details.state ? { state: details.state } : {}) }, null, 2) : ''
+})
 /** Parent labels preserve hierarchy without exposing runtime instances. */
 const labels = computed(() => new Map(props.tree.nodes.map(node => [node.id, node.name])))
 </script>
 
 <template>
-  <section aria-label="Components" class="htw:px-pane-gutter htw:pb-pane-gutter">
-    <h3 class="htw:text-text">
+  <section aria-label="Components" class="histoire-inspection-block">
+    <h3>
       Components
     </h3>
-    <p v-if="tree.coverage === 'partial'" class="htw:text-muted">
+    <p v-if="tree.coverage === 'partial'" class="histoire-inspection-muted">
       Partial coverage: {{ tree.limitations.join(', ') }}
     </p>
-    <p v-if="tree.truncated || tree.omittedCount" class="htw:text-muted">
+    <p v-if="tree.truncated || tree.omittedCount" class="histoire-inspection-muted">
       Some components were omitted
     </p>
     <WorkbenchEmptyState v-if="!tree.nodes.length" icon="search" title="No components" />
@@ -37,12 +42,12 @@ const labels = computed(() => new Map(props.tree.nodes.map(node => [node.id, nod
           {{ node.name }}
         </HstButton>
         <span v-else>{{ node.name }}</span>
-        <span v-if="node.parentId" class="htw:text-muted"> in {{ labels.get(node.parentId) }}</span>
+        <span v-if="node.parentId" class="histoire-inspection-muted"> in {{ labels.get(node.parentId) }}</span>
       </li>
     </ul>
     <section v-if="details" aria-label="Component details">
       <h4>Component details</h4>
-      <pre class="htw:overflow-auto htw:whitespace-pre-wrap">{{ JSON.stringify({ props: details.props, ...(details.state ? { state: details.state } : {}) }, null, 2) }}</pre>
+      <pre class="histoire-inspection-pre">{{ detailsText }}</pre>
     </section>
   </section>
 </template>

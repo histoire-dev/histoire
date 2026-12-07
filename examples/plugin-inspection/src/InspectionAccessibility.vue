@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { HistoireAccessibilityInspection, HistoireReadonly } from '@histoire/protocol'
-import WorkbenchEmptyState from '../../shell/WorkbenchEmptyState.vue'
+import { WorkbenchEmptyState } from '@histoire/plugin-kit/vue'
 
 defineProps<{
   /** Detached findings from the selected actor's explicit audit. */
@@ -9,8 +9,8 @@ defineProps<{
 </script>
 
 <template>
-  <section aria-label="Accessibility audit" class="htw:px-pane-gutter htw:pb-pane-gutter">
-    <h3 class="htw:text-text">
+  <section aria-label="Accessibility audit" class="histoire-inspection-block">
+    <h3>
       Accessibility audit
     </h3>
     <WorkbenchEmptyState v-if="!audit.matched" icon="search" title="No matching element" />
@@ -49,7 +49,7 @@ defineProps<{
         </ul>
       </section>
     </template>
-    <p v-if="audit.truncated || audit.droppedCount" class="htw:text-muted">
+    <p v-if="audit.truncated || audit.droppedCount" class="histoire-inspection-muted">
       Some findings were omitted
     </p>
   </section>

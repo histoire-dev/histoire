@@ -4,9 +4,13 @@ import type { HistoireSession } from '@histoire/sdk'
 import type { RootContext } from './context.js'
 import { createScope } from '@histoire/plugin-kit'
 import { getHistoireTargetKey } from '@histoire/protocol'
+import { createFrameInspection } from './frame-inspection.js'
 
 /** Public SDK methods of one frame session a frame context reads. */
-export type FrameSession = Pick<HistoireSession, 'getSnapshot' | 'subscribe'>
+export type FrameSession = Pick<HistoireSession, 'getSnapshot' | 'subscribe'> & Partial<Pick<HistoireSession, 'inspect'>>
+
+/** Canonical source session; its inspection grants cap every frame's own. */
+export type InspectionSource = Pick<HistoireSession, 'getSnapshot'>
 
 /** Context captured with the scope whose retirement aborts actions run against it. */
 export interface ScopedContext<C extends WorkbenchContext = WorkbenchContext> {
@@ -30,6 +34,8 @@ export interface FrameContextOptions {
   session: FrameSession
   /** Extra parent scope (frame registration, menu lifetime). */
   signal?: AbortSignal
+  /** Canonical source session; without it the context carries no `inspection`. */
+  source?: InspectionSource
 }
 
 /**
@@ -69,6 +75,7 @@ export function createFrameContext(root: RootContext, options: FrameContextOptio
     subscribe: listener => own(() => options.session.subscribe(listener)),
   })
   const { capabilities, source, catalog, navigation, devEvents, tests } = root.context
+  const inspection = options.source ? createFrameInspection({ frame, session: options.session, source: options.source, signal: scope.signal }) : undefined
   const context: FrameScopedContext = Object.freeze({
     capabilities,
     source,
@@ -82,6 +89,7 @@ export function createFrameContext(root: RootContext, options: FrameContextOptio
     subscribe: listener => own(() => root.context.subscribe(listener)),
     frame,
     runtime,
+    ...(inspection ? { inspection } : {}),
   })
   return { context, signal: scope.signal, retire: scope.retire }
 }
@@ -154,8 +162,9 @@ export function selectedCanvasFrameKey(target: HistoireTarget): string {
  * selection scope, so a selection change aborts pending actions even before the canvas
  * publishes the next frame.
  * @param root Root context.
+ * @param source Canonical source session enabling `inspection` on the frame contexts.
  */
-export function createSelectedFrameContext(root: RootContext): SelectedFrameContext {
+export function createSelectedFrameContext(root: RootContext, source?: InspectionSource): SelectedFrameContext {
   const listeners = new Set<() => void>()
   let session: FrameSession | undefined
   let handle: FrameContextHandle | null = null
@@ -173,7 +182,7 @@ export function createSelectedFrameContext(root: RootContext): SelectedFrameCont
     // A frame still showing a previous target is not the selected frame.
     if (!target?.variantId || !selected || selected.storyId !== target.storyId || selected.variantId !== target.variantId) return null
     const key = frameKey ?? resolveKey?.(owner) ?? selectedCanvasFrameKey(target)
-    return createFrameContext(root, { frame: { key, target }, session: owner, signal: root.selectionSignal() })
+    return createFrameContext(root, { frame: { key, target }, session: owner, signal: root.selectionSignal(), source })
   }
 
   return {

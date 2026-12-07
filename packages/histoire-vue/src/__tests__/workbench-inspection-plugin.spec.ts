@@ -1,18 +1,18 @@
+import type { CanvasScopedContext } from '../../../histoire-plugin-kit/src/index.js'
 import { createHistoireSessionWithAdapters } from '@histoire/sdk/internal'
 import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { shallowRef } from 'vue'
-import { inspectionPluginEntries } from '../../../histoire-app/src/app/components/inspector/inspection/plugin.js'
+import plugin from '../../../../examples/plugin-inspection/src/client.js'
 import { createCanvasFrames } from '../../../histoire-app/src/app/composables/canvas-settings.js'
 import { createCanvasScopedContext, createCanvasService } from '../../../histoire-app/src/app/extensions/canvas-service.js'
 import { createCanvasStore } from '../../../histoire-app/src/app/stores/canvas.js'
 import { deferred, sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
-import { createTestWorkbenchHost } from '../../../histoire/src/node/__tests__/utils/workbench-extensions.js'
+import { createTestWorkbenchHost, pluginEntry } from '../../../histoire/src/node/__tests__/utils/workbench-extensions.js'
 
 /** Real connected session with optional admitted actor. */
-async function sourceSession(available: boolean, mountActor: boolean) {
+async function sourceSession(inspection: Record<string, { available: boolean }>, mountActor: boolean) {
   const source = sourceFixture()
-  source.descriptor.inspection = { variant: { available } }
+  source.descriptor.inspection = inspection
   const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, source.adapters)
   onTestFinished(() => session.dispose())
   await session.connect()
@@ -21,62 +21,64 @@ async function sourceSession(available: boolean, mountActor: boolean) {
   return { source, session }
 }
 
-/** Actual extension host observes distinct canonical source and selected actor sessions. */
-async function fixture(enabled: boolean, actorAvailable: boolean) {
-  const root = await sourceSession(true, false)
-  const actor = await sourceSession(actorAvailable, true)
-  const current = shallowRef(root.session)
-  const entries = inspectionPluginEntries([], enabled, root.session, current, () => {})
-  const { workbench } = createTestWorkbenchHost({ session: root.session, plugins: entries })
+/** Extension host with the example plugin, a canonical source and one admitted selected frame. */
+async function fixture(rootGrants: Record<string, { available: boolean }>, actorGrants: Record<string, { available: boolean }>) {
+  const root = await sourceSession(rootGrants, false)
+  const actor = await sourceSession(actorGrants, true)
+  const { workbench, targets } = createTestWorkbenchHost({ session: root.session, plugins: [pluginEntry(plugin)] })
+  workbench.selectedFrame.publish(actor.session, 'selected')
   onTestFinished(() => workbench.dispose())
   await workbench.host.ready
-  const ids = () => workbench.host.contributions('inspector.tab').map(item => item.id)
-  return { root, actor, current, workbench, ids }
+  /** Inspector tabs the selected frame currently offers. */
+  const ids = () => {
+    const context = workbench.selectedFrame.current()?.context
+    return context ? workbench.host.available('inspector.tab', context).map(item => item.id) : []
+  }
+  return { root, actor, workbench, targets, ids }
 }
 
-describe('opt-in workbench inspection registration', () => {
-  it('retains a source-granted placeholder while loading, then requires a granted current actor', async () => {
-    const disabled = await fixture(false, true)
-    expect(disabled.ids()).toEqual([])
-    const enabled = await fixture(true, false)
-    expect(enabled.ids()).toEqual(['histoire-inspection:state'])
-    enabled.current.value = enabled.actor.session
-    expect(enabled.ids()).toEqual([])
-    enabled.actor.source.descriptor.inspection = { variant: { available: true } }
-    enabled.actor.source.emitCatalog()
-    enabled.actor.source.ready()
-    expect(enabled.ids()).toEqual(['histoire-inspection:state'])
-    enabled.root.source.descriptor.inspection = { variant: { available: false } }
-    enabled.root.source.emitCatalog()
-    expect(enabled.ids()).toEqual([])
-    enabled.root.source.descriptor.inspection = { variant: { available: true } }
-    enabled.root.source.emitCatalog()
-    expect(enabled.ids()).toEqual(['histoire-inspection:state'])
-    enabled.root.source.emitDisconnect()
-    expect(enabled.ids()).toEqual([])
-    await enabled.root.session.connect()
-    expect(enabled.ids()).toEqual(['histoire-inspection:state'])
-    await enabled.workbench.dispose()
-    enabled.root.source.emitCatalog()
-    expect(enabled.ids()).toEqual([])
+/** Grants variant inspection. */
+const VARIANT = { variant: { available: true } }
+
+describe('example inspection plugin availability', () => {
+  it('offers the tab only while the source and the selected frame both grant inspection', async () => {
+    const { root, actor, ids } = await fixture(VARIANT, VARIANT)
+    expect(ids()).toEqual(['inspection:state'])
+    root.source.descriptor.inspection = { variant: { available: false } }
+    root.source.emitCatalog()
+    expect(ids()).toEqual([])
+    root.source.descriptor.inspection = VARIANT
+    root.source.emitCatalog()
+    expect(ids()).toEqual(['inspection:state'])
+    actor.source.descriptor.inspection = { variant: { available: false } }
+    actor.source.emitCatalog()
+    actor.source.ready()
+    expect(ids()).toEqual([])
+    actor.source.descriptor.inspection = VARIANT
+    actor.source.emitCatalog()
+    actor.source.ready()
+    expect(ids()).toEqual(['inspection:state'])
+    root.source.emitDisconnect()
+    expect(ids()).toEqual([])
+    await root.session.connect()
+    expect(ids()).toEqual(['inspection:state'])
   })
 
-  it('does not re-register from a retired actor after switching to a denied actor', async () => {
-    const { actor, current, ids } = await fixture(true, true)
-    current.value = actor.session
-    expect(ids()).toEqual(['histoire-inspection:state'])
-    const denied = await sourceSession(false, true)
-    current.value = denied.session
+  it('does not offer a frame denied by its own runtime and keeps ignoring the previous frame', async () => {
+    const { root, actor, workbench, ids } = await fixture(VARIANT, VARIANT)
+    expect(ids()).toEqual(['inspection:state'])
+    const denied = await sourceSession({ variant: { available: false } }, true)
+    workbench.selectedFrame.publish(denied.session, 'selected')
     expect(ids()).toEqual([])
     actor.source.emitCatalog()
     actor.source.ready()
     expect(ids()).toEqual([])
+    expect(root.session.getSnapshot().selection).toEqual({ storyId: 'a:b', variantId: 'c' })
   })
 
-  it('rejects an actor from an older source revision until it updates', async () => {
-    const { root, actor, current, ids } = await fixture(true, true)
-    current.value = actor.session
-    expect(ids()).toEqual(['histoire-inspection:state'])
+  it('rejects a frame from an older source revision until it updates', async () => {
+    const { root, actor, ids } = await fixture(VARIANT, VARIANT)
+    expect(ids()).toEqual(['inspection:state'])
     root.source.descriptor.revision = 'revision-2'
     root.source.emitCatalog()
     expect(ids()).toEqual([])
@@ -85,130 +87,107 @@ describe('opt-in workbench inspection registration', () => {
     actor.source.descriptor.revision = 'revision-2'
     actor.source.emitCatalog()
     actor.source.ready()
-    expect(ids()).toEqual(['histoire-inspection:state'])
+    expect(ids()).toEqual(['inspection:state'])
   })
 
-  it('offers the panel when DOM inspection alone is available', async () => {
-    const { root, actor, current, ids } = await fixture(true, true)
-    root.source.descriptor.inspection = { variant: { available: false }, dom: { available: true } }
-    root.source.emitCatalog()
-    actor.source.descriptor.inspection = { variant: { available: false }, dom: { available: true } }
-    actor.source.emitCatalog()
-    actor.source.ready()
-    current.value = actor.session
-    expect(ids()).toEqual(['histoire-inspection:state'])
+  it.each([
+    ['DOM', { dom: { available: true } }],
+    ['components', { components: { available: true } }],
+    ['audit', { accessibilityAudit: { available: true } }],
+  ])('offers the tab when only %s inspection is granted by source and frame', async (_name, grants) => {
+    const { ids } = await fixture(grants, grants)
+    expect(ids()).toEqual(['inspection:state'])
   })
 
-  it('offers components only when source and current actor both grant them', async () => {
-    const { root, actor, current, ids } = await fixture(true, false)
-    root.source.descriptor.inspection = { components: { available: true } }
-    root.source.emitCatalog()
-    current.value = actor.session
+  it('offers nothing when the source grants a capability the frame lacks', async () => {
+    const { ids } = await fixture({ components: { available: true } }, {})
     expect(ids()).toEqual([])
-    actor.source.descriptor.inspection = { components: { available: true } }
-    actor.source.emitCatalog()
-    actor.source.ready()
-    expect(ids()).toEqual(['histoire-inspection:state'])
   })
+})
 
-  it('offers audit only when source and selected actor both grant it', async () => {
-    const { root, actor, current, ids } = await fixture(true, false)
-    root.source.descriptor.inspection = { accessibilityAudit: { available: true } }
-    root.source.emitCatalog()
-    current.value = actor.session
-    expect(ids()).toEqual([])
-    actor.source.descriptor.inspection = { accessibilityAudit: { available: true } }
-    actor.source.emitCatalog()
-    actor.source.ready()
-    expect(ids()).toEqual(['histoire-inspection:state'])
+/** Frame selected on a canvas whose geometry places it at known client coordinates. */
+async function pickFixture() {
+  const grants = { variant: { available: true }, pick: { available: true } }
+  const { root, actor, workbench, targets } = await fixture(grants, grants)
+  const original = actor.source.request.getMockImplementation()!
+  let held: ReturnType<typeof deferred<unknown>> | undefined
+  const owner = () => {
+    const snapshot = actor.session.getSnapshot()
+    return { sourceId: snapshot.source!.sourceId, epoch: snapshot.source!.epoch, revision: snapshot.source!.revision, runtimeId: snapshot.runtime.runtimeId, target: { storyId: 'a:b', variantId: 'c' } }
+  }
+  actor.source.request.mockImplementation((command, payload) => {
+    if (command === 'inspection.pick') return held ? held.promise : Promise.resolve({ owner: owner(), observedAt: '2026-01-01T00:00:00Z', matched: true, selector: 'button' })
+    return original(command, payload)
   })
+  const canvas = createCanvasStore()
+  const frames = createCanvasFrames(canvas)
+  const viewport = document.createElement('div')
+  const iframe = document.createElement('iframe')
+  viewport.getBoundingClientRect = () => ({ left: 40, top: 100, width: 900, height: 600 }) as DOMRect
+  iframe.getBoundingClientRect = () => ({ left: 100, top: 200, width: 200, height: 120 }) as DOMRect
+  frames.registerFrame({ id: 'selected', storyId: 'a:b', variantId: 'c', rect: { x: 0, y: 0, width: 1000, height: 600 }, iframe, session: actor.session })
+  // The frame scope the canvas hands tools, retired by the test to simulate a frame going away.
+  const scope = workbench.frameScope({ key: 'selected', target: { storyId: 'a:b', variantId: 'c' } }, actor.session)
+  const handle = createCanvasService({ canvas, frames, viewport: () => viewport, acquireFrame: async () => {
+    throw new Error('Unexpected lease')
+  }, frameContext: key => key === 'selected' && !scope.signal.aborted ? scope.context : null })
+  const scoped = createCanvasScopedContext(workbench.context, handle.service)
+  onTestFinished(() => {
+    scoped.dispose()
+    handle.dispose()
+  })
+  const tool = workbench.host.contributions('canvas.tool')[0]
+  const event = { event: {} as PointerEvent, viewport: { x: 110, y: 130 }, canvas: { x: 0, y: 0 }, frame: { key: 'selected', target: { storyId: 'a:b', variantId: 'c' } } }
+  /** Pick requests that reached the runtime. */
+  const picks = () => actor.source.request.mock.calls.filter(([command]) => command === 'inspection.pick')
+  return { root, actor, workbench, targets, scope, scoped, tool, event, picks, owner, hold: () => held = deferred<unknown>(), release: (value: unknown) => held?.resolve(value) }
+}
 
+describe('example inspection pick tool', () => {
   it('picks only the selected admitted frame at document coordinates', async () => {
-    const root = await sourceSession(true, false)
-    const actor = await sourceSession(true, true)
-    root.source.descriptor.inspection = { variant: { available: true }, pick: { available: true } }
-    actor.source.descriptor.inspection = { variant: { available: true }, pick: { available: true } }
-    root.source.emitCatalog()
-    actor.source.emitCatalog()
-    actor.source.ready()
-    const original = actor.source.request.getMockImplementation()!
-    let held: ReturnType<typeof deferred<unknown>> | undefined
-    actor.source.request.mockImplementation((command, payload) => {
-      if (command === 'inspection.pick') {
-        const snapshot = actor.session.getSnapshot()
-        if (held) return held.promise
-        return Promise.resolve({ owner: { sourceId: snapshot.source!.sourceId, epoch: snapshot.source!.epoch, revision: snapshot.source!.revision, runtimeId: snapshot.runtime.runtimeId, target: { storyId: 'a:b', variantId: 'c' } }, observedAt: '2026-01-01T00:00:00Z', matched: true, selector: 'button' })
-      }
-      return original(command, payload)
-    })
-    const current = shallowRef(actor.session)
-    let selected: ReturnType<typeof createTestWorkbenchHost>['workbench']['selectedFrame'] | undefined
-    const entries = inspectionPluginEntries([], true, root.session, current, () => {}, () => selected?.current() ?? null)
-    const { workbench, targets } = createTestWorkbenchHost({ session: root.session, plugins: entries })
-    selected = workbench.selectedFrame
-    selected.publish(actor.session, 'selected')
-    onTestFinished(() => workbench.dispose())
-    await workbench.host.ready
-    const canvas = createCanvasStore()
-    const frames = createCanvasFrames(canvas)
-    const viewport = document.createElement('div')
-    const iframe = document.createElement('iframe')
-    viewport.getBoundingClientRect = () => ({ left: 40, top: 100, width: 900, height: 600 }) as DOMRect
-    iframe.getBoundingClientRect = () => ({ left: 100, top: 200, width: 200, height: 120 }) as DOMRect
-    frames.registerFrame({ id: 'selected', storyId: 'a:b', variantId: 'c', rect: { x: 0, y: 0, width: 1000, height: 600 }, iframe })
-    const handle = createCanvasService({ canvas, frames, viewport: () => viewport, acquireFrame: async () => {
-      throw new Error('Unexpected lease')
-    } })
-    const scoped = createCanvasScopedContext(workbench.context, handle.service)
-    onTestFinished(() => {
-      scoped.dispose()
-      handle.dispose()
-    })
-    const tool = workbench.host.contributions('canvas.tool')[0]
+    const { root, scoped, tool, event, picks, targets, workbench } = await pickFixture()
     expect(tool?.label).toBe('Pick element')
-    const event = { event: {} as PointerEvent, viewport: { x: 110, y: 130 }, canvas: { x: 0, y: 0 }, frame: { key: 'selected', target: { storyId: 'a:b', variantId: 'c' } } }
+    expect(workbench.host.available('canvas.tool', scoped.context)).toHaveLength(1)
     tool.onPointerUp!(event, scoped.context)
     await flushPromises()
-    expect(actor.source.request.mock.calls.find(([command]) => command === 'inspection.pick')?.[1]).toMatchObject({ x: 250, y: 150, target: { storyId: 'a:b', variantId: 'c' } })
+    expect(picks()[0]?.[1]).toMatchObject({ x: 250, y: 150, target: { storyId: 'a:b', variantId: 'c' } })
     expect(root.session.getSnapshot().selection).toEqual({ storyId: 'a:b', variantId: 'c' })
     expect(targets.inspectorTab).toHaveBeenCalledTimes(1)
-    const count = actor.source.request.mock.calls.filter(([command]) => command === 'inspection.pick').length
-    const { viewportToFrame: _missing, ...legacyCanvas } = scoped.context.canvas
-    expect(workbench.host.available('canvas.tool', scoped.context)).toHaveLength(1)
-    expect(workbench.host.available('canvas.tool', { ...scoped.context, canvas: legacyCanvas })).toHaveLength(0)
-    tool.onPointerUp!(event, { ...scoped.context, canvas: legacyCanvas })
-    await flushPromises()
-    expect(actor.source.request.mock.calls.filter(([command]) => command === 'inspection.pick')).toHaveLength(count)
-    expect(root.session.getSnapshot().selection).toEqual({ storyId: 'a:b', variantId: 'c' })
+    const count = picks().length
     tool.onPointerUp!({ ...event, frame: { key: 'other', target: { storyId: 'a:b', variantId: 'other' } } }, scoped.context)
     await flushPromises()
-    expect(actor.source.request.mock.calls.filter(([command]) => command === 'inspection.pick')).toHaveLength(count)
-    held = deferred<unknown>()
-    tool.onPointerUp!(event, scoped.context)
-    await flushPromises()
-    const owner = actor.session.getSnapshot()
-    current.value = root.session
-    selected.publish(undefined)
-    held.resolve({ owner: { sourceId: owner.source!.sourceId, epoch: owner.source!.epoch, revision: owner.source!.revision, runtimeId: owner.runtime.runtimeId, target: { storyId: 'a:b', variantId: 'c' } }, observedAt: '2026-01-01T00:00:00Z', matched: true, selector: 'late' })
-    await flushPromises()
-    expect(targets.inspectorTab).toHaveBeenCalledTimes(1)
-    current.value = actor.session
-    selected.publish(actor.session, 'selected')
-    const afterHeld = actor.source.request.mock.calls.filter(([command]) => command === 'inspection.pick').length
-    root.source.descriptor.inspection = { variant: { available: true }, pick: { available: false } }
-    root.source.emitCatalog()
-    tool.onPointerUp!(event, scoped.context)
-    await flushPromises()
-    expect(actor.source.request.mock.calls.filter(([command]) => command === 'inspection.pick')).toHaveLength(afterHeld)
+    expect(picks()).toHaveLength(count)
   })
 
-  it('leaves a colliding caller plugin untouched and refuses internal registration', async () => {
-    const { session } = await sourceSession(true, false)
-    const plugin = { id: 'histoire-inspection', apiVersion: 1, options: undefined, load: async () => ({ default: {} }) }
-    const messages: string[] = []
-    const entries = inspectionPluginEntries([plugin], true, session, shallowRef(session), message => messages.push(message))
-    expect(entries).toEqual([plugin])
-    expect(entries[0]).toBe(plugin)
-    expect(messages).toHaveLength(1)
+  it('stays unavailable and idle on a canvas that cannot convert viewport points', async () => {
+    const { scoped, tool, event, picks, workbench } = await pickFixture()
+    const { viewportToFrame: _missing, ...legacyCanvas } = scoped.context.canvas
+    const legacy = { ...scoped.context, canvas: legacyCanvas } as CanvasScopedContext
+    expect(workbench.host.available('canvas.tool', scoped.context)).toHaveLength(1)
+    expect(workbench.host.available('canvas.tool', legacy)).toHaveLength(0)
+    tool.onPointerUp!(event, legacy)
+    await flushPromises()
+    expect(picks()).toHaveLength(0)
+  })
+
+  it('drops a held result once its frame retires', async () => {
+    const { scope, scoped, tool, event, hold, release, owner, targets } = await pickFixture()
+    hold()
+    tool.onPointerUp!(event, scoped.context)
+    await flushPromises()
+    scope.retire()
+    release({ owner: owner(), observedAt: '2026-01-01T00:00:00Z', matched: true, selector: 'late' })
+    await flushPromises()
+    expect(targets.inspectorTab).not.toHaveBeenCalled()
+  })
+
+  it('stops picking when the source withdraws the pick grant', async () => {
+    const { root, scoped, tool, event, picks, workbench } = await pickFixture()
+    root.source.descriptor.inspection = { variant: { available: true }, pick: { available: false } }
+    root.source.emitCatalog()
+    expect(workbench.host.available('canvas.tool', scoped.context)).toHaveLength(0)
+    tool.onPointerUp!(event, scoped.context)
+    await flushPromises()
+    expect(picks()).toHaveLength(0)
   })
 })

@@ -1,0 +1,44 @@
+{
+  "name": "histoire-example-plugin-inspection",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Test-only workbench plugin: Inspection tab and Pick element tool over the public frame inspection API",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./client": "./dist/client.js"
+  },
+  "main": "./dist/node.js",
+  "types": "./dist/node.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.node.json"
+  },
+  "peerDependencies": {
+    "@histoire/controls": "workspace:^",
+    "histoire": "workspace:^",
+    "vue": "^3.5.0"
+  },
+  "dependencies": {
+    "@histoire/plugin-kit": "workspace:^",
+    "@histoire/protocol": "workspace:^"
+  },
+  "devDependencies": {
+    "@histoire/controls": "workspace:*",
+    "@histoire/sdk": "workspace:*",
+    "@types/node": "^22.10.1",
+    "@typescript/native": "catalog:",
+    "@vitejs/plugin-vue": "^6.0.10",
+    "histoire": "workspace:*",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vue": "^3.5.26"
+  }
+}

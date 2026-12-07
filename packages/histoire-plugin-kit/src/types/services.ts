@@ -1,6 +1,6 @@
 import type { HistoireCatalogStory, HistoireJsonValue, HistoireReadonly, HistoireRect, HistoireSearchResult, HistoireSelectionInput, HistoireTarget, HistoireTestRunSummary } from '@histoire/protocol'
 import type { Disposer } from './common.js'
-import type { FrameRef } from './context.js'
+import type { FrameRef, FrameScopedContext } from './context.js'
 
 /** Metadata-only catalog access, mirroring `HistoireSession.catalog`. */
 export interface CatalogService {
@@ -172,6 +172,15 @@ export interface CanvasService {
   viewportToFrame?: (frameKey: string, point: CanvasPoint) => CanvasPoint | null
   /** Frames currently registered on this canvas, including leased ones. */
   frames: () => ReadonlyArray<CanvasFrameGeometry>
+  /**
+   * Context bound to the live frame `frameKey` of this canvas, its exact session included, so a
+   * tool can act on the frame under the pointer (`CanvasToolPointerEvent.frame`) rather than on
+   * the selection. `null` while the frame has no live session. The context retires with the
+   * canvas, when the frame is removed or replaced, and with the source. Older or external hosts
+   * may omit this capability.
+   * @param frameKey Frame key of {@link CanvasFrameGeometry.frame}.
+   */
+  frameContext?: (frameKey: string) => FrameScopedContext | null
   /**
    * Acquires a managed frame through the viewport budget and startup queue. Rejects with a
    * `FrameLeaseError` (`budget`) when denied and `queue` is not set.

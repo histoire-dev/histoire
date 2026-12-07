@@ -1,8 +1,9 @@
-import type { CanvasScopedContext, CanvasViewContext, ContributionKind } from '@histoire/plugin-kit'
+import type { CanvasScopedContext, CanvasViewContext, ContributionKind, FrameScopedContext } from '@histoire/plugin-kit'
 import type { InjectionKey } from 'vue'
 import type { CanvasFrames } from '../../composables/canvas-settings.js'
 import type { CanvasContextHandle } from '../../extensions/canvas-service.js'
 import type { WorkbenchHost } from '../../extensions/create-workbench-host.js'
+import type { FrameContextHandle } from '../../extensions/frame-context.js'
 import type { CanvasStore } from '../../stores/canvas.js'
 import type { CanvasFrameLeases } from './frames/frame-leases.js'
 import type { CanvasPluginTools } from './tools/plugin-tools.js'
@@ -50,7 +51,29 @@ const canvasExtensionsKey: InjectionKey<CanvasExtensions> = Symbol('histoire-can
 export function useCanvasExtensions(options: CanvasExtensionsOptions): CanvasExtensions {
   // The canvas also renders in native hosts and isolated tests without a workbench host.
   const workbench = useOptionalExtensionHost()
-  const service = createCanvasService({ canvas: options.canvas, frames: options.frames, viewport: options.viewport, acquireFrame: (target, request) => options.leases.acquire(target, request) })
+  // Plugin tools act on the frame under the pointer: one context per live frame session, retired with the viewport.
+  const frameContexts = new Map<string, { session: object, handle: FrameContextHandle }>()
+  const viewportLifetime = new AbortController()
+  /**
+   * Context bound to the live frame `frameKey` and its exact session; replaced when the frame
+   * registers another session, dropped when it has none.
+   * @param frameKey Canvas frame key.
+   */
+  function frameContext(frameKey: string): FrameScopedContext | null {
+    const entry = options.frames.getFrame(frameKey)
+    const cached = frameContexts.get(frameKey)
+    if (cached && (cached.session !== entry?.session || cached.handle.signal.aborted)) {
+      cached.handle.retire()
+      frameContexts.delete(frameKey)
+    }
+    if (!workbench || !entry?.session || viewportLifetime.signal.aborted) return null
+    const current = frameContexts.get(frameKey)
+    if (current) return current.handle.context
+    const handle = workbench.frameScope({ key: entry.id, target: { storyId: entry.storyId, variantId: entry.variantId } }, entry.session, viewportLifetime.signal)
+    frameContexts.set(frameKey, { session: entry.session, handle })
+    return handle.context
+  }
+  const service = createCanvasService({ canvas: options.canvas, frames: options.frames, viewport: options.viewport, acquireFrame: (target, request) => options.leases.acquire(target, request), ...(workbench ? { frameContext } : {}) })
   const scoped = workbench ? createCanvasScopedContext(workbench.context, service.service) : undefined
   const tools = useCanvasPluginTools({ workbench, canvas: options.canvas, context: scoped?.context, shortcuts: useShortcutRegistry() })
   // Registry snapshots are not reactive: a host notification bumps this revision.
@@ -75,6 +98,9 @@ export function useCanvasExtensions(options: CanvasExtensionsOptions): CanvasExt
   provide(canvasExtensionsKey, extensions)
   provideCanvasPluginTools(tools)
   onScopeDispose(() => {
+    viewportLifetime.abort()
+    for (const { handle } of frameContexts.values()) handle.retire()
+    frameContexts.clear()
     scoped?.dispose()
     service.dispose()
   })

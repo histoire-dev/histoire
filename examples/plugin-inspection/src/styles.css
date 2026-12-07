@@ -1,0 +1,15 @@
+/* Plugin-scoped styles: the workbench's utility classes are not available to plugins. */
+.histoire-inspection {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 8px;
+}
+.histoire-inspection h3 { margin: 0 0 4px; font-size: 13px; }
+.histoire-inspection-row { display: flex; align-items: flex-end; gap: 8px; }
+.histoire-inspection-field { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
+.histoire-inspection-input { min-width: 0; padding: 6px 8px; border: 1px solid var(--histoire-border, currentColor); border-radius: 6px; background: var(--histoire-surface, transparent); color: inherit; font: inherit; }
+.histoire-inspection-block { display: flex; flex-direction: column; gap: 4px; }
+.histoire-inspection-muted { margin: 0; color: var(--histoire-muted, inherit); }
+.histoire-inspection-error { margin: 0; color: var(--histoire-danger-text, inherit); }
+.histoire-inspection-pre { margin: 0; overflow: auto; white-space: pre-wrap; }

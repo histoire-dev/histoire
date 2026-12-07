@@ -1,4 +1,4 @@
-import type { CanvasFrameGeometry, CanvasScopedContext, CanvasService, CanvasViewContext, CanvasViewService, Disposer, FrameLease, FrameLeaseOptions, WorkbenchCapability, WorkbenchContext } from '@histoire/plugin-kit'
+import type { CanvasFrameGeometry, CanvasScopedContext, CanvasService, CanvasViewContext, CanvasViewService, Disposer, FrameLease, FrameLeaseOptions, FrameScopedContext, WorkbenchCapability, WorkbenchContext } from '@histoire/plugin-kit'
 import type { HistoireRect, HistoireTarget } from '@histoire/protocol'
 import type { CanvasFrames } from '../composables/canvas-settings.js'
 import type { CanvasStore } from '../stores/canvas.js'
@@ -16,6 +16,8 @@ export interface CanvasServiceOptions {
   viewport: () => HTMLElement | undefined
   /** Plugin frame leases of the viewport. */
   acquireFrame: CanvasService['acquireFrame']
+  /** Context of one live frame; absent outside a workbench, which hides `frameContext`. */
+  frameContext?: (frameKey: string) => FrameScopedContext | null
 }
 
 /** Canvas service with an explicit lifetime. */
@@ -87,6 +89,7 @@ export function createCanvasService(options: CanvasServiceOptions): CanvasServic
       rect: Object.freeze({ x: entry.rect.x, y: entry.rect.y, width: entry.rect.width, height: entry.rect.height }),
     })),
     acquireFrame: (target, leaseOptions) => options.acquireFrame(target, leaseOptions),
+    ...(options.frameContext ? { frameContext: options.frameContext } : {}),
     subscribe(listener) {
       const entry = (): void => listener()
       listeners.add(entry)

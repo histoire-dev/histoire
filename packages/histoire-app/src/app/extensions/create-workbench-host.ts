@@ -97,7 +97,7 @@ export function createWorkbenchHost(options: WorkbenchHostOptions): WorkbenchHos
   const navigation = createWorkbenchNavigation({ targets: options.navigation, warn })
   const frames = createFrameChannels({ installed: options.framePlugins ?? (() => sessionFramePlugins(options.session)) })
   const root: RootContext = createRootContext({ session: options.session, mode: options.mode, navigation: navigation.service, devEvents: options.devEvents, tests: options.tests, frames: frames.service })
-  const selectedFrame = createSelectedFrameContext(root)
+  const selectedFrame = createSelectedFrameContext(root, options.session)
   const host = createExtensionHost({
     plugins: toExtensionHostPlugins(options.plugins),
     services: { context: root.context, storage: options.storage, storageNamespace: options.storageNamespace },
@@ -117,7 +117,7 @@ export function createWorkbenchHost(options: WorkbenchHostOptions): WorkbenchHos
     selectedFrame,
     frames,
     rootScope,
-    frameScope: (frame, session, signal) => createFrameContext(root, { frame, session, signal }),
+    frameScope: (frame, session, signal) => createFrameContext(root, { frame, session, signal, source: options.session }),
     frameHeader: createFrameHeaderContexts(root),
     run(contributionId, scope = rootScope()) {
       return host.run(contributionId, scope.context, { signal: scope.signal })

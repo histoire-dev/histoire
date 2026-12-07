@@ -1,18 +1,18 @@
-import type { HistoireSession } from '@histoire/sdk'
+import type { FrameScopedContext } from '../../../histoire-plugin-kit/src/index.js'
 import { HistoireSdkError } from '@histoire/protocol'
 import { createHistoireSessionWithAdapters } from '@histoire/sdk/internal'
 import { HistoireProvider } from '@histoire/vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { defineComponent, h, shallowRef } from 'vue'
-import InspectionPanel from '../../../histoire-app/src/app/components/inspector/inspection/InspectionPanel.vue'
-import { inspectionPluginEntries } from '../../../histoire-app/src/app/components/inspector/inspection/plugin.js'
+import plugin from '../../../../examples/plugin-inspection/src/client.js'
+import InspectionPanel from '../../../../examples/plugin-inspection/src/InspectionPanel.vue'
 import StoryInspector from '../../../histoire-app/src/app/components/inspector/StoryInspector.vue'
 import { provideExtensionHost } from '../../../histoire-app/src/app/composables/extensions.js'
 import { provideShell } from '../../../histoire-app/src/app/composables/shell.js'
 import { createShell } from '../../../histoire-app/src/app/stores/shell.js'
 import { deferred, sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
-import { createTestWorkbenchHost } from '../../../histoire/src/node/__tests__/utils/workbench-extensions.js'
+import { createTestWorkbenchHost, pluginEntry } from '../../../histoire/src/node/__tests__/utils/workbench-extensions.js'
 
 /** Real SDK/session with a controlled source transport. */
 async function frame(available = true, variantId = 'c', domAvailable = false, componentsAvailable = false, auditAvailable = false, highlightAvailable = false) {
@@ -76,19 +76,25 @@ async function fixture(available = true, domAvailable = false, componentsAvailab
   const first = await frame(available, 'c', domAvailable, componentsAvailable, auditAvailable, highlightAvailable)
   const second = await frame(available, 'other', domAvailable, componentsAvailable, auditAvailable, highlightAvailable)
   const { workbench } = createTestWorkbenchHost({ session: first.session })
-  const current = shallowRef<HistoireSession>(first.session)
+  // The tab renders the scope the host currently hands it; a retired scope stays until replaced.
+  const context = shallowRef<FrameScopedContext>()
   const picked = shallowRef<any>()
-  workbench.selectedFrame.publish(first.session)
+  /** Publishes a frame session as the selected frame and renders its fresh scope. */
+  function show(session: Parameters<typeof workbench.selectedFrame.publish>[0]) {
+    workbench.selectedFrame.publish(session)
+    context.value = workbench.selectedFrame.current()?.context ?? context.value
+  }
+  show(first.session)
   const Host = defineComponent({ setup() {
     provideExtensionHost(workbench)
-    return () => h(HistoireProvider, { session: current.value }, { default: () => h(InspectionPanel, { sourceSession: first.session, picked: picked.value }) })
+    return () => h(HistoireProvider, { session: first.session }, { default: () => h(InspectionPanel, { context: context.value!, picked: () => picked.value }) })
   } })
   const wrapper = mount(Host, { attachTo: document.body })
   onTestFinished(async () => {
     wrapper.unmount()
     await workbench.dispose()
   })
-  return { first, second, workbench, current, picked, wrapper }
+  return { first, second, workbench, show, picked, wrapper }
 }
 
 describe('workbench inspection', () => {
@@ -202,7 +208,7 @@ describe('workbench inspection', () => {
   })
 
   it('discards a held audit when its selected frame changes', async () => {
-    const { first, second, workbench, current, wrapper } = await fixture(true, false, false, true)
+    const { first, second, show, wrapper } = await fixture(true, false, false, true)
     const held = deferred<unknown>()
     first.setAuditReply(() => held.promise)
     const oldAudit = first.auditResult()
@@ -210,8 +216,7 @@ describe('workbench inspection', () => {
     await run!.trigger('click')
     await flushPromises()
     await first.session.selection.select({ storyId: 'a:b', variantId: 'other' })
-    workbench.selectedFrame.publish(second.session)
-    current.value = second.session
+    show(second.session)
     await flushPromises()
     held.resolve(oldAudit)
     await flushPromises()
@@ -248,10 +253,9 @@ describe('workbench inspection', () => {
   })
 
   it('removes highlight when canonical source withdraws it before the actor updates', async () => {
-    const { first, second, workbench, current, wrapper } = await fixture(true, true, false, false, true)
+    const { first, second, show, wrapper } = await fixture(true, true, false, false, true)
     await first.session.selection.select({ storyId: 'a:b', variantId: 'other' })
-    workbench.selectedFrame.publish(second.session)
-    current.value = second.session
+    show(second.session)
     await flushPromises()
     expect(wrapper.text()).toContain('Highlight')
     first.source.descriptor.inspection = { variant: { available: true }, dom: { available: true }, highlightLease: { available: false } }
@@ -262,7 +266,7 @@ describe('workbench inspection', () => {
   })
 
   it('does not publish component details after switching frames', async () => {
-    const { first, second, workbench, current, wrapper } = await fixture(true, false, true)
+    const { first, second, show, wrapper } = await fixture(true, false, true)
     const tree = wrapper.findAll('button').find(item => item.text().includes('Read components'))
     await tree!.trigger('click')
     await flushPromises()
@@ -273,8 +277,7 @@ describe('workbench inspection', () => {
     await component!.trigger('click')
     await flushPromises()
     await first.session.selection.select({ storyId: 'a:b', variantId: 'other' })
-    workbench.selectedFrame.publish(second.session)
-    current.value = second.session
+    show(second.session)
     await flushPromises()
     held.resolve(oldDetail)
     await flushPromises()
@@ -287,7 +290,7 @@ describe('workbench inspection', () => {
   })
 
   it('retires an old frame read before showing its successor, even when the old reply arrives late', async () => {
-    const { first, second, workbench, current, wrapper } = await fixture()
+    const { first, second, show, wrapper } = await fixture()
     const held = deferred<unknown>()
     first.setReply(() => held.promise)
     await wrapper.get('button').trigger('click')
@@ -295,8 +298,7 @@ describe('workbench inspection', () => {
     await vi.waitFor(() => expect(wrapper.text()).toContain('Reading'))
     const oldResult = first.result('old frame')
     await first.session.selection.select({ storyId: 'a:b', variantId: 'other' })
-    workbench.selectedFrame.publish(second.session)
-    current.value = second.session
+    show(second.session)
     await flushPromises()
     second.setReply(async () => second.result('second frame'))
     await wrapper.get('button').trigger('click')
@@ -326,16 +328,16 @@ describe('workbench inspection', () => {
   })
 
   it('clears the result when the same session is retired and admitted again', async () => {
-    const { first, workbench, wrapper } = await fixture()
+    const { first, show, wrapper } = await fixture()
     first.setReply(async () => first.result('previous visit'))
     await wrapper.get('button').trigger('click')
     await flushPromises()
     expect(wrapper.text()).toContain('previous visit')
-    workbench.selectedFrame.publish(undefined)
+    show(undefined)
     await flushPromises()
     expect(wrapper.text()).toContain('Inspection unavailable')
     expect(wrapper.text()).not.toContain('previous visit')
-    workbench.selectedFrame.publish(first.session)
+    show(first.session)
     await flushPromises()
     expect(wrapper.text()).not.toContain('previous visit')
     first.setReply(async () => first.result('new visit'))
@@ -345,10 +347,9 @@ describe('workbench inspection', () => {
   })
 
   it('removes a selected-frame result when its canonical source scope retires', async () => {
-    const { first, second, current, workbench, wrapper } = await fixture()
+    const { first, second, show, wrapper } = await fixture()
     await first.session.selection.select({ storyId: 'a:b', variantId: 'other' })
-    workbench.selectedFrame.publish(second.session)
-    current.value = second.session
+    show(second.session)
     await flushPromises()
     second.setReply(async () => second.result('old source'))
     await wrapper.get('button').trigger('click')
@@ -383,8 +384,7 @@ describe('workbench inspection', () => {
 
   it('opens the supported inspection contribution in the real inspector', async () => {
     const selected = await frame()
-    const entries = inspectionPluginEntries([], true, selected.session, shallowRef(selected.session), () => {})
-    const { workbench } = createTestWorkbenchHost({ session: selected.session, plugins: entries })
+    const { workbench } = createTestWorkbenchHost({ session: selected.session, plugins: [pluginEntry(plugin)] })
     onTestFinished(() => workbench.dispose())
     const shell = createShell({ dev: true })
     onTestFinished(() => shell.close())
@@ -393,7 +393,7 @@ describe('workbench inspection', () => {
     const Host = defineComponent({ setup() {
       provideExtensionHost(workbench)
       provideShell(shell)
-      return () => h(HistoireProvider, { session: selected.session }, { default: () => h(StoryInspector, { activeTab: 'histoire-inspection:state' }) })
+      return () => h(HistoireProvider, { session: selected.session }, { default: () => h(StoryInspector, { activeTab: 'inspection:state' }) })
     } })
     const wrapper = mount(Host, { attachTo: document.body })
     onTestFinished(() => wrapper.unmount())

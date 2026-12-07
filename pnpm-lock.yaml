@@ -249,6 +249,43 @@ importers:
         specifier: ^3.5.26
         version: 3.5.26(@typescript/typescript6@6.0.2)
 
+  examples/plugin-inspection:
+    dependencies:
+      '@histoire/plugin-kit':
+        specifier: workspace:^
+        version: link:../../packages/histoire-plugin-kit
+      '@histoire/protocol':
+        specifier: workspace:^
+        version: link:../../packages/histoire-protocol
+    devDependencies:
+      '@histoire/controls':
+        specifier: workspace:*
+        version: link:../../packages/histoire-controls
+      '@histoire/sdk':
+        specifier: workspace:*
+        version: link:../../packages/histoire-sdk
+      '@types/node':
+        specifier: ^22.10.1
+        version: 22.19.3
+      '@typescript/native':
+        specifier: 'catalog:'
+        version: typescript@7.0.2
+      '@vitejs/plugin-vue':
+        specifier: ^6.0.10
+        version: 6.0.10(vite@8.3.5)(vue@3.5.26(@typescript/typescript6@6.0.2))
+      histoire:
+        specifier: workspace:*
+        version: link:../../packages/histoire
+      typescript:
+        specifier: 'catalog:'
+        version: '@typescript/typescript6@6.0.2'
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
+      vue:
+        specifier: ^3.5.26
+        version: 3.5.26(@typescript/typescript6@6.0.2)
+
   examples/plugin-reference:
     dependencies:
       '@histoire/plugin-kit':
