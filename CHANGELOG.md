@@ -1,3 +1,38 @@
+## v1.0.0-beta.4
+
+[compare changes](https://github.com/Akryum/histoire/compare/v1.0.0-beta.3...v1.0.0-beta.4)
+
+### 🚀 Enhancements
+
+- **visual:** Restyle HTML report to match Histoire UI ([3ba4d581](https://github.com/Akryum/histoire/commit/3ba4d581))
+
+### 🩹 Fixes
+
+- **app:** Render zoomed visual diff images with pixelated scaling ([4f19405c](https://github.com/Akryum/histoire/commit/4f19405c))
+- **vue-devtools:** Build before running tests ([8b7f8527](https://github.com/Akryum/histoire/commit/8b7f8527))
+- **vue-devtools:** Build before running tests" ([e3f78d05](https://github.com/Akryum/histoire/commit/e3f78d05))
+- Build workspace before running tests ([a513b705](https://github.com/Akryum/histoire/commit/a513b705))
+- Limit test parallelism to avoid load-sensitive flakes ([796b85f9](https://github.com/Akryum/histoire/commit/796b85f9))
+
+### 📖 Documentation
+
+- Add blog section and beta.1 to beta.3 post ([e514bd54](https://github.com/Akryum/histoire/commit/e514bd54))
+
+### 🏡 Chore
+
+- **release:** Wait for Enter before publishing to npm ([6ab56542](https://github.com/Akryum/histoire/commit/6ab56542))
+- Fix lint errors in docs and blog capture scripts ([02ef2208](https://github.com/Akryum/histoire/commit/02ef2208))
+
+### ✅ Tests
+
+- **vue:** Widen waitFor timeout in marketplace install field kinds test ([65e18e69](https://github.com/Akryum/histoire/commit/65e18e69))
+- **marketplace:** Relax registry deadline in catalog service tests under load ([1f3afe26](https://github.com/Akryum/histoire/commit/1f3afe26))
+- Raise default vi.waitFor and test timeouts for load-sensitive suites ([488b35e3](https://github.com/Akryum/histoire/commit/488b35e3))
+
+### ❤️ Contributors
+
+- Guillaume Chau ([@Akryum](http://github.com/Akryum))
+
 ## v1.0.0-beta.3
 
 [compare changes](https://github.com/Akryum/histoire/compare/v1.0.0-beta.2...v1.0.0-beta.3)
