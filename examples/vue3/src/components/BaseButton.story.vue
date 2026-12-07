@@ -39,6 +39,7 @@ function initState() {
   >
     <Variant
       title="playground"
+      auto-props-disabled
       :init-state="initState"
     >
       <template #default="{ state }">
