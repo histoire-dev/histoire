@@ -1,13 +1,13 @@
 ---
-title: Histoire 1.0 beta.1 to beta.3
+title: Histoire 1.0 beta.1 to beta.4
 description: A new workbench, a plugin system with a marketplace, React and Svelte 5, an MCP server, visual testing and a lot more. Everything that landed since beta.1.
 date: 2026-12-07
 author: Guillaume Chau
 ---
 
-# Histoire 1.0 beta.1 to beta.3
+# Histoire 1.0 beta.1 to beta.4
 
-Since `v1.0.0-beta.1` in January, **296 commits** have landed: 89 features, 128 fixes and 13 performance improvements, shipped across `beta.2` and `beta.3`. This is the biggest stretch of the 1.0 rewrite so far. Histoire now has a completely rebuilt workbench, a plugin system with its own marketplace, first-class React and Svelte 5 support, and tooling for AI agents.
+Since `v1.0.0-beta.1` in January, **310 commits** have landed: 90 features, 132 fixes and 13 performance improvements, shipped across `beta.2`, `beta.3` and `beta.4`. This is the biggest stretch of the 1.0 rewrite so far. Histoire now has a completely rebuilt workbench, a plugin system with its own marketplace, first-class React and Svelte 5 support, and tooling for AI agents.
 
 ![The new Histoire workbench in dark mode](/blog/since-beta-1/workbench-dark.png)
 
@@ -426,7 +426,7 @@ The console starts automatically in an interactive terminal. In CI, in a small t
 
 - Faster sandbox boot, a dependency optimizer cache and bundled browser runtimes.
 - A canvas startup coordinator and variant virtualization make switching stories snappier, with fewer re-renders.
-- Plus 128 fixes across the canvas, dev server, Vue integration, controls and CI.
+- Plus 132 fixes across the canvas, dev server, Vue integration, controls and CI.
 
 ## Try it
 
