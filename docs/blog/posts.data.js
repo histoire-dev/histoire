@@ -7,8 +7,8 @@ import { createContentLoader } from 'vitepress'
 export default createContentLoader('blog/*.md', {
   transform(rawPosts) {
     return rawPosts
-      .filter((post) => post.url !== '/blog/')
-      .map((post) => ({
+      .filter(post => post.url !== '/blog/')
+      .map(post => ({
         url: post.url,
         title: post.frontmatter.title,
         description: post.frontmatter.description,

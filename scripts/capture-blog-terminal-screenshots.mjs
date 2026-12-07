@@ -1,3 +1,4 @@
+/* eslint-disable style/max-statements-per-line, no-control-regex -- compact one-off capture script; strips ANSI escapes */
 import { execFileSync } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'
 import { createRequire } from 'node:module'
@@ -54,22 +55,52 @@ function ansiToHtml(input) {
   const apply = (codes) => {
     for (let i = 0; i < codes.length; i++) {
       const c = codes[i]
-      if (c === 0) state = {}
-      else if (c === 1) state.bold = true
-      else if (c === 2) state.dim = true
-      else if (c === 3) state.italic = true
-      else if (c === 4) state.underline = true
-      else if (c === 7) state.inverse = true
+      if (c === 0) {
+        state = {}
+      }
+      else if (c === 1) {
+        state.bold = true
+      }
+      else if (c === 2) {
+        state.dim = true
+      }
+      else if (c === 3) {
+        state.italic = true
+      }
+      else if (c === 4) {
+        state.underline = true
+      }
+      else if (c === 7) {
+        state.inverse = true
+      }
       else if (c === 22) { state.bold = false; state.dim = false }
-      else if (c === 23) state.italic = false
-      else if (c === 24) state.underline = false
-      else if (c === 27) state.inverse = false
-      else if (c >= 30 && c <= 37) state.fg = PALETTE[c - 30]
-      else if (c >= 90 && c <= 97) state.fg = PALETTE[c - 90 + 8]
-      else if (c >= 40 && c <= 47) state.bg = PALETTE[c - 40]
-      else if (c >= 100 && c <= 107) state.bg = PALETTE[c - 100 + 8]
-      else if (c === 39) state.fg = undefined
-      else if (c === 49) state.bg = undefined
+      else if (c === 23) {
+        state.italic = false
+      }
+      else if (c === 24) {
+        state.underline = false
+      }
+      else if (c === 27) {
+        state.inverse = false
+      }
+      else if (c >= 30 && c <= 37) {
+        state.fg = PALETTE[c - 30]
+      }
+      else if (c >= 90 && c <= 97) {
+        state.fg = PALETTE[c - 90 + 8]
+      }
+      else if (c >= 40 && c <= 47) {
+        state.bg = PALETTE[c - 40]
+      }
+      else if (c >= 100 && c <= 107) {
+        state.bg = PALETTE[c - 100 + 8]
+      }
+      else if (c === 39) {
+        state.fg = undefined
+      }
+      else if (c === 49) {
+        state.bg = undefined
+      }
       else if (c === 38 || c === 48) {
         const key = c === 38 ? 'fg' : 'bg'
         if (codes[i + 1] === 5) { state[key] = color256(codes[i + 2]); i += 2 }
@@ -128,7 +159,9 @@ try {
   ]
   for (const [name, key] of steps) {
     // The requests view lists traffic through the workbench address, so generate some first.
-    if (name === 'cli-requests') for (const path of ['/', '/histoire.json', '/story/src-components-basebutton-story-vue', '/missing-page']) await fetch(origin + path).catch(() => {})
+    if (name === 'cli-requests') {
+      for (const path of ['/', '/histoire.json', '/story/src-components-basebutton-story-vue', '/missing-page']) await fetch(origin + path).catch(() => {})
+    }
     if (key) { capture([key]); await settle(1200) }
     await render(name, capture())
     // Leave the view; the first step is already on the main screen.

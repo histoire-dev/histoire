@@ -11,6 +11,8 @@ function formatDate(date: string) {
 
 <template>
   <div v-if="frontmatter.date" class="text-sm opacity-70 mb-4">
-    {{ formatDate(String(frontmatter.date)) }}<template v-if="frontmatter.author"> · {{ frontmatter.author }}</template>
+    {{ formatDate(String(frontmatter.date)) }}<template v-if="frontmatter.author">
+      · {{ frontmatter.author }}
+    </template>
   </div>
 </template>

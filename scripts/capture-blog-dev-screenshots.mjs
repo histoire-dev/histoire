@@ -1,3 +1,4 @@
+/* eslint-disable style/max-statements-per-line -- compact one-off capture script */
 import { mkdir } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'

@@ -1,3 +1,4 @@
+/* eslint-disable style/max-statements-per-line -- compact one-off capture script */
 import { mkdir } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
@@ -42,8 +43,6 @@ async function autoFit() {
 }
 /** Clicks a button by accessible name. */
 const click = name => page.getByRole('button', { name, exact: true }).first().click({ timeout: 5000 })
-/** Selects an inspector tab, which may be exposed as a tab or a button. */
-const tab = name => page.getByRole('tab', { name, exact: true }).or(page.getByRole('button', { name, exact: true })).or(page.getByRole('menuitem', { name, exact: true })).first().click({ timeout: 5000 })
 
 try {
   await open(`/story/${storyId}?variantId=${storyId}-0`)
@@ -58,7 +57,9 @@ try {
   // Matrix of color and size on the same button, with custom axes seeded as saved preferences.
   await page.addInitScript((id) => {
     localStorage.setItem(`_histoire-ui-matrix/${id}`, JSON.stringify({
-      rows: 'size', cols: 'color', base: {},
+      rows: 'size',
+      cols: 'color',
+      base: {},
       customAxes: { color: ['default', 'green', 'red'], size: ['small', 'default', 'big'] },
     }))
   }, storyId)
