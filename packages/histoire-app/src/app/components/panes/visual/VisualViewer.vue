@@ -175,8 +175,8 @@ onBeforeUnmount(() => {
             <template v-else>
               <VisualImageLabel label="Overlay" />
               <div class="htw:relative htw:flex-none htw:w-max htw:h-max htw:rounded-[6px] htw:overflow-clip htw:shadow-[0_24px_64px_rgb(0_0_0_/_35%)] htw:grid">
-                <img class="htw:block htw:max-w-none htw:select-none htw:col-start-1 htw:row-start-1" :src="imageUrl('baseline')" :alt="`baseline image for ${result.case.label}`" :style="imageStyle('baseline')" draggable="false">
-                <img class="htw:block htw:max-w-none htw:select-none htw:col-start-1 htw:row-start-1" :src="imageUrl('current')" :alt="`current image for ${result.case.label}`" :style="[imageStyle('current'), { opacity: opacity / 100 }]" draggable="false">
+                <img class="htw:block htw:max-w-none htw:select-none htw:[image-rendering:pixelated] htw:col-start-1 htw:row-start-1" :src="imageUrl('baseline')" :alt="`baseline image for ${result.case.label}`" :style="imageStyle('baseline')" draggable="false">
+                <img class="htw:block htw:max-w-none htw:select-none htw:[image-rendering:pixelated] htw:col-start-1 htw:row-start-1" :src="imageUrl('current')" :alt="`current image for ${result.case.label}`" :style="[imageStyle('current'), { opacity: opacity / 100 }]" draggable="false">
               </div>
             </template>
           </div>
@@ -188,7 +188,7 @@ onBeforeUnmount(() => {
             <div v-if="imageUrl(kind)" class="htw:relative htw:flex-none htw:m-auto">
               <VisualImageLabel :label="kind === 'baseline' ? 'Baseline' : kind === 'current' ? 'Current' : 'Diff'" :dimensions="kind === 'baseline' ? result.baselineDimensions : undefined" />
               <div class="htw:relative htw:flex-none htw:w-max htw:h-max htw:rounded-[6px] htw:overflow-clip htw:shadow-[0_24px_64px_rgb(0_0_0_/_35%)]">
-                <img class="htw:block htw:max-w-none htw:select-none" :src="imageUrl(kind)" :alt="`${kind} image for ${result.case.label}`" :style="imageStyle(kind)" draggable="false">
+                <img class="htw:block htw:max-w-none htw:select-none htw:[image-rendering:pixelated]" :src="imageUrl(kind)" :alt="`${kind} image for ${result.case.label}`" :style="imageStyle(kind)" draggable="false">
               </div>
             </div>
             <WorkbenchEmptyState v-else fill icon="camera" title="No baseline" />

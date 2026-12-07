@@ -63,10 +63,10 @@ function keyboard(event: KeyboardEvent): void {
 <template>
   <div ref="stage" class="htw:relative htw:grid htw:w-max">
     <div class="htw:col-start-1 htw:row-start-1">
-      <img v-if="props.baselineUrl" class="htw:block htw:max-w-none htw:select-none" :src="props.baselineUrl" :alt="`baseline image for ${props.label}`" :style="props.baselineStyle" draggable="false">
+      <img v-if="props.baselineUrl" class="htw:block htw:max-w-none htw:select-none htw:[image-rendering:pixelated]" :src="props.baselineUrl" :alt="`baseline image for ${props.label}`" :style="props.baselineStyle" draggable="false">
     </div>
     <div class="htw:col-start-1 htw:row-start-1" :style="{ clipPath: `inset(0 0 0 ${position}%)` }">
-      <img v-if="props.currentUrl" class="htw:block htw:max-w-none htw:select-none" :src="props.currentUrl" :alt="`current image for ${props.label}`" :style="props.currentStyle" draggable="false">
+      <img v-if="props.currentUrl" class="htw:block htw:max-w-none htw:select-none htw:[image-rendering:pixelated]" :src="props.currentUrl" :alt="`current image for ${props.label}`" :style="props.currentStyle" draggable="false">
     </div>
     <div
       class="htw:group/separator htw:absolute htw:top-0 htw:bottom-0 htw:flex htw:flex-col htw:justify-center htw:items-center htw:w-3 htw:ml-[-6px] htw:cursor-ew-resize htw:touch-none htw:before:[content:''] htw:before:absolute htw:before:top-0 htw:before:bottom-0 htw:before:left-[50%] htw:before:w-[1px] htw:before:[background:color-mix(in_srgb,_var(--histoire-code)_45%,_transparent)] htw:focus-visible:[outline:none]"
