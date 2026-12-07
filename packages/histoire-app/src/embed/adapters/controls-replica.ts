@@ -5,8 +5,12 @@ import { CONTROLS_APPEARANCE, CONTROLS_FOCUS, CONTROLS_OVERLAY, CONTROLS_OVERLAY
 import { isColorSchemeDark } from '../color-scheme.js'
 import { createRuntimeDocumentOwner } from './document.js'
 import { createControlsReplicaUrl } from './sandbox-urls.js'
-/** Same-origin custom controls replica; all edits resolve through canonical parent runtime. */
-export function createEmbedControlsReplica(context: EmbedSurfaceContext, changed: (hasControls: boolean, height: number) => void) {
+/**
+ * Same-origin custom controls replica; all edits resolve through canonical parent runtime.
+ * Select and tooltip overlays go to `localOverlay` when given, so the surface document draws them itself;
+ * without it they are published to the embedding host, which must render them (native `HistoireControls` does).
+ */
+export function createEmbedControlsReplica(context: EmbedSurfaceContext, changed: (hasControls: boolean, height: number) => void, localOverlay?: (event: 'overlay.open' | 'overlay.update' | 'overlay.close', payload: Record<string, unknown>) => void) {
   const window = context.container.ownerDocument.defaultView!
   const owner = createRuntimeDocumentOwner()
   const iframe = context.container.ownerDocument.createElement('iframe')
@@ -55,12 +59,14 @@ export function createEmbedControlsReplica(context: EmbedSurfaceContext, changed
   }
   /** Same portable geometry composes sandbox-to-wrapper before SDK adds outer frame scale. */
   function refreshOverlay(event: 'overlay.open' | 'overlay.update' = 'overlay.update'): void {
+    /** Overlay traffic goes to the local renderer when one exists, otherwise to the embedding host. */
+    const emit = (name: 'overlay.open' | 'overlay.update' | 'overlay.close', payload: Record<string, unknown>) => localOverlay && current() ? localOverlay(name, payload) : publish(name, payload)
     const value = currentOverlay
     if (!value?.overlay || !current()) {
       return
     }
     const anchor = mapRuntimeViewport({ ...value.anchor, target: owner.target!, visibleRect: value.anchor, scale: 1 }, iframe.getBoundingClientRect(), { width: iframe.clientWidth || 1, height: iframe.clientHeight || 1 }, { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight })
-    publish(anchor ? event : 'overlay.close', anchor ? { id: value.id, anchor: anchor.visibleRect, overlay: value.overlay } : { id: value.id })
+    emit(anchor ? event : 'overlay.close', anchor ? { id: value.id, anchor: anchor.visibleRect, overlay: value.overlay } : { id: value.id })
   }
   /** Bounded resolved identities cannot be reopened by delayed same-document updates. */
   function retireOverlay(id: string): void {
@@ -212,7 +218,12 @@ export function createEmbedControlsReplica(context: EmbedSurfaceContext, changed
         if (currentOverlay?.id === value.id) {
           currentOverlay = null
         }
-        publish('overlay.close', { id: value.id })
+        if (localOverlay && current()) {
+          localOverlay('overlay.close', { id: value.id })
+        }
+        else {
+          publish('overlay.close', { id: value.id })
+        }
         return
       }
       const opening = currentOverlay?.id !== value.id
@@ -222,6 +233,15 @@ export function createEmbedControlsReplica(context: EmbedSurfaceContext, changed
     else if (value.type === CONTROLS_FOCUS && ['next', 'previous'].includes(value.direction)) {
       publish('focus.changed', { focused: false, direction: value.direction })
     }
+  }
+  /** Only the current opaque overlay identity resolves; the callback itself stays inside the sandbox. */
+  function resolveOverlay(value: { id: string }): void {
+    if (currentOverlay?.id !== value.id) {
+      return
+    }
+    retireOverlay(value.id)
+    currentOverlay = null
+    post({ type: CONTROLS_OVERLAY_RESULT, ...value })
   }
   let off = () => {
   }
@@ -268,12 +288,16 @@ export function createEmbedControlsReplica(context: EmbedSurfaceContext, changed
     /** Resolve only current opaque ID and current replica; callback remains inside sandbox. */
     publication(event: HistoireBridgePublication): void {
       const value = event.payload as any
-      if (!current() || event.event !== 'overlay.result' || event.runtimeId !== canonicalId || event.target?.storyId !== owner.target?.storyId || event.target?.variantId !== owner.target?.variantId || currentOverlay?.id !== value.id) {
+      if (!current() || event.event !== 'overlay.result' || event.runtimeId !== canonicalId || event.target?.storyId !== owner.target?.storyId || event.target?.variantId !== owner.target?.variantId) {
         return
       }
-      retireOverlay(value.id)
-      currentOverlay = null
-      post({ type: CONTROLS_OVERLAY_RESULT, ...value })
+      resolveOverlay(value)
+    },
+    /** Resolve the local overlay the surface drew itself; stale or unknown identities are ignored. */
+    resolveOverlay(value: { id: string }): void {
+      if (current()) {
+        resolveOverlay(value)
+      }
     },
     /** Retire maps and listeners before detached frame can post late focus/state/height. */
     close,

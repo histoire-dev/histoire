@@ -19,6 +19,7 @@ export { HistoireDropdown, HistoireTooltip } from './foundation/floating.js'
 export { mergePartClass } from './foundation/parts.js'
 export { HistoireVirtualList } from './foundation/VirtualList.js'
 export type { HistoireVirtualItem, HistoireVirtualListHandle, HistoireVirtualSlot } from './foundation/VirtualList.js'
+export { HistoireControlsOverlayHost } from './overlays/OverlayHost.js'
 // First-party panel foundation. External loaders/extensions are unsupported.
 export { useHistoireContext, useHistoireResource } from './provider/context.js'
 export type { HistoireContainerSize, HistoireVueContext } from './provider/context.js'
