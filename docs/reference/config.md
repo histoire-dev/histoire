@@ -86,7 +86,7 @@ Built books can replace additional origins at deployment without rebuilding. Sta
 
 `{ enabled?: boolean, diagnostics?: boolean, components?: boolean, accessibility?: boolean, allowedOrigins?: string[] }` - Default: all flags `false`, no additional origins.
 
-Enable source-owned live inspection independently of MCP and agent exposure. For an authenticated host integration, follow the [Devframe guide](../guide/devframe.md).
+Enable source-owned live inspection independently of MCP and agent exposure. The setting enables the runtime inspection API for the SDK, MCP and Devframe, and for workbench plugins through `FrameScopedContext.inspection`. Histoire ships no Inspection tab or Pick element tool: the private `examples/plugin-inspection` plugin is the only workbench UI over it, used by tests. For an authenticated host integration, follow the [Devframe guide](../guide/devframe.md).
 
 ```ts
 export default defineConfig({

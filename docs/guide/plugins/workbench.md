@@ -280,8 +280,8 @@ If a view embeds an interface that cannot adopt the workbench theme, set `degrad
 | Context | Surfaces | Adds |
 | --- | --- | --- |
 | `WorkbenchContext` (root) | toolbar, commands, shortcuts, panes, settings, home | `capabilities`, `source.mode` (`dev`, `static`, `remote`), `catalog`, `selection`, `navigation`, `devEvents?`, `tests?`, `subscribe` |
-| `FrameScopedContext` | inspector tabs and sections, frame menu, frame overlays | `frame` (`key`, `target`) and `runtime` (`getSnapshot`, `subscribe`) of exactly that frame |
-| `CanvasScopedContext` | canvas overlays, tools, views | `canvas`: zoom, pan, coordinate transforms, frame geometry, frame leases |
+| `FrameScopedContext` | inspector tabs and sections, frame menu, frame overlays | `frame` (`key`, `target`), `runtime` (`getSnapshot`, `subscribe`) and `inspection?` ([live inspection](../../reference/plugin-api.md#frame-inspection)) of exactly that frame |
+| `CanvasScopedContext` | canvas overlays, tools, views | `canvas`: zoom, pan, coordinate transforms, frame geometry, `frameContext?` of a live frame, frame leases |
 | `ContextMenuContext` | context menu | captured `target` (`kind`, `label`, `selection?`, `frame?`) |
 
 Check `context.capabilities` before relying on optional services (`devEvents`, `tests`, `canvas`, `frames`). A missing service is absent from the context; reading it never throws. `context.subscribe` notifies after selection or source changes; read fresh values from the context then.

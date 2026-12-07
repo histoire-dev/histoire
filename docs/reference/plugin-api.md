@@ -266,6 +266,8 @@ interface FrameScopedContext extends WorkbenchContext {
     getSnapshot: () => HistoireSnapshot
     subscribe: (listener: (snapshot: HistoireSnapshot) => void) => Disposer
   }
+  // Live inspection of exactly this frame; absent when the host's frame session has none
+  inspection?: FrameInspection
 }
 
 // Frame header badges: any laid-out frame, live or not
@@ -282,6 +284,8 @@ interface CanvasScopedContext extends WorkbenchContext {
     toViewport: (point: CanvasPoint) => CanvasPoint
     frameToViewport: (frameKey: string, point: CanvasPoint) => CanvasPoint | null
     frames: () => Array<{ frame: FrameRef, rect: HistoireRect }>
+    // Context of a live frame of this canvas (a tool acts on the frame under the pointer); `null` without a live session
+    frameContext?: (frameKey: string) => FrameScopedContext | null
     acquireFrame: (target: HistoireTarget, options: { container: HTMLElement, rect?: HistoireRect, queue?: boolean, signal?: AbortSignal }) => Promise<FrameLease>
     subscribe: (listener: () => void) => Disposer
   }
@@ -303,6 +307,34 @@ interface FrameLease {
 ```
 
 `acquireFrame` rejects with a `FrameLeaseError` whose `reason` is `budget`, `released` or `unavailable`.
+
+### Frame inspection
+
+`FrameScopedContext.inspection` is the public `inspect` surface of one frame with its target, expected document owner and lifetime already bound, so a call can never read another frame, a replaced document or a retired frame. It exists when the host's frame session supports inspection; whether the project (`inspection` setting) and the frame's runtime allow an operation is `inspection.granted(capability)`. Tools reach the frame under the pointer through `context.canvas.frameContext(event.frame.key)`.
+
+```ts
+interface FrameInspection {
+  // Aborts when the frame's context retires (selection or source change, frame removed)
+  readonly signal: AbortSignal
+  // Document currently inspected; `undefined` without a ready document of the current source and selection.
+  // Compare with a result's `owner` using `sameInspectionOwner` from `@histoire/protocol`
+  readonly owner: HistoireInspectionOwner | undefined
+  // Source grants it and this frame's runtime supports it, right now
+  granted: (capability: 'variant' | 'dom' | 'components' | 'componentDetails' | 'accessibilityAudit' | 'highlight' | 'componentHighlight' | 'pick' | 'highlightLease' | 'diagnostics') => boolean
+  variant: (options?: { signal?: AbortSignal }) => Promise<HistoireVariantInspection>
+  dom: (options?: { selector?: string, maxNodes?: number, maxDepth?: number, signal?: AbortSignal }) => Promise<HistoireDomInspection>
+  components: (options?: { rootId?: string, maxNodes?: number, maxDepth?: number, signal?: AbortSignal }) => Promise<HistoireComponentTreeInspection>
+  component: (options: { componentId: string, signal?: AbortSignal }) => Promise<HistoireComponentInspection>
+  accessibility: (options?: { selector?: string, signal?: AbortSignal }) => Promise<HistoireAccessibilityInspection>
+  // Point in the frame document's CSS pixels
+  pick: (options: { x: number, y: number, signal?: AbortSignal }) => Promise<HistoireInspectionPick>
+  highlightLease: (options: ({ selector: string } | { componentId: string }) & { durationMs?: number, signal?: AbortSignal }) => Promise<HistoireHighlightLease>
+  // Reaches the document that drew the lease even after the frame retired
+  clearHighlight: (lease: HistoireHighlightLease, options?: { signal?: AbortSignal }) => Promise<void>
+}
+```
+
+Calls reject with `RUNTIME_CHANGED` when the frame has no ready document or its context retired, and with `CAPABILITY_UNAVAILABLE` when `granted()` is false. Re-read `granted()` and `owner` after `context.runtime` notifications and, for source grants, `context.catalog.subscribe` notifications. These are the same operations as [SDK live inspection](./sdk.md#live-inspection); the handle never exposes the session.
 
 Custom view content (the host-marked `data-histoire-canvas-view` root) owns primary presses with the Select tool; the Pan tool, Space and the middle button pan. A press whose target element itself has `data-histoire-canvas-pan` acts like a press on empty canvas.
 
