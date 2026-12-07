@@ -24,6 +24,18 @@ if (!isCollecting()) {
 }
 ```
 
+## `isTesting`
+
+Returns `true` while the story runs inside a browser test (`__HST_TEST__` is set).
+
+```js
+import { isTesting } from 'histoire/client'
+
+if (isTesting()) {
+  // disable animations or timers during tests
+}
+```
+
 ## `isDark`
 
 Returns `true` if dark mode is enabled.
@@ -82,3 +94,34 @@ onTest(({ canvas }) => {
 ```
 
 Tests execute in browser runtime and support Vitest suites, modifiers, standard lifecycle hooks, `onTestFinished`, and `onTestFailed`. See [browser tests and runtime migration](../guide/testing.md).
+
+## `useHostChannel`
+
+`useHostChannel(name: string): HistoireStoryHostChannel`
+
+Opens a named application channel between the story and an embedding host. Call it during framework initialization; the host must list `name` in `embed.channels`. The handle exposes `post(type, data)`, `on(type, listener)` and `getDroppedCount()`. See [application channels](./sdk.md#application-channels).
+
+```js
+import { useHostChannel } from 'histoire/client'
+
+const channel = useHostChannel('app')
+channel.on('theme', (data) => { /* ... */ })
+channel.post('ready', { ok: true })
+```
+
+## `useHistoireGlobals` and `useHistoireGlobalsStore`
+
+`useHistoireGlobals()` returns the reactive globals map supplied by the toolbar, session settings, visual profile or capture options (see [settings](./sdk.md#snapshots-and-settings)). `useHistoireGlobalsStore()` returns a `HistoireGlobalsStore` for Svelte templates (`$globals`) and vanilla code: `subscribe(listener)` calls `listener` with the current globals, then on every change, and returns an unsubscribe function.
+
+```js
+import { useHistoireGlobals, useHistoireGlobalsStore } from 'histoire/client'
+
+const globals = useHistoireGlobals()
+const stop = useHistoireGlobalsStore().subscribe((values) => { /* ... */ })
+```
+
+## `getControlsHost`
+
+`getControlsHost(): HistoireControlsHost | undefined`
+
+Returns the host adapter inside a custom controls sandbox, otherwise `undefined`. Pair it with the `HistoireControlsOverlay*` types exported from `histoire/client`.

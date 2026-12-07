@@ -32,14 +32,21 @@ await session.connect()
 | `state.reset()` | Restores initial runtime snapshot; ready primary required |
 | `inspect.variant(options?)` / `inspect.dom(options?)` | Bounded reads from an authorized mounted variant |
 | `settings.update(patch)` | Updates session-owned viewport/theme/direction/globals |
+| `debug.getSnapshot({ afterSequence?, limit? })` | Locally retained debug page `{ items, nextSequence, oldestSequence, droppedCount, gap }`; starts no instrumentation |
+| `debug.subscribe(listener)` | Starts authorized observation of the mounted document; returns `{ ready, closed, unsubscribe }` |
+| `debug.clear()` | Clears local debug history; sequences never restart |
 | `events.subscribe(listener)` | Receives future attributable runtime events; returns unsubscribe |
 | `events.clear()` | Clears retained history and dropped count |
+| `plugins?.frames()` | Frame plugins the book advertises; works on data-only connections. `plugins` is optional and absent on view-session proxies |
+| `plugins?.actors(pluginId)` | Actors of the plugin attached in the primary runtime, in attach order |
+| `plugins?.subscribe(listener)` | Observes actor attach and detach; returns unsubscribe |
+| `plugins?.open(pluginId, { actorId })` | Channel bound to exactly that actor; rejects after the actor retires |
 | `channels.open(name)` | Configured application channel; never mounts a runtime |
 | `docs.get(storyId)` | Lazy content DTO; no story mounting |
 | `source.get({ storyId, variantId?, mode })` | `mode: 'raw'` is data-only; `'dynamic'` requires matching ready runtime |
 | `tests.collect()` | Selected ready-preview definitions; no test execution |
 | `tests.run({ mode, signal? })` | Explicit `'preview'` or `'server'` completed run summary |
-| `mount(container, { surface, presentation? })` | Owned handle with `id`, `ready`, `unmount()`; scoped presentation for explorer only |
+| `mount(container, { surface, presentation?, padding? })` | Owned handle with `id`, `ready`, `unmount()`; scoped presentation for explorer only |
 | `createHiddenPreview()` | Same primary lifecycle with real viewport dimensions |
 | `dispose()` | Terminal idempotent `Promise<void>` rejecting pending work and closing owned resources |
 
@@ -85,7 +92,7 @@ See the [Devframe guide](../guide/devframe.md) for browser pairing and explicitl
 
 `HistoireSnapshot` contains connection `status`, `stale`, source `{ sourceId, url, mode, epoch, revision }`, catalog, diagnostics, selection, runtime, state mirror, settings, capabilities, and bounded event history. Empty completed catalog differs from failed collection. A source epoch identifies one generation; revision identifies one completed publication.
 
-`runtime` exposes `status`, `mountId`, `runtimeId`, `layout`, `viewports`, and selected visible `viewport`. Each visible ready entry carries structured target, content rectangle, scale, and `visibleRect` in primary mount CSS coordinates. Source/host scrolling, resize and lazy cell changes update geometry; hidden previews have no visible boxes. Do not use geometry from an older runtime document.
+`runtime` exposes `status`, `mountId`, `runtimeId`, `layout`, `viewports`, and selected visible `viewport`. Each visible ready entry carries structured target, content rectangle, scale, and `visibleRect` in primary mount CSS coordinates. Source/host scrolling, resize and lazy cell changes update geometry; hidden mounts have no visible boxes. Do not use geometry from an older runtime document.
 
 ```ts
 const stop = session.subscribe((snapshot) => {
@@ -105,6 +112,7 @@ Settings patches support:
 | `rotate` | Boolean |
 | `backgroundColor` | CSS color string |
 | `checkerboard` | Boolean |
+| `checkerboardTheme` | `'light'` or `'dark'` |
 | `textDirection` | `'ltr'` or `'rtl'` |
 | `colorScheme` | `'light'`, `'dark'`, or `'auto'` |
 | `globals` | Up to 32 named scalar values: string, finite number, boolean, or `null` |
@@ -133,7 +141,7 @@ type HistoireSurface =
   | 'controls' | 'docs' | 'source' | 'events' | 'tests'
 ```
 
-One session permits one primary preview, including explorer preview and hidden preview. Competing mounts reject with `RUNTIME_IN_USE`. Await full unmount before replacement. Multiple independent data-only surfaces and multiple sessions are supported. A failed mount still belongs to caller and must be unmounted.
+One session permits one primary runtime mount, including the explorer canvas and hidden mounts. Competing mounts reject with `RUNTIME_IN_USE`. Await full unmount before replacement. Multiple independent data-only surfaces and multiple sessions are supported. A failed mount still belongs to caller and must be unmounted.
 
 ### Scoped embed presentation
 
@@ -146,16 +154,22 @@ interface HistoireEmbedPresentation {
   panels?: readonly HistoireEmbedPanel[]
 }
 
-type HistoireMountOptions =
+type HistoireMountOptions = (
   | { surface: 'explorer', presentation?: HistoireEmbedPresentation }
   | { surface: Exclude<HistoireSurface, 'explorer'>, presentation?: never }
+) & {
+  /** Gutter in CSS pixels around the variant of a `preview` or scoped explorer embed. */
+  padding?: number
+}
 ```
 
 Connect and select a variant before mounting scoped presentation. It captures the current source and target. Story scope allows switching only within that story; variant scope offers no switcher. Both render one primary irrespective of authored grid layout. Panels default to Controls, normalize to Controls/Docs/Source/Events order, and accept `[]` for canvas only. Unavailable Docs/Source are hidden; Source uses raw mode. Unsupported scope/panels and presentation on other surfaces reject with `INVALID_ARGUMENT`, including untyped callers. Existing explorer mounting without presentation remains unchanged.
 
+`padding` sets the gutter in CSS pixels around the variant of a `preview` surface or scoped explorer embed, replacing story and project padding. Invalid values reject with `INVALID_ARGUMENT`.
+
 URL presentation hints are validated cosmetic transport hints; selection/settings remain parent session authority. No new surface, descriptor requirement, or bridge command is added. See [copied formats and direct document URLs](../guide/embedding.md#embed-selected-variant-or-story).
 
-Runtime-dependent capabilities reflect readiness. Data-only surfaces never import story modules automatically. Custom controls execute in a source-origin replica frame and edit canonical preview state. Generic native controls patch session state.
+Runtime-dependent capabilities reflect readiness. Data-only surfaces never import story modules automatically. Custom controls execute in a source-origin replica frame and edit canonical variant state. Generic native controls patch session state.
 
 ## Vue exports
 
@@ -174,6 +188,7 @@ Import `@histoire/vue/style.css` once. Host Vue is a peer dependency; imports re
 | `HistoireDocs` | Data-only sanitized docs; optional `anchor` and `storyLinkBehavior: 'select' \| 'open'` |
 | `HistoireSource` | Explicit `mode: 'raw' | 'dynamic'`, default raw |
 | `HistoireEvents` | Session event history |
+| `HistoireExtensionOutlet` | Renders available plugin contributions of one `kind`, with optional `context` and `filter` |
 | `HistoireTests` | Explicit collection, preview/server run and cancellation actions |
 | `useHistoireSession()` | Nearest explicit session |
 | `useHistoireSnapshot()` | Read-only shallow ref of coherent snapshots |
@@ -199,6 +214,7 @@ The command context does not expose callable runtime callbacks or instance metho
 | Code | Meaning |
 | --- | --- |
 | `INVALID_ARGUMENT` / `RESULT_TOO_LARGE` | Invalid finite input or bounded wire/result limit exceeded |
+| `INVALID_SELECTOR` | Invalid CSS selector for DOM or accessibility inspection |
 | `NOT_CONNECTED` / `DISPOSED` | Missing active source or terminal session |
 | `BOOK_UNAVAILABLE` | Source bridge cannot be reached |
 | `ORIGIN_DENIED` / `PROTOCOL_MISMATCH` | Exact origin or protocol range incompatible |

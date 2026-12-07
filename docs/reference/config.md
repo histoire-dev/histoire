@@ -205,7 +205,7 @@ export default defineConfig({
 
 ## `storyMatch`
 
-`string[]` - Default: `['**/*.story.vue']`
+`string[]` - Default: `['**/*.story.vue', '**/*.story.svelte']`
 
 Glob patterns for story files to include.
 
@@ -213,6 +213,7 @@ Glob patterns for story files to include.
 export default defineConfig({
   storyMatch: [
     '**/*.story.vue',
+    '**/*.story.svelte',
   ],
 })
 ```
@@ -234,6 +235,20 @@ export default defineConfig({
 })
 ```
 
+## `supportMatch`
+
+`Array<{ id: string, patterns: string[], pluginIds: string[] }>` - Default: `[]`
+
+Associates glob patterns with the plugins that support those files, so a plugin can collect and render matching sources. Plugins usually register entries themselves (the built-in vanilla support does); set it only for custom file types. Entries are merged with plugin-provided ones.
+
+```ts
+export default defineConfig({
+  supportMatch: [
+    { id: 'vanilla', patterns: ['**/*.js'], pluginIds: ['vanilla'] },
+  ],
+})
+```
+
 ## `tree`
 
 `Object` - Default: `{ file: 'title', order: 'asc' }`
@@ -246,12 +261,16 @@ Properties:
 
 - `file: 'title' | 'path' | ((file: TreeFile) => string[])`: How to get the path of a story.
 - `order: 'asc' | ((a: string, b: string) => number)`: How to sort the stories.
+- `groups?: Array<{ title: string, id?: string, include?: (file: { title: string, path: string }) => boolean }>`: Top-level tree groups. `include` selects the story files that belong to a group.
 
 ```ts
 export default defineConfig({
   tree: {
     file: 'title',
     order: 'asc',
+    groups: [
+      { title: 'Components', include: file => file.path.includes('/components/') },
+    ],
   },
 })
 ```
@@ -276,7 +295,7 @@ Properties:
 - `favicon: string`: Href to the favicon file (**not** processed by Vite). Put the file in the `public` directory.
 - `colors: Object`: Customize the colors. Each color should be an object with shades as keys.
 - `logoHref: string`: Add a link to the main logo
-- `darkClass: string`: Class added to the story preview when dark mode is enabled (default is `'dark'`).
+- `darkClass: string`: Class added to the story canvas when dark mode is enabled (default is `'dark'`).
 - `defaultColorScheme: 'light' | 'dark' | 'auto'`: Default color scheme for the app. `'auto'` will use the system preference.
 - `hideColorSchemeSwitch: boolean`: Hides the dark mode button in the toolbar.
 - `storeColorScheme: boolean`: Enable persistence of the color scheme in the browser's local storage.
@@ -306,7 +325,7 @@ export default defineConfig({
 
 ## `setupFile`
 
-`string | { browser: string, server: string }`
+`string | { browser: string } | { server: string } | { browser: string, server: string }`
 
 Setup file exporting a default function executed when setting up each story preview.
 
@@ -331,7 +350,7 @@ export default defineConfig({
 })
 ```
 
-This can be useful if you need to exclude some imported libraries that only works in the browser.
+This can be useful if you need to exclude some imported libraries that only works in the browser. Pass only `browser` or only `server` to load a setup file in one environment.
 
 ## `defaultStoryProps`
 
@@ -363,7 +382,7 @@ Each object in the array is a preset with the following properties:
 
 - `label: string`: Label for the preset.
 - `width: number`: Width of the preset (pixels).
-- `height: number`: Height of the preset (pixels).
+- `height?: number | null`: Height of the preset (pixels). `null` or omitted means automatic height.
 
 Default values are shown in the example below:
 
@@ -444,17 +463,17 @@ export default defineConfig({
     {
       label: 'Light gray',
       color: '#aaa',
-      contrastColor: '#eee'
+      contrastColor: '#000'
     },
     {
       label: 'Dark gray',
       color: '#333',
-      contrastColor: '#ccc'
+      contrastColor: '#fff'
     },
     {
       label: 'Black',
       color: '#000',
-      contrastColor: '#fff'
+      contrastColor: '#eee'
     },
   ],
 })
@@ -574,7 +593,7 @@ export default defineConfig({
 
 ## `viteNodeInlineDeps`
 
-`RegExp[]`
+`(string | RegExp)[]`
 
 Transpile dependencies when collecting stories on Node.js.
 
@@ -628,6 +647,18 @@ export default defineConfig({
 ```
 
 `exclude` filters story paths with glob patterns. Profiles can also set `deviceScaleFactor`, `backgroundColor`, `textDirection`, and scalar `globals`. See [visual testing](../guide/visual-testing.md) for capture requirements, baseline review, Matrix cases, and CLI/CI workflows.
+
+## `test.buildCollection` <Badge type="tip" text="1.0-beta.2+" />
+
+`'browser' | 'hybrid'` - Default: `'hybrid'`
+
+Strategy used to collect stories during build. `'browser'` collects in a headless browser; `'hybrid'` keeps the Node collector for build-time metadata.
+
+```ts
+export default defineConfig({
+  test: { buildCollection: 'browser' },
+})
+```
 
 ## `test.collectTimeout` <Badge type="tip" text="1.0-beta.2+" />
 
@@ -759,7 +790,7 @@ export default defineConfig({
 })
 ```
 
-## `ui.framePadding`
+## `ui.framePadding` <Badge type="tip" text="1.0-beta.3+" />
 
 `number` - Default: `0`
 
@@ -785,9 +816,9 @@ export default defineConfig({
 
 ## `agents.presets` <Badge type="tip" text="1.0-beta.2+" />
 
-`Array<{ id: string, name: string, command: string, args?: string[], env?: Record<string, string>, cwd?: string, default?: boolean }>` - Default: `[]`
+`Array<{ id: string, name: string, command: string, registryId?: string, model?: string, effort?: string, args?: string[], env?: Record<string, string>, cwd?: string, default?: boolean }>` - Default: `[]`
 
-Available local launch presets. An empty list uses the built-in Claude Code (`claude-agent-acp`), Gemini CLI (`gemini --acp`), and Codex (`codex-acp`) presets. Executables must already be installed. `default` selects a preset when no agent is chosen explicitly.
+Available local launch presets. An empty list uses the built-in Claude Code (`claude-agent-acp`), Gemini CLI (`gemini --acp`), and Codex (`codex-acp`) presets. Executables must already be installed. `default` selects a preset when no agent is chosen explicitly. `registryId` is the canonical ACP registry identity for managed launch; `model` and `effort` are saved overrides, and omitting them uses the agent default.
 
 `env` is reserved for private user-level environment overrides. Environment values are excluded from browser config and rejected by project saves; configure them in local agent settings. See [ACP agents](../guide/ui-agents.md) and the [config codemod](./config-codemod.md).
 
@@ -826,6 +857,30 @@ Enable canvas comments (threads pinned on the canvas) in development. When disab
 ```ts
 export default defineConfig({
   comments: { enabled: false },
+})
+```
+
+## `build.excludeFromVendorsChunk`
+
+`(string | RegExp)[]` - Default: `[]`
+
+By default all dependencies in `node_modules` are bundled into a single `vendors` file. List dependencies to exclude from it.
+
+```ts
+export default defineConfig({
+  build: { excludeFromVendorsChunk: ['big-library', /^@acme\//] },
+})
+```
+
+## `marketplace.refreshOfficialCatalog`
+
+`boolean` - Default: `true`
+
+In development, the [marketplace](../guide/plugins/marketplace.md) uses the hosted first-party catalog. Set `false` to use the bundled catalog data only.
+
+```ts
+export default defineConfig({
+  marketplace: { refreshOfficialCatalog: false },
 })
 ```
 

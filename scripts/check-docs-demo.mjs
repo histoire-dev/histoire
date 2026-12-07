@@ -49,6 +49,52 @@ async function captureWorkbench(page, origin) {
   process.stdout.write('Updated README and light/dark workbench screenshots.\n')
 }
 
+/**
+ * Reads the effective page and nav bar background luminance (0-1) in the current color scheme.
+ * Transparent nav layers are skipped by walking up to the first mostly opaque ancestor.
+ */
+function readSurfaceLuminance(page) {
+  return page.evaluate(() => {
+    const luminance = (color) => {
+      const [r, g, b, a = 1] = color.match(/[\d.]+/g).map(Number)
+      return { alpha: a, value: (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 }
+    }
+    const effective = (element) => {
+      for (let node = element; node; node = node.parentElement) {
+        const result = luminance(getComputedStyle(node).backgroundColor)
+        if (result.alpha > 0.5) return result.value
+      }
+      return luminance(getComputedStyle(document.body).backgroundColor).value
+    }
+    const nav = document.querySelector('.VPNavBar') ?? document.querySelector('.VPNav')
+    return { page: effective(document.body), nav: effective(nav) }
+  })
+}
+
+/** Checks the homepage hero demo, the live story SDK mount, and page/nav background consistency in both schemes. */
+async function checkHomepage(page, origin) {
+  const hero = page.locator('iframe[title="Histoire demo workbench"]')
+  await hero.scrollIntoViewIfNeeded()
+  await expect(page.frameLocator('iframe[title="Histoire demo workbench"]').locator('[aria-label="Workbench"]')).toBeVisible({ timeout: 30000 })
+
+  const story = page.locator('.story')
+  await story.scrollIntoViewIfNeeded()
+  // Preview + controls iframes mount only when the SDK loads; `.state` shows on failure or while loading.
+  await expect(page.locator('.story .live iframe')).toHaveCount(2, { timeout: 30000 })
+  await expect(page.locator('.story .state')).toHaveCount(0)
+
+  for (const scheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme: scheme })
+    await page.goto(origin)
+    const { page: pageLuminance, nav } = await readSurfaceLuminance(page)
+    for (const [name, value] of Object.entries({ page: pageLuminance, nav })) {
+      assert.ok(scheme === 'light' ? value > 0.7 : value < 0.3, `${name} background luminance ${value.toFixed(2)} is wrong for ${scheme} scheme`)
+    }
+  }
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto(origin)
+}
+
 // Plain static serving deliberately has no SPA fallback: /demo/ and hash links
 // must work on hosts that know nothing about Histoire's story routes.
 const server = createServer(sirv(output, { dev: true }))
@@ -83,7 +129,8 @@ try {
 
   await checkReleaseBadges(page, origin, expect)
   await page.goto(origin)
-  await page.getByRole('link', { name: 'Open demo', exact: true }).first().click()
+  await checkHomepage(page, origin)
+  await page.getByRole('link', { name: 'Open the demo', exact: true }).first().click()
   await expect(page).toHaveURL(/\/demo\//)
   await expect(page.locator('[aria-label="Workbench"]')).toBeVisible()
 

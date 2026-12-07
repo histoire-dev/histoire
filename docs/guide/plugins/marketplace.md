@@ -1,4 +1,4 @@
-# Plugin marketplace
+# Plugin marketplace <Badge type="tip" text="1.0-beta.2+" />
 
 Open **Settings › Plugins › Browse marketplace**. Use **Discover** for suggestions based on the project, or **All plugins** to search and filter by category, framework, publisher, or contribution. Press `/` to focus search or `Esc` to close the marketplace.
 
@@ -11,6 +11,8 @@ export default defineConfig({
   marketplace: { refreshOfficialCatalog: false },
 })
 ```
+
+![The plugin marketplace](/blog/since-beta-1/marketplace.png)
 
 ## Community plugins
 

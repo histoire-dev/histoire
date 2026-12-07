@@ -56,7 +56,7 @@ The icon color.
 
 ```svelte
 <Hst.Story>
-  <Hst.Variant icon-color="#8B5CF6">
+  <Hst.Variant iconColor="#8B5CF6">
     🚗
   </Hst.Variant>
 </Hst.Story>
@@ -87,7 +87,7 @@ The copyable source code of the variant.
 
 ## `responsiveDisabled`
 
-Disables the responsive menu, preview resize handles and makes the preview laways fit the available space.
+Disables the responsive menu, resize handles and makes the canvas always fit the available space.
 
 ```svelte
 <Hst.Story>
@@ -121,6 +121,33 @@ JSON metadata published in the story catalog for plugins. Plugins use the varian
 </Hst.Story>
 ```
 
+## `setupApp`
+
+A function to configure the mounted story. It runs after the global setup.
+
+It receives a payload object as parameter with the following properties:
+
+- `app`: The mounted Svelte component or app instance.
+- `story`: The story object.
+- `variant`: The variant object.
+- `globals`: The current host-owned globals of the story document.
+
+```svelte
+<script>
+  function mySetupApp({ app, story, variant, globals }) {
+    // Configure the mounted component here
+  }
+</script>
+
+<Hst.Story>
+  <Hst.Variant setupApp={mySetupApp}>
+    <!-- ... -->
+  </Hst.Variant>
+</Hst.Story>
+```
+
+[Learn more](../../guide/svelte3/stories.md#setup-file)
+
 ## Slot: `default`
 
 Content of the variant.
@@ -128,7 +155,7 @@ Content of the variant.
 ```svelte
 <Hst.Story>
   <Hst.Variant>
-    <pre>{{ state }}</pre>
+    <button>Hello world</button>
   </Hst.Variant>
 </Hst.Story>
 ```

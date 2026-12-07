@@ -28,9 +28,11 @@ Open **Tests** in development for project-wide browser tests. When visual testin
 
 In functional tests, **Run all** runs a single project batch while leaving your current story open. **Failing** shows failed assertions and collection problems. **All** lists the collected variants, and **Changed** shows outdated results after story edits. Select a result to open its variant and the inspector's **Tests** tab.
 
-Watch mode runs all variants of an edited story in one request. Changes arriving during a run are queued for a later batch. Disable **Watch** to stop automatic reruns. The workbench remembers this setting in your browser.
+Watch mode runs all variants of an edited story in one request. Changes arriving during a run are queued for a later batch. Turn off **Watch mode** to stop automatic reruns. The workbench remembers this setting in your browser.
 
 **Stop** stops new results appearing for that batch and marks the active target outdated. The server finishes cleaning up before another run can start.
+
+![Home page with browsable groups and guides](/blog/since-beta-1/home.png)
 
 ## Home and guides
 

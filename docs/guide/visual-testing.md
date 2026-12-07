@@ -60,9 +60,9 @@ Frame menu **Compare to main** reads approved images from configured Git ref. It
 
 Source, case definitions, and baseline changes invalidate affected captures. Reconnecting restores review access after validation; stale evidence requires **Run again** before approval.
 
-## Matrix cases
+![Reviewing a visual change in the workbench diff view, with Approve baseline ready](/blog/since-beta-1/visual-review.png)
 
-Matrix inspector **Add visual case** saves selected cell. Matrix axis bar **Add visual cases** saves displayed, filtered cells. Complete props, including shared base values and JSON objects/arrays, are persisted in tracked case definitions. Same target/props deduplicates regardless of object-key order. CI replays saved props without depending on browser-local Matrix preferences.
+## Matrix cases
 
 Remove saved case from visual results using **Remove saved case**. Removing definition preserves existing baseline files. No automatic baseline pruning occurs.
 

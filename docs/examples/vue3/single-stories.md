@@ -2,9 +2,9 @@
 
 Here are some pattern examples to test your component without any variant. This is the simplest way to get you started.
 
-## Within an iframe
+## Basic story
 
-This will display your component inside an iframe to be able to test the responsiveness correctly. The iframe is needed for CSS media queries to work properly.
+Stories always render inside an iframe, so CSS media queries and responsive testing work properly. Non-serializable state stays inside the runtime; see [browser runtime migration](../../guide/testing.md#state-ownership).
 
 ```vue
 <script lang="ts" setup>
@@ -17,11 +17,3 @@ import MyComponent from './MyComponent.vue'
   </Story>
 </template>
 ```
-
-## Integrated
-
-::: warning Deprecated
-The `iframe: false` layout option is deprecated and ignored — stories always render inside an iframe now.
-:::
-
-Remove option when migrating. Non-serializable state stays inside preview runtime; see [browser runtime migration](../../guide/testing.md#state-ownership).

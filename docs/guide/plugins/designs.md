@@ -1,4 +1,4 @@
-# Designs plugin
+# Designs plugin <Badge type="tip" text="1.0-beta.2+" />
 
 `@histoire/plugin-designs` shows a design alongside the rendered variant. Use Figma, Penpot, Sketch, an embeddable page, an image, or a link. The plugin supports Vue, Svelte, React, and vanilla stories in development and static books.
 

@@ -1,4 +1,4 @@
-# Devframe live inspection
+# Devframe live inspection <Badge type="tip" text="1.0-beta.2+" />
 
 The optional `@histoire/devframe` adapter connects an explicitly mounted Histoire session to a host-owned Devframe instance and an independently authenticated MCP endpoint. It starts no listener or connection on import. This integration exposes live observations; the existing [Histoire MCP server](./mcp.md) continues to run isolated inspection separately.
 
@@ -127,7 +127,7 @@ Do not place the token in URLs, discovery records, or logs. In the browser, use 
 ```ts
 import { attachDevframe } from '@histoire/devframe/client'
 
-const attachment = await attachDevframe({
+const { attachment, dispose } = await attachDevframe({
   session,
   connection, // authenticated Devframe RPC client, trusted by the host
   grant: grantToken,
@@ -135,7 +135,7 @@ const attachment = await attachDevframe({
   scopes: ['inspection', 'events'],
 })
 // The caller retains ownership of session and connection.
-await attachment.dispose()
+await dispose()
 ```
 
 Create the Devframe browser RPC client with `webmcp: false`; generic WebMCP registration does not provide this adapter's authenticated agent-principal and per-call authorization. The host verifies `projectId` and document identity independently. Pairing never selects or mounts a story. Granted scopes are intersected with host authorization and available SDK capabilities. Selection, source or document replacement, disconnect, revocation, or disposal retires the attachment. A new visit needs a new grant.

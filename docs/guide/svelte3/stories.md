@@ -134,3 +134,18 @@ Use `type: "grid"` to compare variants side by side.
   </Hst.Variant>
 </Hst.Story>
 ```
+
+## Setup file
+
+Set [`setupFile`](../config.md#global-js-and-css) in your Histoire config to share setup across stories. Export a function named `setupSvelte3`, `setupSvelte4` or `setupSvelte5`. Use `defineSetupSvelte` to type its parameters in your editor (`defineSetupSvelte3`, `defineSetupSvelte4` and `defineSetupSvelte5` are aliases).
+
+```ts
+import { defineSetupSvelte } from '@histoire/plugin-svelte'
+import './global.css'
+
+export const setupSvelte4 = defineSetupSvelte(({ app, story, variant }) => {
+  // Configure the mounted component or add global context here
+})
+```
+
+`story` and `variant` are `null` during story collection. Import any shared CSS or JavaScript in the same file. Variants can also receive a `setupApp` function with the same parameters, which runs after the global setup.

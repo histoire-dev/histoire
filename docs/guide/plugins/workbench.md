@@ -1,4 +1,4 @@
-# Workbench plugins
+# Workbench plugins <Badge type="tip" text="1.0-beta.2+" />
 
 A Histoire plugin can add workbench UI and story frame code alongside its Node hooks.
 

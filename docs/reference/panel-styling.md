@@ -1,4 +1,4 @@
-# Native panel styling
+# Native panel styling <Badge type="tip" text="1.0-beta.2+" />
 
 Native `@histoire/vue` panels accept an optional typed `classes` object. Values are literal class strings appended to existing marker classes. Omitted parts retain package defaults. Root `class` and `style` attributes still fall through; use `style` for runtime CSS variables.
 

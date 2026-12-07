@@ -4,7 +4,7 @@ These patterns let you create several variants of your component to visualize se
 
 ## Isolated
 
-This will display variants as separate pages that you can navigate into. This view will be the same as single stories, and you will be able to resize your components.
+Without a `layout`, variants use your default arrangement (Grid unless configured otherwise). Set `:layout="{ type: 'single' }"` to display one variant at a time as a separate page that you can navigate into and resize.
 
 ```vue
 <script lang="ts" setup>
@@ -12,7 +12,7 @@ import MyComponent from './MyComponent.vue'
 </script>
 
 <template>
-  <Story title="MyStory">
+  <Story title="MyStory" :layout="{ type: 'single' }">
     <Variant title="MyVariant 1">
       <MyComponent argument="hello" />
     </Variant>

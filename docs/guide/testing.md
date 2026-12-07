@@ -51,6 +51,8 @@ Each test case gets an isolated story mount in the workbench and in `histoire te
 
 Keep tests that use low-level Vitest runner classes, snapshot assertions, artifacts, or fake timers in regular Vitest spec files. Those calls report an error in story tests.
 
+![A story with a mocked module: passing, failing, skipped and todo tests](/blog/since-beta-1/tests.png)
+
 ## State ownership
 
 The story iframe owns live variant state. The workbench keeps a serializable copy for generic controls, URLs, and presets. A newly mounted story starts from its own state.

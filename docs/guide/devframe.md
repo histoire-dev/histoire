@@ -1,4 +1,4 @@
-# Devframe live inspection
+# Devframe live inspection <Badge type="tip" text="1.0-beta.2+" />
 
 Use `@histoire/devframe` to let an authenticated MCP agent inspect a mounted Histoire variant, including its unsaved state and events. The adapter uses its own endpoint. Use the [Histoire MCP server](./mcp.md) for inspection in a fresh isolated runtime.
 

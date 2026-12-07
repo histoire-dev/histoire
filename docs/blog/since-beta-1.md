@@ -25,8 +25,10 @@ Since `v1.0.0-beta.1` in January, **310 commits** have landed: 90 features, 132 
 
 ::: warning Read before upgrading
 - The legacy **grid sandbox** and the pre-release compatibility shims are gone.
-- Stories run in a new **iframe and Vitest based runtime**, which brings real `vi.mock` support to stories. The legacy workbench UI and its preview stores were removed.
+- Stories run in a new **iframe and Vitest based runtime**, which brings real `vi.mock` support to stories. The legacy workbench UI and its legacy stores were removed.
 - Tooling moved to **TypeScript 7** and **Vite 8**.
+
+See the [migration guide](/guide/migration) for the full list and the steps to upgrade.
 :::
 
 ## A redesigned workbench
@@ -245,7 +247,6 @@ In the workbench, open **Tests > Visual** to review:
 - **Run** only recaptures what is missing, stale or errored. **Run all** recaptures everything.
 - **Compare to main** reads approved images from a Git ref without checking anything out.
 - Results are saved in `.histoire/visual/`, so they survive restarts and interrupted runs.
-- In the props matrix, **Add visual case** saves a cell, or every displayed cell, as a tracked case.
 
 Here a label change on one button is flagged as changed. The diff view highlights the pixels that moved (1.797%), and you can switch to side by side, overlay or slider views.
 

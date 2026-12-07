@@ -1,4 +1,16 @@
+const path = require('node:path')
+
 module.exports = {
+  vite: {
+    resolve: {
+      // The homepage mounts the workspace SDK from source (dist is gitignored, so a clean checkout has none).
+      // The protocol package is aliased too, as its package entry also points at an unbuilt dist.
+      alias: {
+        '@histoire/sdk': path.resolve(__dirname, '../../packages/histoire-sdk/src/index.ts'),
+        '@histoire/protocol': path.resolve(__dirname, '../../packages/histoire-protocol/src/index.ts'),
+      },
+    },
+  },
   title: 'Histoire',
   description: 'Fast stories powered by Vite',
   head: [
@@ -12,7 +24,7 @@ module.exports = {
     ['meta', { property: 'og:image:height', content: '315' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { name: 'twitter:site', content: '@histoire_dev' }],
-    ['link', { rel: 'stylesheet', href: 'https://fonts.bunny.net/css?family=fira-sans:400,400i,600,600i' }],
+    ['link', { rel: 'stylesheet', href: 'https://fonts.bunny.net/css?family=fira-sans:400,400i,600,600i|manrope:400,500,600,700,800|jetbrains-mono:400,500,600' }],
   ],
 
   lastUpdated: true,
@@ -71,7 +83,6 @@ module.exports = {
                 link: '/guide/testing',
               },
               { text: 'Visual testing', link: '/guide/visual-testing' },
-              { text: 'Troubleshooting', link: '/guide/troubleshooting' },
               { text: 'MCP server', link: '/guide/mcp' },
               { text: 'Embedding and SDK', link: '/guide/embedding' },
               { text: 'Devframe live inspection', link: '/guide/devframe' },
@@ -84,6 +95,7 @@ module.exports = {
                 text: 'Builtin controls',
                 link: 'https://controls.histoire.dev/',
               },
+              { text: 'Troubleshooting', link: '/guide/troubleshooting' },
             ],
           },
         ],
@@ -106,6 +118,12 @@ module.exports = {
             text: 'Hugo Attal',
             link: 'https://github.com/sponsors/hugoattal',
           },
+        ],
+      },
+      {
+        text: 'Migration',
+        items: [
+          { text: 'Migrating to 1.0', link: '/guide/migration' },
         ],
       },
     ],
@@ -147,6 +165,10 @@ module.exports = {
             {
               text: 'Plugin API',
               link: '/reference/plugin-api',
+            },
+            {
+              text: 'Native panel styling',
+              link: '/reference/panel-styling',
             },
           ],
         },
@@ -312,11 +334,11 @@ module.exports = {
               link: '/guide/testing',
             },
             { text: 'Visual testing', link: '/guide/visual-testing' },
-            { text: 'Troubleshooting', link: '/guide/troubleshooting' },
             { text: 'MCP server', link: '/guide/mcp' },
             { text: 'Embedding and SDK', link: '/guide/embedding' },
             { text: 'Devframe live inspection', link: '/guide/devframe' },
             { text: 'Deploy to Node.js', link: '/guide/deploy-node' },
+            { text: 'Troubleshooting', link: '/guide/troubleshooting' },
           ],
         },
         {
@@ -326,10 +348,10 @@ module.exports = {
             { text: 'Stories, search, tests and home', link: '/guide/ui-navigation' },
             { text: 'Inspector', link: '/guide/ui-inspector' },
             { text: 'Props matrix', link: '/guide/ui-matrix' },
-            { text: 'Settings and project saves', link: '/guide/ui-settings' },
             { text: 'Screenshots and MCP activity', link: '/guide/ui-screenshots-mcp' },
             { text: 'ACP agents', link: '/guide/ui-agents' },
             { text: 'AI threads and comments', link: '/guide/ui-comments' },
+            { text: 'Settings and project saves', link: '/guide/ui-settings' },
           ],
         },
         {
@@ -344,10 +366,18 @@ module.exports = {
               text: 'Plugin development guide',
               link: '/guide/plugins/development',
             },
+            { text: 'Accessibility plugin', link: '/guide/plugins/a11y' },
+            { text: 'Designs plugin', link: '/guide/plugins/designs' },
             {
               text: 'Workbench plugins',
               link: '/guide/plugins/workbench',
             },
+          ],
+        },
+        {
+          text: 'Migration guides',
+          items: [
+            { text: 'Migrating to 1.0', link: '/guide/migration' },
           ],
         },
       ],

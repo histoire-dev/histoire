@@ -4,7 +4,7 @@
 
 Browse stories on the left, compare variants on the canvas, and edit the selected variant in the inspector. Use **Open demo** above to try the static book. Development adds tests, comments, screenshots and MCP activity.
 
-Use **Stories**, **Search**, **Tests**, or **AI** in the left rail to switch panels. Select the active button again or use the collapse button near **Settings** to close the panel. Find threads, canvas comments, and MCP activity under **AI**.
+Use **Home**, **Stories**, **Search**, **Tests**, or **AI** in the left rail (plugin panes also appear there) to switch panels. Select the active button again or use the collapse button near **Settings** to close the panel. Find threads, canvas comments, and MCP activity under **AI**.
 
 The rail is 56px wide; expanded panels default to 280px. Drag the panel's outer edge or inspector's inner edge to resize. Focus either separator and use Left/Right arrows, Shift for larger steps, or Home/End for width limits. Widths persist locally and stay bounded to available workspace. The floating inspector defaults to 344px, can be resized or closed, and cannot be moved or pinned.
 
@@ -26,10 +26,10 @@ Props show a loading skeleton until the selected document reports custom-control
 
 Static builds include Home, Stories, Search, appearance controls, panel collapse, and Settings. Dev-only destinations are omitted. Opening a static book with an old dev pane preference restores Stories.
 
-Press **Ctrl/⌘ Shift D** to switch light/dark appearance. **Ctrl/⌘ K** retains the story and command palette. The existing `theme.hideColorSchemeSwitch` option controls the appearance switch.
+Press **Ctrl/⌘ Shift D** or use **Toggle dark mode** to switch light/dark appearance. **Ctrl/⌘ K** retains the story and command palette. The existing `theme.hideColorSchemeSwitch` option controls the appearance switch.
 
 Panel and inspector preferences stay in your browser. Use a story URL with `variantId` and `tab` to share the variant and inspector tab.
 
 ## Hide and restore UI
 
-Choose **Hide UI** in the canvas toolbar or press **Ctrl/⌘ Shift H** to focus on the canvas. Right-click the canvas and choose **Show UI**, or use the same shortcut, to restore workbench controls. Context menus remain available while UI is hidden.
+Choose **Hide UI** in the canvas toolbar or press **Ctrl/⌘ Shift H** to focus on the canvas. Right-click the canvas and choose **Show UI**, or use the same shortcut or `Esc`, to restore workbench controls. Context menus remain available while UI is hidden.

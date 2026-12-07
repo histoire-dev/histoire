@@ -2,6 +2,8 @@
 
 Development mode exposes screenshots from the canvas toolbar. Choose selected frames or all story frames, PNG or WebP, and 1×, 2×, or 3× output. Files remain under `.histoire/screenshots/`; recent captures offer **Copy path**. A per-image JSON sidecar records its story and variant for the recent list after restart.
 
+![A single variant at 244% zoom with auto fit sizing](/blog/since-beta-1/canvas.png)
+
 Each request captures up to 64 frames. PNGs show transparent pixels where the canvas uses a checkerboard. Canvas captures and MCP jobs share the server queue, but cancelling a canvas capture cancels only your request. If some frames fail, Histoire keeps the successful captures and reports the failures.
 
 Matrix captures include each cell's displayed props, copied when capture is requested. Later edits cannot change a queued cell's capture. Results retain the cell identity even when several cells share one story and variant.

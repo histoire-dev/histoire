@@ -2,6 +2,8 @@
 
 Choose **Props matrix**, then select **Rows** and **Columns** in the canvas toolbar. The matrix renders each combination of the two props. Use **Swap** to switch the axes, **Axes** in the inspector to filter values, and **Base props** to apply shared overrides. Each cell's axis values take precedence over base props.
 
+![A 3 by 3 matrix of the button size and color](/blog/since-beta-1/matrix.png)
+
 Each axis needs at least two distinct values. Histoire detects Boolean props, complete finite `values` or `enum` metadata, and top-level Boolean state. Numeric props use configurable samples. Use **Add custom axis** if Histoire detects too few usable axes, or declare values in the story.
 
 Histoire reads prop metadata and base defaults from the selected variant. With no selection, it uses the first variant in a hidden frame without changing the URL. It can also reuse metadata from mounted frames. The matrix updates when story edits change the available props.

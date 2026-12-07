@@ -152,6 +152,7 @@ Export the setup function for your framework to configure the story app.
 | --------- | -------------- |
 | Vue 3 | `setupVue3` |
 | React | `setupReact` |
+| Svelte | `setupSvelte3`, `setupSvelte4`, or `setupSvelte5`, matching your Svelte version |
 
 ### Vue setup
 

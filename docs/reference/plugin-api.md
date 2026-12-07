@@ -89,6 +89,7 @@ With community disabled, official metadata contains only the bundled current rel
 | Field | Signature | Description |
 | --- | --- | --- |
 | `name` | `string` | Plugin name, used in error messages. |
+| `metadata` | `PluginMetadata` | Public details shown in settings: `displayName`, `description`, `icon` (offline icon name), `logoUrl` (HTTPS image), `docsUrl`, `repoUrl`. All optional. |
 | `defaultConfig` | `(defaultConfig, mode, context?) => Partial<HistoireConfig> \| void` | Changes Histoire's default config; user config wins. Mutate or return a partial config (deep merged). |
 | `config` | `(config, mode, context?) => Partial<HistoireConfig> \| void` | Changes the user config. Plugins added here are not resolved. |
 | `configResolved` | `(config, context?) => void` | Reads the final config. |
@@ -96,14 +97,17 @@ With community disabled, official metadata contains only the bundled current rel
 | `onBuild` | `(api: PluginApiBuild) => void` | Runs during `histoire build`: `changeViteConfig`, `onBuildEnd`, `onPreviewStory`, `outputDir` (static book directory). |
 | `onPreview` | `() => void` | Runs when the static server starts. |
 | `onDevEvent` | `(api: PluginApiDevEvent) => any` | Handles `event`/`payload` sent from the browser in dev (`context.devEvents.send` in workbench plugins); the return value is sent back. |
+| `viteConfig` | `(config, context: PluginViteConfigContext) => ViteInlineConfig \| void` | Extends the Vite config before Vite resolves its own integrations. `context` has `mode`, `isServer` (Node story collector), `browserRuntime` (browser test runtime) and `collecting` (collection-only browser runtime). |
 | `vitePlugins` | `(plugins) => void` | Mutates the Vite plugin list. |
 | `supportPlugin` | `SupportPlugin` | Declares a story framework (Vue, Svelte, React, ...). |
 | `commands` | `PluginCommand[]` | Commands in the dev search (`>`); `clientSetupFile` adds browser behavior. |
 | `workbench` | `WorkbenchPluginDescriptor` | Workbench and frame modules, see below. |
 
-`mode` is `'dev'` or `'build'`. `context` gives the project `root`, a `tempDir` and `onCleanup`.
+`mode` is `'dev'` or `'build'`. `context` gives the project `root`, a `tempDir`, `onCleanup` and `claimDir(name)`, which returns `.histoire/<name>` while no other live run of the project uses it, otherwise `<tempDir>/<name>`; stable for the run.
 
-Hook API objects share `root`, `getConfig()`, `getStories()`, `addStoryFile(file)`, `removeStoryFile(file)`, `moduleLoader`, `pluginTempDir`, `log`/`warn`/`error`, `colors`, `path` and `fs`.
+Hook API objects share `root`, `getConfig()`, `getStories()`, `addStoryFile(file)`, `removeStoryFile(file)`, `moduleLoader`, `pluginTempDir`, `log`/`warn`/`error`, `colors`, `path` and `fs`. `getContext()` returns the captured config context (`root`, `tempDir`, `onCleanup`, `claimDir`); `isActive()` tells whether the captured runtime still accepts writes and publication.
+
+`PluginApiBuild` also exposes the registered `previewStoryCallbacks`, `changeViteConfigCallbacks` and `buildEndCallbacks` arrays alongside the `onPreviewStory`, `changeViteConfig` and `onBuildEnd` registration helpers.
 
 `histoire dev` restarts when the Histoire or Vite config changes, or a local module they import (outside `node_modules`). Modules Node loads natively (`.mjs`, `.cjs`, `.js` in a `type: module` package) and installed packages are not tracked: restart by hand after editing them. Workbench `client` and `frame` entries use Vite HMR instead.
 
@@ -162,7 +166,7 @@ declare function defineWorkbenchPlugin(definition: {
 | `menus.addFrameAction`, `menus.addContextAction` | Frame menu entry, workbench context menu entry. |
 | `canvas.addOverlay`, `canvas.addFrameOverlay`, `canvas.addFrameBadge`, `canvas.addTool`, `canvas.addView` | Canvas contributions. |
 | `shell.addPane`, `settings.addSection`, `home.addSection` | Shell contributions. |
-| `frames.list()`, `frames.open(frame)`, `frames.subscribe(listener)` | Frames running this plugin's frame module; channel to one actor; attach/detach notification. |
+| `frames.list()`, `frames.open(frame)`, `frames.window(frame)`, `frames.subscribe(listener)` | Frames running this plugin's frame module; channel to one actor; same-origin `{ window, origin, documentId }` of an attached frame, or `undefined`; attach/detach notification. |
 | `reportError(error)` | Records a diagnostic attributed to the plugin. |
 | `invalidate()` | Plugin-internal state read by `badge`, `pressed` or `available` changed: surfaces re-read those callbacks now. No-op after disposal. |
 
@@ -183,7 +187,8 @@ All contributions: `id`, `order?`, `available?(context)`, `devOnly?`. View-beari
 | `context-menu.item` | `targets`, `label`, `icon?`, `run` |
 | `canvas.overlay` | `space` (`viewport`, `canvas`), `interactive?`, view |
 | `canvas.frame-overlay` | `interactive?`, view |
-| `canvas.tool` | `label`, `icon`, `cursor?`, `shortcut?`, `onPointerDown?`, `onPointerMove?`, `onPointerUp?`, `onCancel?` |
+| `canvas.frame-badge` | `badge(context)` returning `string`, `number`, `{ text, tone?, label? }` or `null`/`undefined`/`''` to hide; `tone` is `neutral`, `accent`, `warning` or `danger`. Shown in the frame header; re-read on `api.invalidate()` |
+| `canvas.tool` | `label`, `icon`, `cursor?`, `shortcut?`, `onPointerDown?`, `onPointerMove?`, `onPointerUp?`, `onCancel?`, `onDeactivate?` (tool switched away, removed or viewport disposed) |
 | `canvas.view` | `label`, `icon`, view (`CanvasViewContext`), `layout?(zoom)`, `toolbar?` |
 | `shell.pane` | `label`, `icon`, view, `badge?(context)`, `primaryCommand?` (local or same-plugin qualified command id), `header?` (`false` when the view renders its own `WorkbenchPaneHeader`) |
 | `settings.section` | `label`, `icon`, view |

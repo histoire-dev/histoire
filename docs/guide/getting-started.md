@@ -78,6 +78,8 @@ Start with [workbench layout](./ui-shell.md), [navigation and search](./ui-navig
 
 `histoire dev` opens an interactive panel in supported terminals. Logs scroll above the workbench address, startup progress, story and variant counts, and test activity. Press `?` to see available shortcuts.
 
+![The startup banner and the dev console panel](/blog/since-beta-1/cli-banner.png)
+
 | Key | Action |
 | --- | --- |
 | `r` / `R` | Restart / fresh restart (ignores the cached catalog and forces dependency optimization once) |

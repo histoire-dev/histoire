@@ -34,6 +34,18 @@ Layout of the story. Object with the following properties:
 
 See [runtime migration guide](../../guide/testing.md#state-ownership) for non-serializable state and custom controls.
 
+## `matrix`
+
+Explicit finite values for [props matrix](../../guide/ui-matrix.md) axes. They override automatically detected values for the same prop name. Each axis is either an array of strings, numbers, booleans or `null`, or a numeric range `{ min, max, step }`.
+
+```svelte
+<Hst.Story matrix={{ axes: { variant: ['primary', 'secondary'], size: ['sm', 'md', 'lg'] } }}>
+  <!-- ... -->
+</Hst.Story>
+```
+
+[Learn more](../../guide/ui-matrix.md)
+
 ## `group`
 
 The id of a group to include the story in.
@@ -61,9 +73,17 @@ An [Iconify id](https://icones.js.org/) to customize the story icon in the tree.
 The icon color.
 
 ```svelte
-<Hst.Story icon-color="#8B5CF6">
+<Hst.Story iconColor="#8B5CF6">
   Hello world
 </Hst.Story>
+```
+
+## `docsOnly`
+
+This story will only render a documentation page.
+
+```svelte
+<Hst.Story group="top" docsOnly icon="carbon:bookmark" />
 ```
 
 ## `source`
@@ -89,7 +109,7 @@ The copyable source code of the story.
 
 ## `responsiveDisabled`
 
-Disables the responsive menu, preview resize handles and makes the preview laways fit the available space.
+Disables the responsive menu, resize handles and makes the canvas always fit the available space. On `Hst.Story`, this only applies to stories without explicit `Hst.Variant` children; otherwise set it on each [`Hst.Variant`](./variant.md#responsivedisabled).
 
 ```svelte
 <Hst.Story responsiveDisabled>
@@ -99,7 +119,7 @@ Disables the responsive menu, preview resize handles and makes the preview laway
 
 ## `autoPropsDisabled`
 
-Disables the automatic detection of props of the components in the story.
+Disables the automatic detection of props of the components in the story. On `Hst.Story`, this only applies to stories without explicit `Hst.Variant` children; otherwise set it on each [`Hst.Variant`](./variant.md#autopropsdisabled).
 
 ```svelte
 <Hst.Story autoPropsDisabled>
@@ -133,4 +153,4 @@ Content of the 'Controls' pane used to interact with the story. This will be the
 </Hst.Story>
 ```
 
-[Learn more](../../guide/vue3/controls.md#controls-panel)
+[Learn more](../../guide/svelte3/controls.md#controls-panel)

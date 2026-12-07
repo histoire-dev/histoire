@@ -1,4 +1,4 @@
-# Troubleshooting
+# Troubleshooting <Badge type="tip" text="1.0-beta.2+" />
 
 ## Dev console falls back to plain output
 
@@ -99,7 +99,7 @@ Save your work, fully quit Chrome, and reopen it so its zygotes and renderers in
 
 Check the **live** portal and new Chrome child limits with `prlimit --nofile`. Configured systemd values alone do not prove that running processes have the new limit. Repeat canvas scrolling, panning, and variant switching with normal asset loading, then check that the tab remains responsive.
 
-The reproduced case used Flatpak Chrome **154.0.8037.97**. A soft limit of **1024** failed after approximately 10–15 native wheel events. Raising it to **65536** survived **200 events**, plus manual dragging, scrolling, and variant switching. Reducing the live-preview budget or deferring preview admission did not resolve the low-limit failure.
+The reproduced case used Flatpak Chrome **154.0.8037.97**. A soft limit of **1024** failed after approximately 10–15 native wheel events. Raising it to **65536** survived **200 events**, plus manual dragging, scrolling, and variant switching. Reducing the live frame budget (`ui.frameBudget`) or deferring frame admission did not resolve the low-limit failure.
 
 The higher limit resolved this reproduced failure. It does not establish that native descriptor retention stays bounded during longer sessions, or that every Chrome crash has this cause. If failures continue with verified higher child limits, collect Chrome version, installation type, live limits, reproduction steps, and relevant browser logs for a separate diagnosis.
 

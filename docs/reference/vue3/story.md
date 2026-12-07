@@ -30,13 +30,30 @@ Id of the story used in the URL. By default, the id is automatically generated f
 
 Layout of the story. Object with the following properties:
   - `type` (optional): `'single'` or `'grid'`; omitted, the story follows the default arrangement
-  - `width` (optional): variant width in pixels in Grid, List and Matrix, instead of the canvas viewport width
-  - `height` (optional): variant height in pixels in Grid, List and Matrix, instead of the canvas viewport height
-  - `padding` (optional): space in pixels around each variant in every arrangement, with aligners marking its corners; defaults to [`ui.framePadding`](../config.md#ui-framepadding)
+  - `width` (optional): variant width in pixels in Grid, List and Matrix, instead of the canvas viewport width <Badge type="tip" text="1.0-beta.3+" />
+  - `height` (optional): variant height in pixels in Grid, List and Matrix, instead of the canvas viewport height <Badge type="tip" text="1.0-beta.3+" />
+  - `padding` (optional): space in pixels around each variant in every arrangement, with aligners marking its corners; defaults to [`ui.framePadding`](../config.md#ui-framepadding) <Badge type="tip" text="1.0-beta.3+" />
 
 [Learn more](../../guide/vue3/stories.md#layout)
 
 See [runtime migration guide](../../guide/testing.md#state-ownership) for non-serializable state and custom controls.
+
+## `matrix`
+
+Explicit finite values for [props matrix](../../guide/ui-matrix.md) axes. They override automatically detected values for the same prop name. Each axis is either an array of strings, numbers, booleans or `null`, or a numeric range `{ min, max, step }`.
+
+```vue
+<template>
+  <Story
+    title="Button"
+    :matrix="{ axes: { variant: ['primary', 'secondary'], size: ['sm', 'md', 'lg'] } }"
+  >
+    <!-- ... -->
+  </Story>
+</template>
+```
+
+[Learn more](../../guide/ui-matrix.md)
 
 ## `initState`
 
@@ -176,7 +193,7 @@ const source = `<h1>Toto</h1>
 
 ## `responsiveDisabled`
 
-Disables the responsive menu, preview resize handles and makes the preview always fit the available space.
+Disables the responsive menu and the resize handles, and makes the canvas always fit the available space.
 
 ```vue
 <template>
@@ -210,10 +227,10 @@ JSON metadata published in the story catalog for plugins, for example `design` f
 </template>
 ```
 
-Type your own keys by augmenting `histoire`:
+Type your own keys by augmenting `@histoire/shared`:
 
 ```ts
-declare module 'histoire' {
+declare module '@histoire/shared' {
   // Story and Variant
   interface CommonMeta {
     owner?: string

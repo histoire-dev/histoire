@@ -48,41 +48,69 @@ Build a code-split book to share with your team. Configure its theme to match yo
 
 ## Features
 
-### :zap: Dynamic source
+### :package: Vue, React and Svelte
 
-In Vue stories, copy generated source that reflects the selected variant's current state. You can also supply source text yourself.
+Write stories in the syntax of your framework. Nuxt, Quasar and SvelteKit projects are supported through their Vite configuration. See [Getting started](./getting-started.md#supported-frameworks).
 
-### :bento: Variant grids
+### :microscope: A canvas built for components
 
-Compare variants of the same story side by side in a grid.
+![A single variant at 244% zoom with auto fit sizing](/blog/since-beta-1/canvas.png)
+
+Zoom and fit variants, resize them or pick viewport presets, switch the background or use a checkerboard to check transparency, and measure spacing with the [measure tool](./ui-shell.md). Arrange variants in a grid, a list or a [props matrix](./ui-matrix.md) that renders every combination of your props.
+
+### :musical_keyboard: Controls and a story inspector
+
+Edit a variant's state with the [built-in controls](https://controls.histoire.dev) or your own, save presets, and read events, documentation and generated source in the [inspector](./ui-inspector.md). In Vue stories, copy source that reflects the variant's current state.
 
 ### :book: Markdown docs
 
-Add Markdown documentation with syntax-highlighted code examples.
+Add Markdown documentation with syntax-highlighted code examples, next to the variants it describes.
 
-### :moon: Dark theme
+### :robot: AI agents and comments
 
-Switch the book between light and dark appearance. Change the canvas background or use a checkerboard to check transparency.
+![Pinning a comment on the canvas and sending it to an agent](/blog/since-beta-1/ai-comment.png)
 
-### :iphone: Responsive testing
+Connect local coding agents through the Agent Client Protocol, start [threads](./ui-comments.md), and pin comments to an exact spot on the canvas. [Plan approvals and permissions](./ui-agents.md) keep you in control. The [MCP server](./mcp.md) also lets other agents read your stories and capture screenshots.
 
-Resize the selected variant or use viewport presets to check how components behave at different screen sizes.
+### :test_tube: Story tests with real mocks
 
-### :musical_keyboard: Flexible controls
+![A story with a mocked module: passing, failing, skipped and todo tests](/blog/since-beta-1/tests.png)
 
-Use the [built-in controls](https://controls.histoire.dev) or write custom controls to change a variant's state.
+Stories run in an isolated iframe on your project's Vitest. Register [tests](./testing.md) next to a story, mock modules with `vi.mock`, and run them in the workbench, in the terminal or in CI with `histoire test`.
 
 ### :camera: Visual regression testing
 
-Capture variants and compare them with approved baselines using [visual testing](./visual-testing.md). You can also run screenshot checks with [Percy](/examples/visual-regression-testing/percy) or [Lost Pixel](/examples/visual-regression-testing/lost-pixel).
+![Reviewing a visual change in the workbench diff view, with Approve baseline ready](/blog/since-beta-1/visual-review.png)
+
+Capture variants and matrix cases, compare them with approved baselines, review differences in the workbench and approve them in one click. Run the same comparison in CI with an offline HTML report. See [visual testing](./visual-testing.md). You can also use [Percy](/examples/visual-regression-testing/percy) or [Lost Pixel](/examples/visual-regression-testing/lost-pixel).
+
+### :wheelchair: Accessibility and designs
+
+Run axe-core audits on a variant with the [Accessibility plugin](./plugins/a11y.md), and compare it with the design it implements using the [Designs plugin](./plugins/designs.md).
+
+### :jigsaw: Plugins and marketplace
+
+![The plugin marketplace](/blog/since-beta-1/marketplace.png)
+
+Install official and community [plugins](./plugins/marketplace.md) from the workbench, or [write your own](./plugins/development.md) to add panes, canvas tools and inspector tabs.
+
+### :link: Embeds and SDK
+
+Embed a variant or a whole book in another site, or build your own interface on top of the [browser and Node SDK](./embedding.md).
 
 ### :art: Automatic design tokens
 
 Histoire discovers [Tailwind CSS v3 configurations and v4 theme stylesheets](/examples/tailwind) and generates stories for their design tokens.
 
-### :mag: Fast fuzzy search
+### :mag: Fast search
 
-Search story titles and documentation using the book's built-in index.
+Search story titles and documentation with `Ctrl`/`⌘`+`K`, or browse the home page, which lists your stories as cards.
+
+### :computer: A dev console
+
+![The startup banner and the dev console panel](/blog/since-beta-1/cli-banner.png)
+
+`histoire dev` shows logs, requests, stories and test results in an interactive [terminal panel](./getting-started.md#dev-console).
 
 ## Meet the team
 

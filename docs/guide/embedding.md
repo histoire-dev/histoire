@@ -4,6 +4,8 @@ Use `@histoire/sdk` to mount a complete explorer or independent iframe surfaces.
 
 To give an authenticated MCP agent access to an already mounted variant and its unsaved state, follow the [Devframe live-inspection guide](./devframe.md).
 
+![The embed dialog with iframe, JavaScript and Vue formats](/blog/since-beta-1/embed-dialog.png)
+
 ## Enable book embedding
 
 Embedding is disabled by default. Configure additional parent origins explicitly:
@@ -174,7 +176,7 @@ const state = await session.state.get()
 await hidden.unmount()
 ```
 
-Hidden previews retain measurable dimensions; they reserve the same primary slot. Data-only panels do not create them automatically.
+A hidden runtime retains measurable dimensions and reserves the same primary slot. Data-only panels do not create them automatically.
 
 ## Use native Vue panels
 

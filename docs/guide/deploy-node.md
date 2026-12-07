@@ -1,6 +1,6 @@
 # Deploy to Node.js <Badge type="tip" text="1.0-beta.2+" />
 
-Build a Node.js artifact to serve your compiled book and MCP from one production server. The artifact runs with Node.js 22 or later and includes everything needed to serve the book.
+Build a Node.js artifact to serve your compiled book and MCP from one production server. The artifact runs with Node.js 22.12 or later and includes everything needed to serve the book.
 
 ## Build
 
@@ -122,4 +122,4 @@ Tests use engine `built-preview`. They run the compiled embedded test session in
 
 Compiled tests are limited to selected stories and variants. Use your project's Vitest workflow for project-level features such as CLI reporters, workspace filtering, coverage, snapshot updates, and CLI `allowOnly` policy.
 
-`histoire preview` remains the static preview command. Run `server.mjs` for Node deployment and MCP.
+`histoire preview` remains the command for serving a static build locally. Run `server.mjs` for Node deployment and MCP.

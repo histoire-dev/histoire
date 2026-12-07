@@ -6,6 +6,7 @@ import BlogList from './BlogList.vue'
 import BlogPostMeta from './BlogPostMeta.vue'
 import DemoLinks from './DemoLinks.vue'
 import DemoPreview from './DemoPreview.vue'
+import HomePage from './home/HomePage.vue'
 import ImageZoom from './ImageZoom.vue'
 import MeetTeam from './MeetTeam.vue'
 import SponsorButton from './SponsorButton.vue'
@@ -34,6 +35,7 @@ export default {
       },
     })
     app.component('BlogList', BlogList)
+    app.component('HomePage', HomePage)
     app.component('Icon', Icon)
     app.component('SponsorButton', SponsorButton)
     app.component('MeetTeam', MeetTeam)

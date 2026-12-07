@@ -2,6 +2,8 @@
 
 Histoire uses the [Agent Client Protocol](https://agentclientprotocol.com/) (ACP) to connect local coding agents to threads and canvas comments in development. Open **Settings › AI agents (ACP)**, enable local agents, then enable an agent from the registry or add your own. Complete the agent's authentication setup before choosing a model or sending a message.
 
+![AI agents settings with the ACP registry catalog](/blog/since-beta-1/ai-settings.png)
+
 Settings lists full [ACP registry](https://cdn.agentclientprotocol.com/registry/v1/latest/registry.json), alongside existing custom commands. Configured default appears first, then enabled agents, then remaining catalog. Agents without compatible platform distribution remain visible but cannot be enabled.
 
 Registry agents display their published logos in both themes. Missing or unavailable images use the bundled agent icon; logos stay separate from saved command preferences.

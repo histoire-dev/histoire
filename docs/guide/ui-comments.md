@@ -2,6 +2,8 @@
 
 Open **AI** in the left rail to see conversations for this project. Start a free-form thread or pin a canvas comment to a story variant. Configure and enable an agent in [AI agent settings](./ui-agents.md) before sending a message. The same file-edit and terminal permissions apply to both kinds of thread.
 
+![Pinning a comment on the canvas and sending it to an agent](/blog/since-beta-1/ai-comment.png)
+
 ## Threads
 
 Choose **New thread** in the AI tab. Keep the selected story's chip for context or remove it to send a project-wide request. Write your message, pick an agent, and send.
