@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
+import { createInterface } from 'node:readline/promises'
 import { parseArgs } from 'node:util'
 import { release } from '@akryum/sheep'
 import { writeOfficialIndex } from './marketplace/generate-official-index.mjs'
@@ -26,6 +27,17 @@ function releaseFiles() {
   return paths
 }
 
+/** Block until the user presses Enter, so slow checks never leave npm auth/OTP to expire unattended. */
+async function waitForEnter(message) {
+  const rl = createInterface({ input: process.stdin, output: process.stdout })
+  try {
+    await rl.question(message)
+  }
+  finally {
+    rl.close()
+  }
+}
+
 /** Reuse Sheep for interactive versioning and changelog, then validate the exact publish inputs. */
 async function main() {
   await release({ expectedBranch: 'main', dryRun: true, force: true, debug: values.debug, distTag: values.tag })
@@ -45,6 +57,7 @@ async function main() {
   const files = releaseFiles()
   if (values['dry-run']) return
 
+  await waitForEnter(`\nAll checks passed. Press [Enter] to publish ${tag} to npm (Ctrl+C to abort)... `)
   run('pnpm', ['publish', '-r', '--no-git-checks', ...values.tag ? ['--tag', values.tag] : []])
   run('git', ['add', '--', ...files])
   run('git', ['commit', '-m', `chore(release): ${tag}`])
