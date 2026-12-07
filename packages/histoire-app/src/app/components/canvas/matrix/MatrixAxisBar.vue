@@ -25,6 +25,5 @@ function swap(): void {
       <BuiltinIcon icon="arrows-horizontal" :size="16" />
     </HstButton>
     <HstSelect class="htw:flex-[0_1_200px] htw:min-w-[160px] htw:[--histoire-control-wrapper-padding:0px] htw:[--histoire-control-margin:0px]" title="Columns" layout="horizontal" :model-value="matrix.cols.value" :options="matrix.usableAxes.value.map(axis => ({ value: axis.name, label: axis.name, disabled: axis.name === matrix.rows.value }))" @update:model-value="select('cols', $event)" />
-    <span class="histoire-matrix-base-summary htw:flex htw:gap-1.5 htw:overflow-hidden htw:ms-auto htw:py-1.5 htw:px-2.5 htw:[border:1px_dashed_var(--histoire-border)] htw:rounded-[7px] htw:whitespace-nowrap htw:[@container_matrix-axis_(max-width:900px)]:hidden">Base props <code v-for="(value, name) in matrix.base.value" :key="name" class="htw:text-text">{{ name }}={{ JSON.stringify(value) }}</code></span>
   </div>
 </template>
