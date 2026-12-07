@@ -40,6 +40,8 @@ async function waitForEnter(message) {
 
 /** Reuse Sheep for interactive versioning and changelog, then validate the exact publish inputs. */
 async function main() {
+  // Fail fast on lint errors before any version prompt or file mutation.
+  run('pnpm', ['run', 'lint', '--quiet'])
   await release({ expectedBranch: 'main', dryRun: true, force: true, debug: values.debug, distTag: values.tag })
   if (process.exitCode) return
 
@@ -49,7 +51,6 @@ async function main() {
 
   await snapshotOfficialHistory()
   await writeOfficialIndex()
-  run('pnpm', ['run', 'lint'])
   run('pnpm', ['--filter', 'histoire-example-vue3', 'exec', 'playwright', 'install', 'chromium', '--only-shell'])
   run('pnpm', ['run', 'test'])
 

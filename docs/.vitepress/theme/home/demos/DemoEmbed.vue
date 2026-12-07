@@ -5,7 +5,7 @@ import { highlight } from '../highlight'
 /** The three formats of the embed dialog. */
 const formats = {
   Iframe: '<iframe\n  src="https://books.example.com/stories/__embed.html?view=embed&amp;storyId=buttons&amp;variantId=primary&amp;panels=controls"\n  style="width:100%;height:600px;border:0"\n></iframe>',
-  JavaScript: "const session = createHistoireSession({ url })\nawait session.connect()\nsession.mount(el, {\n  surface: 'explorer',\n  presentation: { type: 'embed', scope: 'variant' },\n})",
+  JavaScript: 'const session = createHistoireSession({ url })\nawait session.connect()\nsession.mount(el, {\n  surface: \'explorer\',\n  presentation: { type: \'embed\', scope: \'variant\' },\n})',
   Vue: '<HistoireProvider :session="session">\n  <HistoireEmbed scope="story" :panels="[\'controls\']" />\n</HistoireProvider>',
 } as const
 /** Selected snippet format. */

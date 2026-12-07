@@ -49,3 +49,9 @@
 - Use theme utilities for public `--histoire-*` tokens. Extend `app/style/theme.css` when adding a token.
 - Customize package components through props, variants and class hooks; never reach into their internals with descendant selectors or `:deep()`.
 - Remaining CSS/PCSS files must be documented in `plans/tailwind-only/exceptions.md` and listed in `packages/histoire/src/node/__tests__/app-styling-guard.spec.ts`. Imperative document styles need a documented runtime exception.
+
+## Linting
+
+- Run `pnpm exec eslint <touched files> --fix` after editing; `pnpm run lint` must have zero errors (warnings OK). `pnpm release` runs lint first and aborts on errors.
+- Style rules to remember: braces on every `if`, single quotes, one statement per line, sorted imports.
+- Pre-commit hook (`simple-git-hooks`) runs `pnpm run lint --quiet` on the whole repo, same lint gate as `pnpm release`. Never bypass it; fix the failure. CI runs tests and lint, and `main` requires them to pass.

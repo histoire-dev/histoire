@@ -71,15 +71,20 @@ onMounted(async () => {
   try {
     // Loaded on the client only: the SDK is not needed to render the page.
     const { createHistoireSession } = await import('@histoire/sdk')
-    if (unmounted)
+    if (unmounted) {
       return
+    }
     session = createHistoireSession({ url: new URL(withBase('/demo/'), location.origin).href })
     await session.connect()
-    if (unmounted)
-      return void await session.dispose().catch(() => {})
+    if (unmounted) {
+      await session.dispose().catch(() => {})
+      return
+    }
     await session.selection.select({ storyId, variantId: `${storyId}-0` })
-    if (unmounted || !previewEl.value || !controlsEl.value)
-      return void await session.dispose().catch(() => {})
+    if (unmounted || !previewEl.value || !controlsEl.value) {
+      await session.dispose().catch(() => {})
+      return
+    }
     const live = session
     const preview = live.mount(previewEl.value, { surface: 'preview', padding: 24 })
     const controls = live.mount(controlsEl.value, { surface: 'controls' })
@@ -94,15 +99,17 @@ onMounted(async () => {
     observer = new MutationObserver(sync)
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
     await Promise.all([preview.ready, controls.ready])
-    if (unmounted)
+    if (unmounted) {
       return
+    }
     await sync()
     status.value = 'ready'
   }
   catch {
     // Release a half-opened session, unless unmount already disposes it.
-    if (!dispose)
+    if (!dispose) {
       await session?.dispose().catch(() => {})
+    }
     status.value = 'failed'
   }
 })

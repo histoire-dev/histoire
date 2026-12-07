@@ -80,15 +80,18 @@ importers:
       rimraf:
         specifier: ^6.0.1
         version: 6.1.2
+      simple-git-hooks:
+        specifier: ^2.14.0
+        version: 2.14.0
       tailwindcss:
         specifier: 'catalog:'
-        version: 3.4.19(yaml@2.8.2)
+        version: 3.4.19(yaml@2.9.1)
       typescript:
         specifier: 'catalog:'
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@1.21.7)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@1.21.7)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vitepress:
         specifier: 1.5.0
         version: 1.5.0(@algolia/client-search@5.46.2)(@types/node@22.19.3)(@types/react@19.3.0)(@typescript/typescript6@6.0.2)(axios@1.13.2)(change-case@5.4.4)(fuse.js@7.5.0)(lightningcss@1.33.0)(postcss@8.5.6)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass-embedded@1.106.1)(sass@1.106.1)(search-insights@2.17.3)(terser@5.44.1)
@@ -115,7 +118,7 @@ importers:
         version: link:../../packages/histoire
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       ws:
         specifier: ^8.18.0
         version: 8.19.0
@@ -147,7 +150,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
 
   examples/embed-vue:
     dependencies:
@@ -172,7 +175,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
 
   examples/nuxt-ui:
     devDependencies:
@@ -202,7 +205,7 @@ importers:
         version: link:../../packages/histoire
       nuxt:
         specifier: 4.2.2
-        version: 4.2.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.8.2)
+        version: 4.2.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.9.1)
       tailwindcss:
         specifier: ^4.3.3
         version: 4.3.3
@@ -223,7 +226,7 @@ importers:
         version: link:../../packages/histoire-plugin-vue
       '@nuxtjs/tailwindcss':
         specifier: ^6.12.2
-        version: 6.14.0(magicast@0.5.1)(yaml@2.8.2)
+        version: 6.14.0(magicast@0.5.1)(yaml@2.9.1)
       '@typescript/native':
         specifier: 'catalog:'
         version: typescript@7.0.2
@@ -235,7 +238,7 @@ importers:
         version: link:../../packages/histoire
       nuxt:
         specifier: ^4.2.2
-        version: 4.2.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.8.2)
+        version: 4.2.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.9.1)
       start-server-and-test:
         specifier: ^2.0.8
         version: 2.1.3
@@ -296,7 +299,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@types/node@22.19.3)(@vitest/browser-playwright@5.1.1)(@vitest/ui@5.1.1)(jsdom@27.4.0)(msw@2.14.6(@types/node@22.19.3)(@typescript/typescript6@6.0.2))(vite@8.3.5)
@@ -330,7 +333,7 @@ importers:
         version: link:../../packages/histoire-plugin-vue
       '@quasar/app-vite':
         specifier: ^3.10.3
-        version: 3.10.3(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(pinia@3.0.4(@typescript/typescript6@6.0.2)(vue@3.5.26(@typescript/typescript6@6.0.2)))(quasar@2.35.2)(sass@1.106.1)(terser@5.44.1)(vue-router@5.4.0(@vue/compiler-sfc@3.5.26)(esbuild@0.27.2)(pinia@3.0.4(@typescript/typescript6@6.0.2)(vue@3.5.26(@typescript/typescript6@6.0.2)))(rolldown@1.2.15)(rollup@4.55.1)(vite@8.3.5)(vue@3.5.26(@typescript/typescript6@6.0.2)))(vue@3.5.26(@typescript/typescript6@6.0.2))(yaml@2.8.2)
+        version: 3.10.3(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(pinia@3.0.4(@typescript/typescript6@6.0.2)(vue@3.5.26(@typescript/typescript6@6.0.2)))(quasar@2.35.2)(sass@1.106.1)(terser@5.44.1)(vue-router@5.4.0(@vue/compiler-sfc@3.5.26)(esbuild@0.27.2)(pinia@3.0.4(@typescript/typescript6@6.0.2)(vue@3.5.26(@typescript/typescript6@6.0.2)))(rolldown@1.2.15)(rollup@4.55.1)(vite@8.3.5)(vue@3.5.26(@typescript/typescript6@6.0.2)))(vue@3.5.26(@typescript/typescript6@6.0.2))(yaml@2.9.1)
       '@typescript/native':
         specifier: 'catalog:'
         version: typescript@7.0.2
@@ -394,7 +397,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@types/node@22.19.3)(@vitest/browser-playwright@5.1.1)(@vitest/ui@5.1.1)(jsdom@27.4.0)(msw@2.14.6(@types/node@22.19.3)(@typescript/typescript6@6.0.2))(vite@8.3.5)
@@ -477,7 +480,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
 
   examples/vue3:
     dependencies:
@@ -565,7 +568,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.97.2)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.97.2)(terser@5.44.1)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@types/node@22.19.3)(@vitest/browser-playwright@5.1.1)(@vitest/ui@5.1.1)(jsdom@27.4.0)(msw@2.14.6(@types/node@22.19.3)(@typescript/typescript6@6.0.2))(vite@8.3.5)
@@ -596,7 +599,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
 
   examples/vue3-screenshot:
     dependencies:
@@ -624,7 +627,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
 
   examples/vue3-themed:
     dependencies:
@@ -649,7 +652,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
 
   examples/vue3-vuetify:
     dependencies:
@@ -680,7 +683,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vite-plugin-vuetify:
         specifier: 2.0.4
         version: 2.0.4(vite@8.3.5)(vue@3.5.26(@typescript/typescript6@6.0.2))(vuetify@3.11.6)
@@ -830,7 +833,7 @@ importers:
         version: 7.5.22
       vite-node:
         specifier: ^6.0.0
-        version: 6.0.0(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 6.0.0(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       yauzl:
         specifier: ^3.4.0
         version: 3.4.0
@@ -870,7 +873,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@types/node@22.19.3)(@vitest/browser-playwright@5.1.1)(@vitest/ui@5.1.1)(jsdom@27.4.0)(msw@2.14.6(@types/node@22.19.3)(@typescript/typescript6@6.0.2))(vite@8.3.5)
@@ -971,7 +974,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vue:
         specifier: ^3.5.26
         version: 3.5.26(@typescript/typescript6@6.0.2)
@@ -1087,7 +1090,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@types/node@22.19.3)(@vitest/browser-playwright@5.1.1)(@vitest/ui@5.1.1)(jsdom@27.4.0)(msw@2.14.6(@types/node@22.19.3)(@typescript/typescript6@6.0.2))(vite@8.3.5)
@@ -1124,7 +1127,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
 
   packages/histoire-dev-proxy:
     dependencies:
@@ -1152,7 +1155,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@types/node@22.19.3)(@vitest/browser-playwright@5.1.1)(@vitest/ui@5.1.1)(jsdom@27.4.0)(msw@2.14.6(@types/node@22.19.3)(@typescript/typescript6@6.0.2))(vite@8.3.5)
@@ -1232,7 +1235,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@types/node@22.19.3)(@vitest/browser-playwright@5.1.1)(@vitest/ui@5.1.1)(jsdom@27.4.0)(msw@2.14.6(@types/node@22.19.3)(@typescript/typescript6@6.0.2))(vite@8.3.5)
@@ -1278,7 +1281,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@types/node@22.19.3)(@vitest/browser-playwright@5.1.1)(@vitest/ui@5.1.1)(jsdom@27.4.0)(msw@2.14.6(@types/node@22.19.3)(@typescript/typescript6@6.0.2))(vite@8.3.5)
@@ -1327,7 +1330,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@types/node@22.19.3)(@vitest/browser-playwright@5.1.1)(@vitest/ui@5.1.1)(jsdom@27.4.0)(msw@2.14.6(@types/node@22.19.3)(@typescript/typescript6@6.0.2))(vite@8.3.5)
@@ -1348,7 +1351,7 @@ importers:
         version: 1.15.4
       nuxt:
         specifier: ^3.0.0-rc.11 || ^4.0.0
-        version: 3.20.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.8.2)
+        version: 3.20.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.9.1)
       ofetch:
         specifier: ^1.4.1
         version: 1.5.1
@@ -1376,7 +1379,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vue:
         specifier: ^3.5.26
         version: 3.5.26(@typescript/typescript6@6.0.2)
@@ -1419,7 +1422,7 @@ importers:
         version: link:../histoire-plugin-vue
       '@quasar/app-vite':
         specifier: ^3.10.3
-        version: 3.10.3(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(pinia@3.0.4(@typescript/typescript6@6.0.2)(vue@3.5.26(@typescript/typescript6@6.0.2)))(quasar@2.35.2)(sass@1.106.1)(terser@5.44.1)(vue-router@5.4.0(@vue/compiler-sfc@3.5.26)(esbuild@0.27.2)(pinia@3.0.4(@typescript/typescript6@6.0.2)(vue@3.5.26(@typescript/typescript6@6.0.2)))(rolldown@1.2.15)(rollup@4.55.1)(vite@8.3.5)(vue@3.5.26(@typescript/typescript6@6.0.2)))(vue@3.5.26(@typescript/typescript6@6.0.2))(yaml@2.8.2)
+        version: 3.10.3(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(pinia@3.0.4(@typescript/typescript6@6.0.2)(vue@3.5.26(@typescript/typescript6@6.0.2)))(quasar@2.35.2)(sass@1.106.1)(terser@5.44.1)(vue-router@5.4.0(@vue/compiler-sfc@3.5.26)(esbuild@0.27.2)(pinia@3.0.4(@typescript/typescript6@6.0.2)(vue@3.5.26(@typescript/typescript6@6.0.2)))(rolldown@1.2.15)(rollup@4.55.1)(vite@8.3.5)(vue@3.5.26(@typescript/typescript6@6.0.2)))(vue@3.5.26(@typescript/typescript6@6.0.2))(yaml@2.9.1)
       '@types/node':
         specifier: ^22.10.1
         version: 22.19.3
@@ -1437,7 +1440,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@types/node@22.19.3)(@vitest/browser-playwright@5.1.1)(@vitest/ui@5.1.1)(jsdom@27.4.0)(msw@2.14.6(@types/node@22.19.3)(@typescript/typescript6@6.0.2))(vite@8.3.5)
@@ -1492,7 +1495,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@types/node@22.19.3)(@vitest/browser-playwright@5.1.1)(@vitest/ui@5.1.1)(jsdom@27.4.0)(msw@2.14.6(@types/node@22.19.3)(@typescript/typescript6@6.0.2))(vite@8.3.5)
@@ -1572,13 +1575,13 @@ importers:
         version: 5.57.1(@typescript-eslint/types@8.71.0)
       svelte-preprocess:
         specifier: ^6.0.3
-        version: 6.0.3(@babel/core@7.29.7)(@typescript/typescript6@6.0.2)(postcss-load-config@6.0.1(jiti@2.7.0)(postcss@8.5.31)(yaml@2.8.2))(postcss@8.5.31)(sass@1.106.1)(svelte@5.57.1(@typescript-eslint/types@8.71.0))
+        version: 6.0.3(@babel/core@7.29.7)(@typescript/typescript6@6.0.2)(postcss-load-config@6.0.1(jiti@2.7.0)(postcss@8.5.31)(yaml@2.9.1))(postcss@8.5.31)(sass@1.106.1)(svelte@5.57.1(@typescript-eslint/types@8.71.0))
       typescript:
         specifier: 'catalog:'
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
 
   packages/histoire-plugin-vue:
     dependencies:
@@ -1621,7 +1624,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vue:
         specifier: ^3.5.26
         version: 3.5.26(@typescript/typescript6@6.0.2)
@@ -1652,7 +1655,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vue:
         specifier: ^3.5.26
         version: 3.5.26(@typescript/typescript6@6.0.2)
@@ -1670,7 +1673,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@types/node@22.19.3)(@vitest/browser-playwright@5.1.1)(@vitest/ui@5.1.1)(jsdom@27.4.0)(msw@2.14.6(@types/node@22.19.3)(@typescript/typescript6@6.0.2))(vite@8.3.5)
@@ -1689,7 +1692,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@types/node@22.19.3)(@vitest/browser-playwright@5.1.1)(@vitest/ui@5.1.1)(jsdom@27.4.0)(msw@2.14.6(@types/node@22.19.3)(@typescript/typescript6@6.0.2))(vite@8.3.5)
@@ -1729,7 +1732,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
 
   packages/histoire-vendors:
     devDependencies:
@@ -1835,7 +1838,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: 'catalog:'
-        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+        version: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@types/node@22.19.3)(@vitest/browser-playwright@5.1.1)(@vitest/ui@5.1.1)(jsdom@27.4.0)(msw@2.14.6(@types/node@22.19.3)(@typescript/typescript6@6.0.2))(vite@8.3.5)
@@ -10264,6 +10267,10 @@ packages:
     resolution: {integrity: sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==}
     engines: {node: '>=14'}
 
+  simple-git-hooks@2.14.0:
+    resolution: {integrity: sha512-kkTORPAuxQz2g1QUuN0J8yGWT28tjGBfPOdJ4xT7Vbeu30veKUZQIoID2qGgCDAakaQn59UeZJJ4cFGB8PVP2A==}
+    hasBin: true
+
   simple-git@3.30.0:
     resolution: {integrity: sha512-q6lxyDsCmEal/MEGhP1aVyQ3oxnagGlBDOVSIB4XUVLl1iZh0Pah6ebC9V4xBap/RfgP2WlI8EKs0WS0rMEJHg==}
 
@@ -11768,6 +11775,11 @@ packages:
     engines: {node: '>= 14.6'}
     hasBin: true
 
+  yaml@2.9.1:
+    resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
+    engines: {node: '>= 14.6'}
+    hasBin: true
+
   yargs-parser@21.1.1:
     resolution: {integrity: sha512-tVpsJW7DdjecAiFpbIB1e3qxIQsE6NoPc5/eTdrbbIC4h0LVsWhnoa3g+m2HclBIujHzsxZ4VJVA+GUuc2/LBw==}
     engines: {node: '>=12'}
@@ -12569,7 +12581,7 @@ snapshots:
       cac: 7.1.0
       devframe: 1.2.6(@devframes/agentic@1.2.6(crossws@0.4.17(srvx@1.0.8))(devframe@1.2.6))(cac@7.1.0)(srvx@1.0.8)
     optionalDependencies:
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@1.21.7)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@1.21.7)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
 
   '@devframes/plugin-messages@1.2.6(@devframes/hub@1.2.6(@devframes/agentic@1.2.6(crossws@0.4.17(srvx@1.0.8))(devframe@1.2.6))(crossws@0.4.17(srvx@1.0.8))(devframe@1.2.6))(devframe@1.2.6)(vite@8.3.5)':
     dependencies:
@@ -12578,7 +12590,7 @@ snapshots:
       cac: 7.1.0
       devframe: 1.2.6(@devframes/agentic@1.2.6(crossws@0.4.17(srvx@1.0.8))(devframe@1.2.6))(cac@7.1.0)(srvx@1.0.8)
     optionalDependencies:
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@1.21.7)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@1.21.7)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
 
   '@devframes/plugin-terminals@1.2.6(@devframes/hub-ui@1.2.6(@devframes/hub@1.2.6(@devframes/agentic@1.2.6(crossws@0.4.17(srvx@1.0.8))(devframe@1.2.6))(crossws@0.4.17(srvx@1.0.8))(devframe@1.2.6))(@devframes/json-render@1.2.6(@devframes/hub@1.2.6(@devframes/agentic@1.2.6(crossws@0.4.17(srvx@1.0.8))(devframe@1.2.6))(crossws@0.4.17(srvx@1.0.8))(devframe@1.2.6))(devframe@1.2.6))(devframe@1.2.6))(@devframes/hub@1.2.6(@devframes/agentic@1.2.6(crossws@0.4.17(srvx@1.0.8))(devframe@1.2.6))(crossws@0.4.17(srvx@1.0.8))(devframe@1.2.6))(devframe@1.2.6)(vite@8.3.5)':
     dependencies:
@@ -12587,7 +12599,7 @@ snapshots:
       devframe: 1.2.6(@devframes/agentic@1.2.6(crossws@0.4.17(srvx@1.0.8))(devframe@1.2.6))(cac@7.1.0)(srvx@1.0.8)
       zigpty: 0.2.1
     optionalDependencies:
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@1.21.7)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@1.21.7)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@devframes/hub'
       - '@devframes/hub-ui'
@@ -12604,7 +12616,7 @@ snapshots:
     optionalDependencies:
       '@devframes/hub': 1.2.6(@devframes/agentic@1.2.6(crossws@0.4.17(srvx@1.0.8))(devframe@1.2.6))(crossws@0.4.17(srvx@1.0.8))(devframe@1.2.6)
       '@devframes/hub-ui': 1.2.6(@devframes/hub@1.2.6(@devframes/agentic@1.2.6(crossws@0.4.17(srvx@1.0.8))(devframe@1.2.6))(crossws@0.4.17(srvx@1.0.8))(devframe@1.2.6))(@devframes/json-render@1.2.6(@devframes/hub@1.2.6(@devframes/agentic@1.2.6(crossws@0.4.17(srvx@1.0.8))(devframe@1.2.6))(crossws@0.4.17(srvx@1.0.8))(devframe@1.2.6))(devframe@1.2.6))(devframe@1.2.6)
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@1.21.7)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@1.21.7)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
 
   '@docsearch/css@3.9.0': {}
 
@@ -13469,7 +13481,7 @@ snapshots:
     dependencies:
       '@nuxt/kit': 3.20.2(magicast@0.5.1)
       execa: 8.0.1
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
     transitivePeerDependencies:
       - magicast
 
@@ -13477,7 +13489,7 @@ snapshots:
     dependencies:
       '@nuxt/kit': 4.2.2(magicast@0.5.1)
       execa: 8.0.1
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
     transitivePeerDependencies:
       - magicast
 
@@ -13485,7 +13497,7 @@ snapshots:
     dependencies:
       '@nuxt/kit': 4.5.2(magic-string@1.4.2)(magicast@0.5.1)(oxc-parser@0.102.0)(rolldown@1.2.15)(unplugin@3.4.0(esbuild@0.27.2)(rolldown@1.2.15)(rollup@4.55.1)(vite@8.3.5))
       execa: 8.0.1
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
     transitivePeerDependencies:
       - magic-string
       - magicast
@@ -13534,7 +13546,7 @@ snapshots:
       sirv: 3.0.2
       structured-clone-es: 1.0.0
       tinyglobby: 0.2.17
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vite-plugin-inspect: 11.3.3(@nuxt/kit@4.2.2(magicast@0.5.1))(vite@8.3.5)
       vite-plugin-vue-tracer: 1.2.0(vite@8.3.5)(vue@3.5.26(@typescript/typescript6@6.0.2))
       which: 5.0.0
@@ -13704,7 +13716,7 @@ snapshots:
       - rolldown
       - unplugin
 
-  '@nuxt/nitro-server@3.20.2(@typescript/typescript6@6.0.2)(db0@0.3.4)(ioredis@5.9.0)(magicast@0.5.1)(nuxt@3.20.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.8.2))(rolldown@1.2.15)':
+  '@nuxt/nitro-server@3.20.2(@typescript/typescript6@6.0.2)(db0@0.3.4)(ioredis@5.9.0)(magicast@0.5.1)(nuxt@3.20.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.9.1))(rolldown@1.2.15)':
     dependencies:
       '@nuxt/devalue': 2.0.2
       '@nuxt/kit': 3.20.2(magicast@0.5.1)
@@ -13722,7 +13734,7 @@ snapshots:
       klona: 2.0.6
       mocked-exports: 0.1.1
       nitropack: 2.12.9(rolldown@1.2.15)
-      nuxt: 3.20.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.8.2)
+      nuxt: 3.20.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.9.1)
       pathe: 2.0.3
       pkg-types: 2.3.0
       radix3: 1.1.2
@@ -13768,7 +13780,7 @@ snapshots:
       - uploadthing
       - xml2js
 
-  '@nuxt/nitro-server@4.2.2(@typescript/typescript6@6.0.2)(db0@0.3.4)(ioredis@5.9.0)(magicast@0.5.1)(nuxt@4.2.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.8.2))(rolldown@1.2.15)':
+  '@nuxt/nitro-server@4.2.2(@typescript/typescript6@6.0.2)(db0@0.3.4)(ioredis@5.9.0)(magicast@0.5.1)(nuxt@4.2.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.9.1))(rolldown@1.2.15)':
     dependencies:
       '@nuxt/devalue': 2.0.2
       '@nuxt/kit': 4.2.2(magicast@0.5.1)
@@ -13786,7 +13798,7 @@ snapshots:
       klona: 2.0.6
       mocked-exports: 0.1.1
       nitropack: 2.12.9(rolldown@1.2.15)
-      nuxt: 4.2.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.8.2)
+      nuxt: 4.2.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.9.1)
       pathe: 2.0.3
       pkg-types: 2.3.0
       radix3: 1.1.2
@@ -13998,12 +14010,12 @@ snapshots:
       - vue
       - webpack
 
-  '@nuxt/vite-builder@3.20.2(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(eslint@9.39.2(jiti@2.7.0))(lightningcss@1.33.0)(magicast@0.5.1)(nuxt@3.20.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.8.2))(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(vue@3.5.26(@typescript/typescript6@6.0.2))(yaml@2.8.2)':
+  '@nuxt/vite-builder@3.20.2(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(eslint@9.39.2(jiti@2.7.0))(lightningcss@1.33.0)(magicast@0.5.1)(nuxt@3.20.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.9.1))(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(vue@3.5.26(@typescript/typescript6@6.0.2))(yaml@2.9.1)':
     dependencies:
       '@nuxt/kit': 3.20.2(magicast@0.5.1)
       '@rollup/plugin-replace': 6.0.3(rollup@4.55.1)
-      '@vitejs/plugin-vue': 6.0.10(vite@7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2))(vue@3.5.26(@typescript/typescript6@6.0.2))
-      '@vitejs/plugin-vue-jsx': 5.1.3(vite@7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2))(vue@3.5.26(@typescript/typescript6@6.0.2))
+      '@vitejs/plugin-vue': 6.0.10(vite@7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1))(vue@3.5.26(@typescript/typescript6@6.0.2))
+      '@vitejs/plugin-vue-jsx': 5.1.3(vite@7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1))(vue@3.5.26(@typescript/typescript6@6.0.2))
       autoprefixer: 10.4.23(postcss@8.5.28)
       consola: 3.4.2
       cssnano: 7.1.2(postcss@8.5.28)
@@ -14019,7 +14031,7 @@ snapshots:
       magic-string: 0.30.21
       mlly: 1.8.0
       mocked-exports: 0.1.1
-      nuxt: 3.20.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.8.2)
+      nuxt: 3.20.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.9.1)
       ohash: 2.0.11
       pathe: 2.0.3
       perfect-debounce: 2.0.0
@@ -14030,9 +14042,9 @@ snapshots:
       std-env: 3.10.0
       ufo: 1.6.2
       unenv: 2.0.0-rc.24
-      vite: 7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
-      vite-node: 5.2.0(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
-      vite-plugin-checker: 0.12.0(@typescript/typescript6@6.0.2)(eslint@9.39.2(jiti@2.7.0))(optionator@0.9.4)(vite@7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2))(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))
+      vite: 7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
+      vite-node: 5.2.0(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
+      vite-plugin-checker: 0.12.0(@typescript/typescript6@6.0.2)(eslint@9.39.2(jiti@2.7.0))(optionator@0.9.4)(vite@7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1))(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))
       vue: 3.5.26(@typescript/typescript6@6.0.2)
       vue-bundle-renderer: 2.2.0
     optionalDependencies:
@@ -14062,12 +14074,12 @@ snapshots:
       - vue-tsc
       - yaml
 
-  '@nuxt/vite-builder@4.2.2(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(eslint@9.39.2(jiti@2.7.0))(lightningcss@1.33.0)(magicast@0.5.1)(nuxt@4.2.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.8.2))(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(vue@3.5.26(@typescript/typescript6@6.0.2))(yaml@2.8.2)':
+  '@nuxt/vite-builder@4.2.2(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(eslint@9.39.2(jiti@2.7.0))(lightningcss@1.33.0)(magicast@0.5.1)(nuxt@4.2.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.9.1))(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(vue@3.5.26(@typescript/typescript6@6.0.2))(yaml@2.9.1)':
     dependencies:
       '@nuxt/kit': 4.2.2(magicast@0.5.1)
       '@rollup/plugin-replace': 6.0.3(rollup@4.55.1)
-      '@vitejs/plugin-vue': 6.0.10(vite@7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2))(vue@3.5.26(@typescript/typescript6@6.0.2))
-      '@vitejs/plugin-vue-jsx': 5.1.3(vite@7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2))(vue@3.5.26(@typescript/typescript6@6.0.2))
+      '@vitejs/plugin-vue': 6.0.10(vite@7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1))(vue@3.5.26(@typescript/typescript6@6.0.2))
+      '@vitejs/plugin-vue-jsx': 5.1.3(vite@7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1))(vue@3.5.26(@typescript/typescript6@6.0.2))
       autoprefixer: 10.4.23(postcss@8.5.8)
       consola: 3.4.2
       cssnano: 7.1.2(postcss@8.5.8)
@@ -14082,7 +14094,7 @@ snapshots:
       magic-string: 0.30.21
       mlly: 1.8.0
       mocked-exports: 0.1.1
-      nuxt: 4.2.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.8.2)
+      nuxt: 4.2.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.9.1)
       pathe: 2.0.3
       pkg-types: 2.3.0
       postcss: 8.5.8
@@ -14091,9 +14103,9 @@ snapshots:
       std-env: 3.10.0
       ufo: 1.6.2
       unenv: 2.0.0-rc.24
-      vite: 7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
-      vite-node: 5.2.0(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
-      vite-plugin-checker: 0.12.0(@typescript/typescript6@6.0.2)(eslint@9.39.2(jiti@2.7.0))(optionator@0.9.4)(vite@7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2))(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))
+      vite: 7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
+      vite-node: 5.2.0(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
+      vite-plugin-checker: 0.12.0(@typescript/typescript6@6.0.2)(eslint@9.39.2(jiti@2.7.0))(optionator@0.9.4)(vite@7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1))(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))
       vue: 3.5.26(@typescript/typescript6@6.0.2)
       vue-bundle-renderer: 2.2.0
     optionalDependencies:
@@ -14137,7 +14149,7 @@ snapshots:
       - rolldown
       - unplugin
 
-  '@nuxtjs/tailwindcss@6.14.0(magicast@0.5.1)(yaml@2.8.2)':
+  '@nuxtjs/tailwindcss@6.14.0(magicast@0.5.1)(yaml@2.9.1)':
     dependencies:
       '@nuxt/kit': 3.20.2(magicast@0.5.1)
       autoprefixer: 10.4.23(postcss@8.5.6)
@@ -14151,8 +14163,8 @@ snapshots:
       pkg-types: 2.3.0
       postcss: 8.5.6
       postcss-nesting: 13.0.2(postcss@8.5.6)
-      tailwind-config-viewer: 2.0.4(tailwindcss@3.4.19(yaml@2.8.2))
-      tailwindcss: 3.4.19(yaml@2.8.2)
+      tailwind-config-viewer: 2.0.4(tailwindcss@3.4.19(yaml@2.9.1))
+      tailwindcss: 3.4.19(yaml@2.9.1)
       ufo: 1.6.2
       unctx: 2.5.0
     transitivePeerDependencies:
@@ -14519,7 +14531,7 @@ snapshots:
       - react-native-b4a
       - supports-color
 
-  '@quasar/app-vite@3.10.3(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(pinia@3.0.4(@typescript/typescript6@6.0.2)(vue@3.5.26(@typescript/typescript6@6.0.2)))(quasar@2.35.2)(sass@1.106.1)(terser@5.44.1)(vue-router@5.4.0(@vue/compiler-sfc@3.5.26)(esbuild@0.27.2)(pinia@3.0.4(@typescript/typescript6@6.0.2)(vue@3.5.26(@typescript/typescript6@6.0.2)))(rolldown@1.2.15)(rollup@4.55.1)(vite@8.3.5)(vue@3.5.26(@typescript/typescript6@6.0.2)))(vue@3.5.26(@typescript/typescript6@6.0.2))(yaml@2.8.2)':
+  '@quasar/app-vite@3.10.3(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(pinia@3.0.4(@typescript/typescript6@6.0.2)(vue@3.5.26(@typescript/typescript6@6.0.2)))(quasar@2.35.2)(sass@1.106.1)(terser@5.44.1)(vue-router@5.4.0(@vue/compiler-sfc@3.5.26)(esbuild@0.27.2)(pinia@3.0.4(@typescript/typescript6@6.0.2)(vue@3.5.26(@typescript/typescript6@6.0.2)))(rolldown@1.2.15)(rollup@4.55.1)(vite@8.3.5)(vue@3.5.26(@typescript/typescript6@6.0.2)))(vue@3.5.26(@typescript/typescript6@6.0.2))(yaml@2.9.1)':
     dependencies:
       '@clack/prompts': 1.8.1
       '@quasar/art': 1.0.0
@@ -14552,7 +14564,7 @@ snapshots:
       serve-static: 2.2.1
       tinyglobby: 0.2.17
       ts-essentials: 10.2.1(@typescript/typescript6@6.0.2)
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vue: 3.5.26(@typescript/typescript6@6.0.2)
       vue-router: 5.4.0(@vue/compiler-sfc@3.5.26)(esbuild@0.27.2)(pinia@3.0.4(@typescript/typescript6@6.0.2)(vue@3.5.26(@typescript/typescript6@6.0.2)))(rolldown@1.2.15)(rollup@4.55.1)(vite@8.3.5)(vue@3.5.26(@typescript/typescript6@6.0.2))
       webpack-merge: 6.0.1
@@ -14589,7 +14601,7 @@ snapshots:
     dependencies:
       '@vitejs/plugin-vue': 6.0.10(vite@8.3.5)(vue@3.5.26(@typescript/typescript6@6.0.2))
       quasar: 2.35.2
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vue: 3.5.26(@typescript/typescript6@6.0.2)
 
   '@remusao/guess-url-type@2.1.0': {}
@@ -14958,7 +14970,7 @@ snapshots:
       mrmime: 2.0.1
       sirv: 3.0.2
       svelte: 5.57.1(@typescript-eslint/types@8.71.0)
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
     optionalDependencies:
       typescript: '@typescript/typescript6@6.0.2'
 
@@ -14993,7 +15005,7 @@ snapshots:
       magic-string: 0.30.21
       obug: 2.1.1
       svelte: 5.57.1(@typescript-eslint/types@8.71.0)
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vitefu: 1.1.2(vite@8.3.5)
 
   '@swc/helpers@0.5.23':
@@ -15089,7 +15101,7 @@ snapshots:
       '@tailwindcss/node': 4.3.3
       '@tailwindcss/oxide': 4.3.3
       tailwindcss: 4.3.3
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
 
   '@tanstack/table-core@8.21.3': {}
 
@@ -15690,7 +15702,7 @@ snapshots:
       lightningcss: 1.33.0
       oxc-parser: 0.102.0
       rolldown: 1.2.15
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@oxc-project/types'
@@ -15714,7 +15726,7 @@ snapshots:
       unplugin: 3.4.0(esbuild@0.27.2)(rolldown@1.2.15)(rollup@4.55.1)(vite@8.3.5)
       vue: 3.5.26(@typescript/typescript6@6.0.2)
     optionalDependencies:
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@oxc-project/types'
@@ -15816,7 +15828,7 @@ snapshots:
       local-pkg: 1.2.1
       nostics: 1.3.0
       package-manager-detector: 1.9.0
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@devframes/agentic'
       - cac
@@ -15831,7 +15843,7 @@ snapshots:
       local-pkg: 1.2.1
       nostics: 1.3.0
       package-manager-detector: 1.9.0
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@1.21.7)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@1.21.7)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@devframes/agentic'
       - cac
@@ -15857,7 +15869,7 @@ snapshots:
       nostics: 1.3.0
       obug: 3.0.0
       pathe: 2.0.3
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@1.21.7)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@1.21.7)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@devframes/plugin-inspect--assets'
       - '@devframes/plugin-messages--assets'
@@ -15868,7 +15880,7 @@ snapshots:
 
   '@vitejs/plugin-basic-ssl@2.3.0(vite@8.3.5)':
     dependencies:
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
 
   '@vitejs/plugin-react@5.2.0(vite@8.3.5)':
     dependencies:
@@ -15878,18 +15890,18 @@ snapshots:
       '@rolldown/pluginutils': 1.0.0-rc.3
       '@types/babel__core': 7.20.5
       react-refresh: 0.18.0
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
     transitivePeerDependencies:
       - supports-color
 
-  '@vitejs/plugin-vue-jsx@5.1.3(vite@7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2))(vue@3.5.26(@typescript/typescript6@6.0.2))':
+  '@vitejs/plugin-vue-jsx@5.1.3(vite@7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1))(vue@3.5.26(@typescript/typescript6@6.0.2))':
     dependencies:
       '@babel/core': 7.28.5
       '@babel/plugin-syntax-typescript': 7.27.1(@babel/core@7.28.5)
       '@babel/plugin-transform-typescript': 7.28.5(@babel/core@7.28.5)
       '@rolldown/pluginutils': 1.0.0-rc.12
       '@vue/babel-plugin-jsx': 2.0.1(@babel/core@7.28.5)
-      vite: 7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vue: 3.5.26(@typescript/typescript6@6.0.2)
     transitivePeerDependencies:
       - supports-color
@@ -15901,7 +15913,7 @@ snapshots:
       '@babel/plugin-transform-typescript': 7.28.5(@babel/core@7.28.5)
       '@rolldown/pluginutils': 1.0.0-rc.12
       '@vue/babel-plugin-jsx': 2.0.1(@babel/core@7.28.5)
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vue: 3.5.26(@typescript/typescript6@6.0.2)
     transitivePeerDependencies:
       - supports-color
@@ -15911,16 +15923,16 @@ snapshots:
       vite: 5.4.21(@types/node@22.19.3)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)
       vue: 3.5.26(@typescript/typescript6@6.0.2)
 
-  '@vitejs/plugin-vue@6.0.10(vite@7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2))(vue@3.5.26(@typescript/typescript6@6.0.2))':
+  '@vitejs/plugin-vue@6.0.10(vite@7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1))(vue@3.5.26(@typescript/typescript6@6.0.2))':
     dependencies:
       '@rolldown/pluginutils': 1.0.1
-      vite: 7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vue: 3.5.26(@typescript/typescript6@6.0.2)
 
   '@vitejs/plugin-vue@6.0.10(vite@8.3.5)(vue@3.5.26(@typescript/typescript6@6.0.2))':
     dependencies:
       '@rolldown/pluginutils': 1.0.1
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vue: 3.5.26(@typescript/typescript6@6.0.2)
 
   '@vitest/browser-playwright@5.1.1(msw@2.14.6(@types/node@22.19.3)(@typescript/typescript6@6.0.2))(playwright@1.59.1)(vite@8.3.5)(vitest@5.1.1)':
@@ -15973,7 +15985,7 @@ snapshots:
       magic-string: 1.4.5
     optionalDependencies:
       msw: 2.14.6(@types/node@22.19.3)(@typescript/typescript6@6.0.2)
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@1.21.7)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@1.21.7)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
 
   '@vitest/pretty-format@5.1.1':
     dependencies:
@@ -18397,7 +18409,7 @@ snapshots:
       unifont: 0.7.5
       unstorage: 1.17.5(db0@0.3.4)(ioredis@5.9.0)
     optionalDependencies:
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@azure/app-configuration'
       - '@azure/cosmos'
@@ -20190,16 +20202,16 @@ snapshots:
     dependencies:
       boolbase: 1.0.0
 
-  nuxt@3.20.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.8.2):
+  nuxt@3.20.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.9.1):
     dependencies:
       '@dxup/nuxt': 0.2.2(magicast@0.5.1)
       '@nuxt/cli': 3.32.0(cac@6.7.14)(magicast@0.5.1)
       '@nuxt/devtools': 3.1.1(@vitejs/devtools@0.8.0)(vite@8.3.5)(vue@3.5.26(@typescript/typescript6@6.0.2))
       '@nuxt/kit': 3.20.2(magicast@0.5.1)
-      '@nuxt/nitro-server': 3.20.2(@typescript/typescript6@6.0.2)(db0@0.3.4)(ioredis@5.9.0)(magicast@0.5.1)(nuxt@3.20.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.8.2))(rolldown@1.2.15)
+      '@nuxt/nitro-server': 3.20.2(@typescript/typescript6@6.0.2)(db0@0.3.4)(ioredis@5.9.0)(magicast@0.5.1)(nuxt@3.20.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.9.1))(rolldown@1.2.15)
       '@nuxt/schema': 3.20.2
       '@nuxt/telemetry': 2.6.6(magicast@0.5.1)
-      '@nuxt/vite-builder': 3.20.2(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(eslint@9.39.2(jiti@2.7.0))(lightningcss@1.33.0)(magicast@0.5.1)(nuxt@3.20.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.8.2))(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(vue@3.5.26(@typescript/typescript6@6.0.2))(yaml@2.8.2)
+      '@nuxt/vite-builder': 3.20.2(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(eslint@9.39.2(jiti@2.7.0))(lightningcss@1.33.0)(magicast@0.5.1)(nuxt@3.20.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.9.1))(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(vue@3.5.26(@typescript/typescript6@6.0.2))(yaml@2.9.1)
       '@unhead/vue': 2.1.1(vue@3.5.26(@typescript/typescript6@6.0.2))
       '@vue/shared': 3.5.26
       c12: 3.3.3(magicast@0.5.1)
@@ -20313,16 +20325,16 @@ snapshots:
       - xml2js
       - yaml
 
-  nuxt@4.2.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.8.2):
+  nuxt@4.2.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.9.1):
     dependencies:
       '@dxup/nuxt': 0.2.2(magicast@0.5.1)
       '@nuxt/cli': 3.32.0(cac@6.7.14)(magicast@0.5.1)
       '@nuxt/devtools': 3.1.1(@vitejs/devtools@0.8.0)(vite@8.3.5)(vue@3.5.26(@typescript/typescript6@6.0.2))
       '@nuxt/kit': 4.2.2(magicast@0.5.1)
-      '@nuxt/nitro-server': 4.2.2(@typescript/typescript6@6.0.2)(db0@0.3.4)(ioredis@5.9.0)(magicast@0.5.1)(nuxt@4.2.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.8.2))(rolldown@1.2.15)
+      '@nuxt/nitro-server': 4.2.2(@typescript/typescript6@6.0.2)(db0@0.3.4)(ioredis@5.9.0)(magicast@0.5.1)(nuxt@4.2.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.9.1))(rolldown@1.2.15)
       '@nuxt/schema': 4.2.2
       '@nuxt/telemetry': 2.6.6(magicast@0.5.1)
-      '@nuxt/vite-builder': 4.2.2(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(eslint@9.39.2(jiti@2.7.0))(lightningcss@1.33.0)(magicast@0.5.1)(nuxt@4.2.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.8.2))(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(vue@3.5.26(@typescript/typescript6@6.0.2))(yaml@2.8.2)
+      '@nuxt/vite-builder': 4.2.2(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(eslint@9.39.2(jiti@2.7.0))(lightningcss@1.33.0)(magicast@0.5.1)(nuxt@4.2.2(@parcel/watcher@2.5.1)(@types/node@22.19.3)(@typescript/typescript6@6.0.2)(@vitejs/devtools@0.8.0)(@vue/compiler-sfc@3.5.26)(cac@6.7.14)(db0@0.3.4)(eslint@9.39.2(jiti@2.7.0))(ioredis@5.9.0)(lightningcss@1.33.0)(magicast@0.5.1)(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vite@8.3.5)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(yaml@2.9.1))(optionator@0.9.4)(rolldown@1.2.15)(rollup@4.55.1)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(vue-tsc@3.3.13(@typescript/typescript6@6.0.2))(vue@3.5.26(@typescript/typescript6@6.0.2))(yaml@2.9.1)
       '@unhead/vue': 2.1.1(vue@3.5.26(@typescript/typescript6@6.0.2))
       '@vue/shared': 3.5.26
       c12: 3.3.3(magicast@0.5.1)
@@ -20928,21 +20940,21 @@ snapshots:
       camelcase-css: 2.0.1
       postcss: 8.5.6
 
-  postcss-load-config@6.0.1(jiti@1.21.7)(postcss@8.5.6)(yaml@2.8.2):
+  postcss-load-config@6.0.1(jiti@1.21.7)(postcss@8.5.6)(yaml@2.9.1):
     dependencies:
       lilconfig: 3.1.3
     optionalDependencies:
       jiti: 1.21.7
       postcss: 8.5.6
-      yaml: 2.8.2
+      yaml: 2.9.1
 
-  postcss-load-config@6.0.1(jiti@2.7.0)(postcss@8.5.31)(yaml@2.8.2):
+  postcss-load-config@6.0.1(jiti@2.7.0)(postcss@8.5.31)(yaml@2.9.1):
     dependencies:
       lilconfig: 3.1.3
     optionalDependencies:
       jiti: 2.7.0
       postcss: 8.5.31
-      yaml: 2.8.2
+      yaml: 2.9.1
     optional: true
 
   postcss-merge-longhand@7.0.5(postcss@8.5.28):
@@ -21948,6 +21960,8 @@ snapshots:
 
   signal-exit@4.1.0: {}
 
+  simple-git-hooks@2.14.0: {}
+
   simple-git@3.30.0:
     dependencies:
       '@kwsites/file-exists': 1.1.1
@@ -22221,13 +22235,13 @@ snapshots:
     dependencies:
       svelte: 4.2.19
 
-  svelte-preprocess@6.0.3(@babel/core@7.29.7)(@typescript/typescript6@6.0.2)(postcss-load-config@6.0.1(jiti@2.7.0)(postcss@8.5.31)(yaml@2.8.2))(postcss@8.5.31)(sass@1.106.1)(svelte@5.57.1(@typescript-eslint/types@8.71.0)):
+  svelte-preprocess@6.0.3(@babel/core@7.29.7)(@typescript/typescript6@6.0.2)(postcss-load-config@6.0.1(jiti@2.7.0)(postcss@8.5.31)(yaml@2.9.1))(postcss@8.5.31)(sass@1.106.1)(svelte@5.57.1(@typescript-eslint/types@8.71.0)):
     dependencies:
       svelte: 5.57.1(@typescript-eslint/types@8.71.0)
     optionalDependencies:
       '@babel/core': 7.29.7
       postcss: 8.5.31
-      postcss-load-config: 6.0.1(jiti@2.7.0)(postcss@8.5.31)(yaml@2.8.2)
+      postcss-load-config: 6.0.1(jiti@2.7.0)(postcss@8.5.31)(yaml@2.9.1)
       sass: 1.106.1
       typescript: '@typescript/typescript6@6.0.2'
 
@@ -22296,7 +22310,7 @@ snapshots:
 
   tagged-tag@1.0.0: {}
 
-  tailwind-config-viewer@2.0.4(tailwindcss@3.4.19(yaml@2.8.2)):
+  tailwind-config-viewer@2.0.4(tailwindcss@3.4.19(yaml@2.9.1)):
     dependencies:
       '@koa/router': 12.0.2
       commander: 6.2.1
@@ -22306,7 +22320,7 @@ snapshots:
       open: 7.4.2
       portfinder: 1.0.38
       replace-in-file: 6.3.5
-      tailwindcss: 3.4.19(yaml@2.8.2)
+      tailwindcss: 3.4.19(yaml@2.9.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -22317,7 +22331,7 @@ snapshots:
       tailwind-merge: 3.7.0
       tailwindcss: 4.3.3
 
-  tailwindcss@3.4.19(yaml@2.8.2):
+  tailwindcss@3.4.19(yaml@2.9.1):
     dependencies:
       '@alloc/quick-lru': 5.2.0
       arg: 5.0.2
@@ -22336,7 +22350,7 @@ snapshots:
       postcss: 8.5.6
       postcss-import: 15.1.0(postcss@8.5.6)
       postcss-js: 4.1.0(postcss@8.5.6)
-      postcss-load-config: 6.0.1(jiti@1.21.7)(postcss@8.5.6)(yaml@2.8.2)
+      postcss-load-config: 6.0.1(jiti@1.21.7)(postcss@8.5.6)(yaml@2.9.1)
       postcss-nested: 6.2.0(postcss@8.5.6)
       postcss-selector-parser: 6.1.2
       resolve: 1.22.11
@@ -22630,7 +22644,7 @@ snapshots:
       hookable: 6.1.2
       unplugin: 3.4.0(esbuild@0.27.2)(rolldown@1.2.15)(rollup@4.55.1)(vite@8.3.5)
     optionalDependencies:
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@rsbuild/core'
@@ -22830,7 +22844,7 @@ snapshots:
       esbuild: 0.27.2
       rolldown: 1.2.15
       rollup: 4.55.1
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
 
   unrs-resolver@1.11.1:
     dependencies:
@@ -22969,20 +22983,20 @@ snapshots:
   vite-dev-rpc@1.1.0(vite@8.3.5):
     dependencies:
       birpc: 2.9.0
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vite-hot-client: 2.1.0(vite@8.3.5)
 
   vite-hot-client@2.1.0(vite@8.3.5):
     dependencies:
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
 
-  vite-node@5.2.0(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2):
+  vite-node@5.2.0(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1):
     dependencies:
       cac: 6.7.14
       es-module-lexer: 1.7.0
       obug: 2.1.1
       pathe: 2.0.3
-      vite: 7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@types/node'
       - jiti
@@ -22996,13 +23010,13 @@ snapshots:
       - tsx
       - yaml
 
-  vite-node@6.0.0(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2):
+  vite-node@6.0.0(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1):
     dependencies:
       cac: 7.1.0
       es-module-lexer: 2.3.1
       obug: 2.1.1
       pathe: 2.0.3
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@types/node'
       - '@vitejs/devtools'
@@ -23017,7 +23031,7 @@ snapshots:
       - tsx
       - yaml
 
-  vite-plugin-checker@0.12.0(@typescript/typescript6@6.0.2)(eslint@9.39.2(jiti@2.7.0))(optionator@0.9.4)(vite@7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2))(vue-tsc@3.3.13(@typescript/typescript6@6.0.2)):
+  vite-plugin-checker@0.12.0(@typescript/typescript6@6.0.2)(eslint@9.39.2(jiti@2.7.0))(optionator@0.9.4)(vite@7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1))(vue-tsc@3.3.13(@typescript/typescript6@6.0.2)):
     dependencies:
       '@babel/code-frame': 7.27.1
       chokidar: 4.0.3
@@ -23026,7 +23040,7 @@ snapshots:
       picomatch: 4.0.7
       tiny-invariant: 1.3.3
       tinyglobby: 0.2.17
-      vite: 7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vscode-uri: 3.1.0
     optionalDependencies:
       eslint: 9.39.2(jiti@2.7.0)
@@ -23044,7 +23058,7 @@ snapshots:
       perfect-debounce: 2.0.0
       sirv: 3.0.2
       unplugin-utils: 0.3.1
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vite-dev-rpc: 1.1.0(vite@8.3.5)
     optionalDependencies:
       '@nuxt/kit': 4.2.2(magicast@0.5.1)
@@ -23057,7 +23071,7 @@ snapshots:
       '@vitejs/devtools-kit': 0.7.6(@devframes/agentic@1.2.6(crossws@0.4.17(srvx@1.0.8))(devframe@1.2.2))(cac@7.1.0)(crossws@0.4.17(srvx@1.0.8))(srvx@1.0.8)(vite@8.3.5)
       '@vue/devtools-agent': 9.0.0-rc.2(crossws@0.4.17(srvx@1.0.8))(srvx@1.0.8)
       '@vue/devtools-kit': 9.0.0-rc.2
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@devframes/agentic'
       - cac
@@ -23072,7 +23086,7 @@ snapshots:
       magic-string: 0.30.21
       pathe: 2.0.3
       source-map-js: 1.2.1
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vue: 3.5.26(@typescript/typescript6@6.0.2)
 
   vite-plugin-vuetify@2.0.4(vite@8.3.5)(vue@3.5.26(@typescript/typescript6@6.0.2))(vuetify@3.11.6):
@@ -23080,7 +23094,7 @@ snapshots:
       '@vuetify/loader-shared': 2.1.1(vue@3.5.26(@typescript/typescript6@6.0.2))(vuetify@3.11.6)
       debug: 4.4.3(supports-color@8.1.1)
       upath: 2.0.1
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       vue: 3.5.26(@typescript/typescript6@6.0.2)
       vuetify: 3.11.6(@typescript/typescript6@6.0.2)(vite-plugin-vuetify@2.0.4)(vue@3.5.26(@typescript/typescript6@6.0.2))
     transitivePeerDependencies:
@@ -23099,7 +23113,7 @@ snapshots:
       sass-embedded: 1.106.1
       terser: 5.44.1
 
-  vite@7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2):
+  vite@7.3.1(@types/node@22.19.3)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1):
     dependencies:
       esbuild: 0.27.2
       fdir: 6.5.0(picomatch@4.0.7)
@@ -23115,9 +23129,9 @@ snapshots:
       sass: 1.106.1
       sass-embedded: 1.106.1
       terser: 5.44.1
-      yaml: 2.8.2
+      yaml: 2.9.1
 
-  vite@8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@1.21.7)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2):
+  vite@8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@1.21.7)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -23133,9 +23147,9 @@ snapshots:
       sass: 1.106.1
       sass-embedded: 1.106.1
       terser: 5.44.1
-      yaml: 2.8.2
+      yaml: 2.9.1
 
-  vite@8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2):
+  vite@8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -23151,9 +23165,9 @@ snapshots:
       sass: 1.106.1
       sass-embedded: 1.106.1
       terser: 5.44.1
-      yaml: 2.8.2
+      yaml: 2.9.1
 
-  vite@8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.97.2)(terser@5.44.1)(yaml@2.8.2):
+  vite@8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.97.2)(terser@5.44.1)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -23169,7 +23183,7 @@ snapshots:
       sass: 1.97.2
       sass-embedded: 1.106.1
       terser: 5.44.1
-      yaml: 2.8.2
+      yaml: 2.9.1
 
   vitefu@0.2.5(vite@5.4.21(@types/node@22.19.3)(lightningcss@1.33.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)):
     optionalDependencies:
@@ -23177,7 +23191,7 @@ snapshots:
 
   vitefu@1.1.2(vite@8.3.5):
     optionalDependencies:
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
 
   vitepress@1.5.0(@algolia/client-search@5.46.2)(@types/node@22.19.3)(@types/react@19.3.0)(@typescript/typescript6@6.0.2)(axios@1.13.2)(change-case@5.4.4)(fuse.js@7.5.0)(lightningcss@1.33.0)(postcss@8.5.6)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass-embedded@1.106.1)(sass@1.106.1)(search-insights@2.17.3)(terser@5.44.1):
     dependencies:
@@ -23243,7 +23257,7 @@ snapshots:
       tinybench: 6.2.4
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@1.21.7)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@1.21.7)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 22.19.3
@@ -23313,7 +23327,7 @@ snapshots:
     optionalDependencies:
       '@vue/compiler-sfc': 3.5.26
       pinia: 3.0.4(@typescript/typescript6@6.0.2)(vue@3.5.26(@typescript/typescript6@6.0.2))
-      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.8.2)
+      vite: 8.3.5(@types/node@22.19.3)(@vitejs/devtools@0.8.0)(esbuild@0.27.2)(jiti@2.7.0)(sass-embedded@1.106.1)(sass@1.106.1)(terser@5.44.1)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@rsbuild/core'
@@ -23464,6 +23478,9 @@ snapshots:
       yaml: 2.8.2
 
   yaml@2.8.2: {}
+
+  yaml@2.9.1:
+    optional: true
 
   yargs-parser@21.1.1: {}
 

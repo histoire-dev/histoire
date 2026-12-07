@@ -1,17 +1,19 @@
 <script setup lang="ts">
+import MeetTeam from '../MeetTeam.vue'
 /**
  * Closing section: team members, sponsors and the Mastodon link.
  * The Mastodon glyph mirrors the socialLinks icon in docs/.vitepress/config.js (a theme config string there, not importable here).
  */
 import SponsorButton from '../SponsorButton.vue'
-import MeetTeam from '../MeetTeam.vue'
 </script>
 
 <template>
   <section class="team">
     <h2>Meet the team</h2>
     <MeetTeam />
-    <h2 class="gap">Sponsors</h2>
+    <h2 class="gap">
+      Sponsors
+    </h2>
     <a class="sponsors" href="https://guillaume-chau.info/sponsors/" target="_blank" rel="noopener">
       <img src="https://akryum.netlify.app/sponsors.svg" alt="Histoire sponsors">
     </a>

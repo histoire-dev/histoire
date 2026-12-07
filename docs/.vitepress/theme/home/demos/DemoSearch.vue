@@ -3,17 +3,23 @@ import { computed, onMounted, ref } from 'vue'
 
 /** Stories and docs pages of the sample book. */
 const items = [
-  { title: 'BaseButton', kind: 'story' }, { title: 'Controls', kind: 'story' }, { title: 'Responsive', kind: 'story' },
-  { title: 'Tailwind', kind: 'story' }, { title: 'Introduction', kind: 'docs' }, { title: 'Markdown docs', kind: 'docs' },
-  { title: 'Workbench matrix', kind: 'story' }, { title: 'Dark mode', kind: 'story' },
+  { title: 'BaseButton', kind: 'story' },
+  { title: 'Controls', kind: 'story' },
+  { title: 'Responsive', kind: 'story' },
+  { title: 'Tailwind', kind: 'story' },
+  { title: 'Introduction', kind: 'docs' },
+  { title: 'Markdown docs', kind: 'docs' },
+  { title: 'Workbench matrix', kind: 'story' },
+  { title: 'Dark mode', kind: 'story' },
 ]
 /** Search text typed by the visitor. */
 const query = ref('')
 /** Shortcut label; set after mount from the platform so SSR and hydration match. */
 const shortcut = ref('Ctrl K')
 onMounted(() => {
-  if (/mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent))
+  if (/mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent)) {
     shortcut.value = '⌘K'
+  }
 })
 /** Items whose title contains the query, case-insensitive. */
 const results = computed(() => items.filter(i => i.title.toLowerCase().includes(query.value.trim().toLowerCase())).slice(0, 6))

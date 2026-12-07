@@ -29,7 +29,8 @@
     "docs:check": "node scripts/check-docs-demo.mjs",
     "docs:screenshots": "node scripts/check-docs-demo.mjs --screenshots",
     "docs:serve": "vitepress serve docs",
-    "update": "pnpm --recursive update --latest"
+    "update": "pnpm --recursive update --latest",
+    "prepare": "simple-git-hooks"
   },
   "devDependencies": {
     "@akryum/sheep": "^0.5.2",
@@ -48,6 +49,7 @@
     "nodemon": "^3.1.7",
     "postcss": "catalog:",
     "rimraf": "^6.0.1",
+    "simple-git-hooks": "^2.14.0",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
@@ -80,5 +82,8 @@
       "unrs-resolver",
       "vue-demi"
     ]
+  },
+  "simple-git-hooks": {
+    "pre-commit": "pnpm run lint --quiet"
   }
 }

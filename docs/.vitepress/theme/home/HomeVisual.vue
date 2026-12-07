@@ -61,8 +61,12 @@ function reset() {
       <div class="foot">
         <span class="meta">200 × 96 · threshold 0.1</span>
         <span class="grow" />
-        <button v-if="approved" class="ghost" @click="reset">Make a change</button>
-        <button v-else class="main" @click="approve">Approve baseline</button>
+        <button v-if="approved" class="ghost" @click="reset">
+          Make a change
+        </button>
+        <button v-else class="main" @click="approve">
+          Approve baseline
+        </button>
       </div>
     </div>
   </section>

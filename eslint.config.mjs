@@ -36,6 +36,13 @@ export default antfu({
     'import/first': 'off',
   },
 }, {
+  // JSX-only example: eslint intermittently misses JSX component usage in .jsx files when linted with the whole repo.
+  files: ['examples/react/**/*.jsx'],
+  rules: {
+    'no-unused-vars': 'off',
+    'unused-imports/no-unused-imports': 'off',
+  },
+}, {
   files: ['**/*.cy.js'],
   plugins: {
     cypress: pluginCypress,
