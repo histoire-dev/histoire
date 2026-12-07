@@ -23,5 +23,11 @@ export default defineConfig({
   define: { __HISTOIRE_DEV__: 'true' },
   // Behavioral SFC tests do not compile the app's Tailwind presentation bundle.
   css: { postcss: { plugins: [] } },
-  test: { environment: 'jsdom', globals: false },
+  test: {
+    environment: 'jsdom',
+    globals: false,
+    // Heavy jsdom workbench specs exceed the 5s default when packages run in parallel.
+    testTimeout: 15_000,
+    setupFiles: [new URL('../../scripts/vitest-wait-for-timeout.ts', import.meta.url).pathname],
+  },
 })

@@ -46,5 +46,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    testTimeout: 15_000,
+    setupFiles: [fileURLToPath(new URL('../../scripts/vitest-wait-for-timeout.ts', import.meta.url))],
   },
 })

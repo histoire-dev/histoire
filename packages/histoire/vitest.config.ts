@@ -37,5 +37,6 @@ export default defineConfig({
   test: {
     exclude: [...configDefaults.exclude, '**/mcp/integration/**', '**/terminal/integration/**', '**/embed/integration/**', '**/embed/consumers/**', '**/mcp/package-smoke.spec.ts', '**/tailwind/integration/**'],
     testTimeout: 15_000,
+    setupFiles: [resolve(currentDir, '../../scripts/vitest-wait-for-timeout.ts')],
   },
 })
