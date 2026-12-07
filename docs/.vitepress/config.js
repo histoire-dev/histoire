@@ -3,12 +3,16 @@ const path = require('node:path')
 module.exports = {
   vite: {
     resolve: {
-      // The homepage mounts the workspace SDK from source (dist is gitignored, so a clean checkout has none).
+      // The homepage mounts the workspace SDK and its Vue components from source (dist is gitignored, so a clean checkout has none).
       // The protocol package is aliased too, as its package entry also points at an unbuilt dist.
-      alias: {
-        '@histoire/sdk': path.resolve(__dirname, '../../packages/histoire-sdk/src/index.ts'),
-        '@histoire/protocol': path.resolve(__dirname, '../../packages/histoire-protocol/src/index.ts'),
-      },
+      alias: [
+        // Exact matches only: `@histoire/sdk/internal` must not fall under the `@histoire/sdk` entry.
+        { find: /^@histoire\/sdk$/, replacement: path.resolve(__dirname, '../../packages/histoire-sdk/src/index.ts') },
+        { find: /^@histoire\/sdk\/internal$/, replacement: path.resolve(__dirname, '../../packages/histoire-sdk/src/internal.ts') },
+        { find: /^@histoire\/protocol$/, replacement: path.resolve(__dirname, '../../packages/histoire-protocol/src/index.ts') },
+        { find: /^@histoire\/vue$/, replacement: path.resolve(__dirname, '../../packages/histoire-vue/src/index.ts') },
+        { find: /^@histoire\/vue\/style\.css$/, replacement: path.resolve(__dirname, '../../packages/histoire-vue/src/styles/style.css') },
+      ],
     },
   },
   title: 'Histoire',

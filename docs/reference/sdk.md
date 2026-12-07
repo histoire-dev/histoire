@@ -169,7 +169,7 @@ Connect and select a variant before mounting scoped presentation. It captures th
 
 URL presentation hints are validated cosmetic transport hints; selection/settings remain parent session authority. No new surface, descriptor requirement, or bridge command is added. See [copied formats and direct document URLs](../guide/embedding.md#embed-selected-variant-or-story).
 
-Runtime-dependent capabilities reflect readiness. Data-only surfaces never import story modules automatically. Custom controls execute in a source-origin replica frame and edit canonical variant state. Generic native controls patch session state.
+Runtime-dependent capabilities reflect readiness. Data-only surfaces never import story modules automatically. Custom controls execute in a source-origin replica frame and edit canonical variant state. Generic native controls patch session state. A raw `controls` mount draws the dropdowns of custom controls inside its own frame. `HistoireControls` inside `HistoireProvider` draws them in the provider instead, so they are not clipped by the frame. See [select dropdowns in controls](../guide/embedding.md#select-dropdowns-in-controls).
 
 ## Vue exports
 
