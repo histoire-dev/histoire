@@ -1,3 +1,26 @@
+## v1.0.0-beta.5
+
+[compare changes](https://github.com/Akryum/histoire/compare/v1.0.0-beta.4...v1.0.0-beta.5)
+
+### 🩹 Fixes
+
+- **app:** Remove matrix "Add visual case" buttons, polish embed controls ([528f499d](https://github.com/Akryum/histoire/commit/528f499d))
+- **app:** Align viewport menu and trigger icons ([1fb0f5ac](https://github.com/Akryum/histoire/commit/1fb0f5ac))
+- **app:** Remove base props summary from matrix axis bar ([a842ce52](https://github.com/Akryum/histoire/commit/a842ce52))
+
+### 📖 Documentation
+
+- **blog:** Update post to cover beta.4 ([538c04b3](https://github.com/Akryum/histoire/commit/538c04b3))
+- New homepage, migration guide, docs audit fixes ([81328602](https://github.com/Akryum/histoire/commit/81328602))
+
+### 🏡 Chore
+
+- Enforce lint before commit and release ([d74142dd](https://github.com/Akryum/histoire/commit/d74142dd))
+
+### ❤️ Contributors
+
+- Guillaume Chau ([@Akryum](http://github.com/Akryum))
+
 ## v1.0.0-beta.4
 
 [compare changes](https://github.com/Akryum/histoire/compare/v1.0.0-beta.3...v1.0.0-beta.4)

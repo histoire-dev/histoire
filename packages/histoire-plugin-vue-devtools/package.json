@@ -1,7 +1,7 @@
 {
   "name": "@histoire/plugin-vue-devtools",
   "type": "module",
-  "version": "1.0.0-beta.4",
+  "version": "1.0.0-beta.5",
   "description": "Vue DevTools for Histoire story frames",
   "license": "MIT",
   "repository": {
