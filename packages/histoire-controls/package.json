@@ -1,7 +1,7 @@
 {
   "name": "@histoire/controls",
   "type": "module",
-  "version": "1.0.0-beta.5",
+  "version": "1.0.0-beta.6",
   "description": "Prebuilt controls components",
   "author": {
     "name": "Guillaume Chau"

@@ -1,3 +1,31 @@
+## v1.0.0-beta.6
+
+[compare changes](https://github.com/Akryum/histoire/compare/v1.0.0-beta.5...v1.0.0-beta.6)
+
+### 🚀 Enhancements
+
+- **plugin-kit:** ⚠️  Add frame inspection handle, move Inspection tab to an example plugin ([0d0ddcfb](https://github.com/Akryum/histoire/commit/0d0ddcfb))
+
+### 🩹 Fixes
+
+- **docs:** Flatten hero demo window, drop auto props on playground story ([fd44ae6f](https://github.com/Akryum/histoire/commit/fd44ae6f))
+- **embed:** Render controls surface select dropdowns by default ([133d631a](https://github.com/Akryum/histoire/commit/133d631a))
+- **docs:** Use one surface color for the homepage live panel ([577da8d0](https://github.com/Akryum/histoire/commit/577da8d0))
+- **embed:** Keep color-scheme off story sandbox documents ([2c65eada](https://github.com/Akryum/histoire/commit/2c65eada))
+
+### 📖 Documentation
+
+- Use native Vue components on homepage, document controls dropdowns ([af393680](https://github.com/Akryum/histoire/commit/af393680))
+- Document frame inspection and the Inspection tab move ([d719b832](https://github.com/Akryum/histoire/commit/d719b832))
+
+#### ⚠️ Breaking Changes
+
+- **plugin-kit:** ⚠️  Add frame inspection handle, move Inspection tab to an example plugin ([0d0ddcfb](https://github.com/Akryum/histoire/commit/0d0ddcfb))
+
+### ❤️ Contributors
+
+- Guillaume Chau ([@Akryum](http://github.com/Akryum))
+
 ## v1.0.0-beta.5
 
 [compare changes](https://github.com/Akryum/histoire/compare/v1.0.0-beta.4...v1.0.0-beta.5)
