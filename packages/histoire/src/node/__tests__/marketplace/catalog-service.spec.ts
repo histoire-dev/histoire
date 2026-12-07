@@ -24,12 +24,12 @@ async function project() {
   return root
 }
 
-/** Start external boundary and bind service to an isolated real project. */
-async function setup(options: Parameters<typeof registryServer>[0] = {}) {
+/** Start external boundary and bind service to an isolated real project; `timeoutMs` stays generous so loaded runs do not miss the registry deadline. */
+async function setup(options: Parameters<typeof registryServer>[0] = {}, timeoutMs = 2000) {
   const registry = await registryServer(options)
   onTestFinished(registry.close)
   const root = await project()
-  const service = createCatalogService({ root }, { registryUrl: registry.url, timeoutMs: 80 })
+  const service = createCatalogService({ root }, { registryUrl: registry.url, timeoutMs })
   return { registry, root, service }
 }
 
@@ -73,7 +73,7 @@ describe('catalog service', () => {
   })
 
   it('returns official results after timeout instead of failing entire catalog', async () => {
-    const { service } = await setup({ delayMs: 300 })
+    const { service } = await setup({ delayMs: 300 }, 80)
     const page = await service.catalog({ view: 'all', prefs })
     expect(page.sources.community).toBe('error')
     expect(page.total).toBe(officialPlugins.length)
