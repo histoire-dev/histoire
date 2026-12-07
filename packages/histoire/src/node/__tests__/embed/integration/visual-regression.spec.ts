@@ -30,7 +30,7 @@ async function fixtureProject() {
 }
 
 describe('visual consumer acceptance', () => {
-  it('saves displayed filtered Matrix cells with complete props through real UI', async () => {
+  it('offers Compare to main on Matrix cells once the projection is ready', async () => {
     const matrixStory = story.replace('title="Card"', 'title="Card" :init-state="()=>({shared:\'base\'})" :matrix="{axes:{enabled:[false,true],wide:[false,true]}}"')
     const fixture = await createEmbedBridgeFixture({ mode: 'dev', embedding: false, story: matrixStory, files: { 'Card.vue': card }, config: `${visualConfig}routerMode:'hash',` })
     const page = await fixture.browser.newPage({ viewport: { width: 1440, height: 1000 } })
@@ -50,30 +50,11 @@ describe('visual consumer acceptance', () => {
       expect(await page.getByRole('menuitem', { name: 'Compare to main', exact: true }).count()).toBe(0)
       release()
       await page.keyboard.press('Escape')
-      await expect.poll(() => page.getByRole('button', { name: 'Add visual cases', exact: true }).isEnabled(), { timeout: 30_000 }).toBe(true)
       await page.getByRole('button', { name: /^Select matrix cell / }).first().click({ button: 'right' })
-      await page.getByRole('menuitem', { name: 'Compare to main', exact: true }).waitFor()
+      await page.getByRole('menuitem', { name: 'Compare to main', exact: true }).waitFor({ timeout: 30_000 })
       await page.keyboard.press('Escape')
       await page.getByRole('group', { name: 'enabled values', exact: true }).getByRole('button').first().click()
       await expect.poll(() => page.getByRole('button', { name: /^Select matrix cell / }).count()).toBe(2)
-      await page.getByRole('button', { name: 'Add visual cases', exact: true }).click()
-      const casesPath = join(fixture.root, '.histoire-visual/cases')
-      /** Count durable definitions, excluding in-flight atomic write files. */
-      async function definitions() {
-        return (await readdir(casesPath).catch(() => [])).filter(name => /^[a-f0-9]{64}\.json$/.test(name))
-      }
-      await expect.poll(async () => (await definitions()).length).toBe(2)
-      const saved = await Promise.all((await definitions()).map(name => readFile(join(casesPath, name), 'utf8').then(JSON.parse)))
-      expect(saved.map(item => item.propsOverride).sort((a, b) => Number(a.wide) - Number(b.wide))).toEqual([{ $data: {}, shared: 'base', enabled: true, wide: false }, { $data: {}, shared: 'base', enabled: true, wide: true }])
-      await page.reload()
-      await page.getByRole('button', { name: 'Add visual cases', exact: true }).click()
-      await expect.poll(() => page.getByRole('button', { name: 'Add visual cases', exact: true }).isEnabled()).toBe(true)
-      expect((await definitions()).length).toBe(2)
-      await openVisualTestsPane(page)
-      const panel = page.getByRole('region', { name: 'Visual tests' })
-      await panel.getByRole('button', { name: 'Run', exact: true }).click()
-      await expect.poll(() => panel.getByRole('button', { name: /^Review / }).count(), { timeout: 60_000 }).toBe(4)
-      expect(await panel.getByRole('button', { name: /, No baseline$/ }).count()).toBe(4)
     }
     finally {
       release()

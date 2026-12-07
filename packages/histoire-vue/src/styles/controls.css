@@ -1,5 +1,5 @@
 :where(.histoire-provider) .histoire-controls { min-width: 0; padding: 8px; }
-:where(.histoire-provider) .histoire-controls :where(fieldset) { margin: 8px 0; border: 1px solid var(--histoire-border); }
+:where(.histoire-provider) .histoire-controls :where(fieldset) { margin: 0 0 14px; padding: 0; border: 0; }
 :where(.histoire-provider) .histoire-generic-controls { min-width: 0; max-width: 100%; }
 :where(.histoire-provider) .histoire-generic-controls :where(fieldset) { min-width: 0; min-inline-size: 0; max-width: 100%; }
 /* Finite scalar labels keep full accessible text without imposing their
@@ -10,8 +10,10 @@
 :where(.histoire-provider) .histoire-prop-control-finite .histoire-button-group-options .histoire-button { flex: 1 1 6rem; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :where(.histoire-provider) .histoire-custom-controls { min-width: 0; }
 :where(.histoire-provider) .histoire-custom-controls > :where(iframe) { display: block; width: 100%; min-height: 0; border: 0; }
+/* Group legends sit on the same inset as the control wrappers, so labels and fields share one left edge. The presets row carries no margin here: hosts (app classes.presets, embed controls-view) own its inset so it never stacks. */
 :where(.histoire-provider) .histoire-controls-presets { display: flex; align-items: center; gap: 6px; min-width: 0; }
-:where(.histoire-provider) .histoire-controls-presets > .histoire-state-presets { flex: 1; }
+:where(.histoire-provider) .histoire-controls :where(legend) { margin: 0 var(--histoire-control-wrapper-padding, 8px) 10px; padding: 0; color: var(--histoire-muted); font-size: 13px; }
+:where(.histoire-provider) .histoire-controls-presets > .histoire-state-presets { flex: 1; margin: 0; }
 :where(.histoire-provider) .histoire-controls-reset { --histoire-icon-button-size: 32px; }
 :where(.histoire-provider) .histoire-controls-anchor { position: absolute; pointer-events: none; }
 :where(.histoire-provider) .histoire-controls-anchor > :where(span) { display: block; width: 100%; height: 100%; }

@@ -1,10 +1,8 @@
-import type { ReferenceUi } from 'histoire-example-plugin-reference'
 import { HstA11y } from '@histoire/plugin-a11y'
 import { HstDesigns } from '@histoire/plugin-designs'
 import { HstVue } from '@histoire/plugin-vue'
 import { HstVueDevtools } from '@histoire/plugin-vue-devtools'
 import { defineConfig, getDefaultConfig } from 'histoire'
-import { referencePlugin } from 'histoire-example-plugin-reference'
 
 export default defineConfig({
   inspection: {
@@ -26,9 +24,6 @@ export default defineConfig({
       enabled: process.env.HISTOIRE_VUE_DEVTOOLS !== 'false',
       clientAuthToken: process.env.HISTOIRE_VUE_DEVTOOLS_TOKEN,
     }),
-    // Reference workbench plugin with React views in a Vue project. Try another variant with
-    // HISTOIRE_REFERENCE_UI=vue|dom|svelte.
-    referencePlugin({ ui: (process.env.HISTOIRE_REFERENCE_UI as ReferenceUi | undefined) ?? 'react', minTargetSize: 40 }),
   ],
   backgroundPresets: [
     ...(getDefaultConfig().backgroundPresets || []),

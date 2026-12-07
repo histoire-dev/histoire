@@ -7,12 +7,14 @@ import type {
   Variant,
   StoryMeta,
   VariantMeta,
+  HistoireMatrixDeclaration,
 } from '@histoire/shared'
 import type {
   HstButton,
   HstButtonGroup,
   HstCheckbox,
   HstCheckboxList,
+  HstSwitch,
   HstText,
   HstNumber,
   HstSlider,
@@ -62,6 +64,10 @@ interface VueStoryProps {
    */
   setupApp?: VueLocalSetupHandler
   /**
+   * Explicit finite values for props matrix axes. Each axis is an array of strings, numbers, booleans or `null`, or a numeric range `{ min, max, step }`.
+   */
+  matrix?: HistoireMatrixDeclaration
+  /**
    * The id of a group to include the story in.
    */
   group?: string
@@ -84,9 +90,13 @@ interface VueStoryProps {
    */
   source?: string
   /**
-   * Disables the responsive menu, preview resize handles and makes the preview laways fit the available space.
+   * Disables the responsive menu and the resize handles, and makes the canvas always fit the available space.
    */
   responsiveDisabled?: boolean
+  /**
+   * Disables the automatic detection of props of the components in the story.
+   */
+  autoPropsDisabled?: boolean
   /**
    * Free form meta data.
    *
@@ -120,7 +130,7 @@ interface VueStoryPropsGeneric<S extends Record<string, any>> {
 interface VueStoryInternalPropsGeneric<S extends Record<string, any>> {
   readonly $props: {
     /**
-     * Function that returns the intial state. Will be used as default value for variants.
+     * Function that returns the initial state. Will be used as default value for variants.
      */
     initState?: () => S
   }
@@ -166,9 +176,13 @@ interface VueVariantProps {
    */
   source?: string
   /**
-   * Disables the responsive menu, preview resize handles and makes the preview laways fit the available space.
+   * Disables the responsive menu and the resize handles, and makes the canvas always fit the available space.
    */
   responsiveDisabled?: boolean
+  /**
+   * Disables the automatic detection of props of the components in the story.
+   */
+  autoPropsDisabled?: boolean
   /**
    * Free form meta data.
    *
@@ -202,7 +216,7 @@ interface VueVariantPropsGeneric<S extends Record<string, any>> {
 interface VueVariantInternalPropsGeneric<S extends Record<string, any>> {
   readonly $props: {
     /**
-     * Function that returns the intial state.
+     * Function that returns the initial state.
      */
     initState?: () => S
   }
@@ -227,6 +241,7 @@ declare module 'vue' {
     HstButtonGroup: typeof HstButtonGroup
     HstCheckbox: typeof HstCheckbox
     HstCheckboxList: typeof HstCheckboxList
+    HstSwitch: typeof HstSwitch
     HstText: typeof HstText
     HstNumber: typeof HstNumber
     HstSlider: typeof HstSlider

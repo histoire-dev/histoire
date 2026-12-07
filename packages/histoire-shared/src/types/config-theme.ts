@@ -84,7 +84,7 @@ export interface HistoireThemeConfig {
    */
   storeColorScheme?: boolean
   /**
-   * Class added to the story preview when dark mode is enabled.
+   * Class added to the story canvas when dark mode is enabled.
    */
   darkClass?: string
 }

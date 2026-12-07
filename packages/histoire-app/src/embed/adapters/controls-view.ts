@@ -13,7 +13,12 @@ export async function createEmbedControlsView(context: EmbedSurfaceContext) {
   context.container.append(root)
   /** Replica-only mounts inherit owning panel tokens/density without resetting another provider. */
   function content() {
-    return h('div', { style: { minWidth: '0', width: '100%' } }, [context.controlsCustomOnly ? null : [h(GenericControls, { showState: !hasControls.value }), h(StatePresets)], h('div', { ref: custom, style: { minWidth: '0', height: hasControls.value ? `${height.value}px` : '32px' } })])
+    // Same layout contract as the native HistoireControls: the root carries the gutter and the presets row
+    // shares the inset of the control wrappers, so presets, labels and fields line up on one left edge.
+    return h('section', { 'class': 'histoire-controls', 'aria-label': 'Controls', 'style': { minWidth: '0', width: '100%', boxSizing: 'border-box' } }, [
+      context.controlsCustomOnly ? null : [h('div', { class: 'histoire-controls-presets', style: { margin: '2px var(--histoire-control-wrapper-padding, 8px) 20px' } }, [h(StatePresets)]), h(GenericControls, { showState: !hasControls.value })],
+      h('div', { ref: custom, style: { minWidth: '0', height: hasControls.value ? `${height.value}px` : '32px' } }),
+    ])
   }
   const app = createApp({ render: () => context.controlsCustomOnly ? content() : h(HistoireProvider, { session: context.session }, { default: content }) })
   let active = true
