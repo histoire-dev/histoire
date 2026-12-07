@@ -35,7 +35,7 @@ function selection() {
 <template>
   <ToolbarPopover id="zoom" :open="open" label="Zoom level" :width="240" @update:open="emit('update:open', $event)">
     <template #trigger>
-      <span class="htw:text-text htw:font-mono htw:text-[11px] htw:min-w-[29px]">{{ label }}</span>
+      <span class="htw:text-text htw:font-mono htw:text-[11px] htw:leading-4 htw:min-w-[29px]">{{ label }}</span>
     </template>
     <div class="htw:menu-rows">
       <PopoverRow :aria-pressed="canvas.zoom === 'fit'" @click="zoom('fit')">

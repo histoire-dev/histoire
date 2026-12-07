@@ -32,6 +32,12 @@ const triggerLabel = computed(() => {
   if (canvas.autoFitContent) return 'Auto fit'
   return String(dimensions.value.width)
 })
+/** Device glyph matching a viewport width. */
+function deviceIcon(width: number): string {
+  return width < 500 ? 'mobile' : width < 900 ? 'tablet' : width < 1600 ? 'laptop' : 'screen'
+}
+/** Trigger glyph follows the active mode, then the effective viewport width. */
+const triggerIcon = computed(() => fromCode.value ? 'code' : canvas.autoFitContent ? 'ruler' : deviceIcon(dimensions.value.width))
 const customWidth = ref('')
 const customHeight = ref('')
 const error = ref('')
@@ -93,9 +99,9 @@ function autoFit(): void {
 </script>
 
 <template>
-  <ToolbarPopover id="viewport" :open="open" label="Viewport" :icon="fromCode ? 'code' : 'laptop'" :width="280" @update:open="emit('update:open', $event)">
+  <ToolbarPopover id="viewport" :open="open" label="Viewport" :icon="triggerIcon" :width="280" @update:open="emit('update:open', $event)">
     <template #trigger>
-      <span class="htw:text-text htw:font-mono htw:text-[11px]">{{ triggerLabel }}</span><BuiltinIcon icon="chevron-down" :size="16" />
+      <span class="htw:text-text htw:font-mono htw:text-[11px] htw:leading-4">{{ triggerLabel }}</span><BuiltinIcon icon="chevron-down" :size="16" />
     </template>
     <PopoverTitle>
       Viewport
@@ -111,7 +117,7 @@ function autoFit(): void {
         <BuiltinIcon icon="ruler" :size="16" />Auto fit content
       </PopoverRow>
       <PopoverRow v-for="(option, index) in presets" :key="index" :aria-pressed="!fromCode && !canvas.autoFitContent && (canvas.arrangement !== 'single' || canvas.singleViewport.mode === 'fixed') && snapshot.settings.responsiveWidth === option.width && snapshot.settings.responsiveHeight === (option.height ?? null)" @click="preset(option.width, option.height)">
-        <BuiltinIcon :icon="option.width < 500 ? 'mobile' : option.width < 900 ? 'tablet' : 'screen'" :size="16" /><span>{{ option.label }}</span><PopoverMeta>
+        <BuiltinIcon :icon="deviceIcon(option.width)" :size="16" /><span>{{ option.label }}</span><PopoverMeta>
           {{ option.width }}<template v-if="option.height">
             × {{ option.height }}
           </template>
