@@ -170,7 +170,7 @@ h2 { margin: 0 0 14px; border: 0; padding: 0; color: var(--h-text); font-size: c
 .file { margin-left: auto; font: 11px var(--h-mono); color: var(--h-muted); }
 pre { margin: 0; padding: 18px 20px; min-height: 300px; overflow-x: auto; background: none; font: 12.5px/1.75 var(--h-mono); color: var(--h-body); }
 code { background: none; padding: 0; color: inherit; font: inherit; }
-.live { position: relative; display: flex; flex-direction: column; background: var(--h-canvas); }
+.live { position: relative; display: flex; flex-direction: column; background: var(--h-surface); }
 .cap { margin: 14px 16px 8px; font: 500 11px var(--h-mono); color: var(--h-accent-text); }
 .frame { flex: none; height: 180px; margin: 0 16px; overflow: hidden; border: 2px solid var(--h-accent); border-radius: var(--h-radius-control); background: var(--h-surface); }
 .host { flex: 1; min-height: 0; }
