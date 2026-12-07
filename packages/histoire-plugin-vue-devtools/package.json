@@ -30,7 +30,6 @@
   "scripts": {
     "build": "rimraf dist && tsc",
     "watch": "tsc --watch",
-    "pretest": "tsc",
     "test": "node --test test/*.test.mjs"
   },
   "peerDependencies": {
