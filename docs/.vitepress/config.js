@@ -88,6 +88,7 @@ module.exports = {
           },
         ],
       },
+      { text: 'Blog', link: '/blog/' },
       { text: 'Examples', link: '/examples/' },
       { text: 'API Reference', link: '/reference/config' },
       {

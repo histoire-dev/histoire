@@ -1,6 +1,10 @@
 import { Icon } from '@iconify/vue'
 import FloatingVue from 'floating-vue'
 import DefaultTheme from 'vitepress/theme'
+import { h } from 'vue'
+import BlogList from './BlogList.vue'
+import BlogPostMeta from './BlogPostMeta.vue'
+import ImageZoom from './ImageZoom.vue'
 import DemoLinks from './DemoLinks.vue'
 import DemoPreview from './DemoPreview.vue'
 import MeetTeam from './MeetTeam.vue'
@@ -11,6 +15,13 @@ import './style/index.pcss'
 
 export default {
   ...DefaultTheme,
+  /** Adds the blog post date line and the click-to-zoom image overlay. */
+  Layout() {
+    return h(DefaultTheme.Layout, null, {
+      'doc-before': () => h(BlogPostMeta),
+      'layout-bottom': () => h(ImageZoom),
+    })
+  },
   /** Preserve built-in components before registering Histoire's docs components. */
   enhanceApp(context) {
     DefaultTheme.enhanceApp?.(context)
@@ -22,6 +33,7 @@ export default {
         },
       },
     })
+    app.component('BlogList', BlogList)
     app.component('Icon', Icon)
     app.component('SponsorButton', SponsorButton)
     app.component('MeetTeam', MeetTeam)
