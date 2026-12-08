@@ -1,0 +1,292 @@
+/*
+ * Workbench look for the docs shell: canvas background, content in a rounded
+ * surface panel, pill-shaped nav/sidebar/outline items tinted with the accent.
+ * No accent stripes: emphasis is a tinted full background.
+ */
+:root {
+  --hd-canvas: rgb(241 241 243);
+  --hd-accent-soft: rgb(236 253 245);
+  --hd-accent-text: rgb(6 95 70);
+  --hd-shadow-panel: 0 16px 48px rgb(24 24 27 / 8%);
+  --vp-c-bg: var(--hd-canvas);
+  --vp-nav-bg-color: var(--hd-canvas);
+  --vp-sidebar-bg-color: var(--hd-canvas);
+  --vp-c-bg-soft: var(--hd-chip);
+  --vp-c-bg-alt: var(--hd-chip);
+}
+
+html.dark {
+  --hd-canvas: rgb(13 14 17);
+  --hd-accent-soft: rgb(52 211 153 / 12%);
+  --hd-accent-text: rgb(167 243 208);
+  --hd-shadow-panel: 0 16px 48px rgb(0 0 0 / 32%);
+}
+
+/* Content panel */
+@media (min-width: 960px) {
+  .VPDoc .content-container {
+    max-width: 800px !important;
+    padding: 28px 44px 40px;
+    background: var(--hd-surface);
+    border: 1px solid var(--hd-border);
+    border-radius: var(--hd-radius-panel);
+    box-shadow: var(--hd-shadow-panel);
+  }
+}
+
+/* Headings: tight Manrope, no divider rule */
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3 {
+  letter-spacing: -.02em;
+  font-weight: 700;
+}
+
+.vp-doc h2 {
+  margin-top: 40px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Links: accent without underline until hover */
+.vp-doc a {
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.vp-doc a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Blockquote: tinted full box instead of a side stripe */
+.vp-doc blockquote {
+  padding: 10px 16px;
+  border: 1px solid var(--hd-border);
+  border-radius: var(--hd-radius-button);
+  background: var(--hd-chip);
+}
+
+/* Inline code / kbd chips */
+.vp-doc :not(pre, h1, h2, h3, h4, h5, h6) > code {
+  border: 1px solid var(--hd-border);
+  background: var(--hd-chip);
+  color: var(--hd-text);
+  font-size: .85em;
+}
+
+.vp-doc kbd {
+  border: 1px solid var(--hd-border);
+  border-radius: var(--hd-radius-control);
+  background: var(--hd-chip);
+  padding: 1px 6px;
+  font-family: var(--vp-font-family-mono);
+  font-size: .85em;
+}
+
+/* First group label text lines up with the article card top edge (112px), minus its 20px inner offset. */
+@media (min-width: 960px) {
+  .VPSidebar {
+    padding-top: 92px !important;
+  }
+}
+
+/* Sidebar: group titles as small mono caps, items as rounded pills */
+.VPSidebarItem.level-0 > .item > .text {
+  font-family: var(--vp-font-family-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--hd-muted);
+}
+
+.VPSidebarItem.level-1 > .item,
+.VPSidebarItem.level-2 > .item {
+  margin: 1px 0;
+  padding: 0 10px;
+  border-radius: var(--hd-radius-control);
+  transition: background .15s;
+}
+
+.VPSidebarItem.level-1 > .item:hover,
+.VPSidebarItem.level-2 > .item:hover {
+  background: var(--hd-chip);
+}
+
+.VPSidebarItem.is-active.level-1 > .item,
+.VPSidebarItem.is-active.level-2 > .item {
+  background: var(--hd-accent-soft);
+}
+
+.VPSidebarItem.is-active > .item > .link > .text {
+  color: var(--hd-accent-text);
+  font-weight: 700;
+}
+
+/*
+ * Top nav: the menu and the search icon form one segmented block.
+ */
+.VPNavBarMenu {
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--hd-border);
+  border-radius: var(--hd-radius-button);
+  background: var(--hd-chip);
+  flex-shrink: 0;
+}
+
+.VPNavBarMenuLink,
+.VPNavBarMenuGroup .button {
+  display: inline-flex;
+  align-items: center;
+  height: 28px !important;
+  padding: 0 10px !important;
+  border-radius: var(--hd-radius-control);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hd-body);
+}
+
+.VPNavBarMenuGroup {
+  height: auto !important;
+  display: flex;
+  align-items: center;
+}
+
+.VPNavBarMenuLink:hover,
+.VPNavBarMenuGroup .button:hover {
+  background: var(--hd-surface);
+  color: var(--hd-text);
+}
+
+.VPNavBarMenuLink.active {
+  background: var(--hd-surface);
+  color: var(--hd-accent-text) !important;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+}
+
+.VPNavBarTitle .title {
+  gap: 12px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  border-bottom: 0;
+}
+
+.VPNavBarTitle .title .logo {
+  height: 36px;
+}
+
+/* No vertical separators between menu, theme switch and socials. */
+.VPNavBar .menu + .translations::before,
+.VPNavBar .menu + .appearance::before,
+.VPNavBar .menu + .social-links::before,
+.VPNavBar .translations + .appearance::before,
+.VPNavBar .appearance + .social-links::before {
+  display: none;
+}
+
+.VPNavBar .divider,
+.VPNavBar .divider-line {
+  display: none !important;
+}
+
+/* Search field and menu are flush neighbours that read as one block. */
+.VPNavBarSearch {
+  order: 1;
+  flex-grow: 0 !important;
+  padding-left: 0 !important;
+  margin: 0;
+}
+
+.VPNavBarSearch #local-search,
+.VPNavBarSearch #docsearch {
+  width: 40px;
+}
+
+.VPNavBarSearch .DocSearch-Button,
+.VPNavBarSearch .VPNavBarSearchButton {
+  width: 100%;
+  height: 36px;
+  border: 1px solid var(--hd-border);
+  border-radius: var(--hd-radius-button) 0 0 var(--hd-radius-button);
+  background: var(--hd-chip);
+}
+
+.VPNavBarSearch .vp-icon,
+.VPNavBarSearch .DocSearch-Search-Icon {
+  margin: 0;
+  color: var(--hd-muted);
+}
+
+/* Icon-only segment: label and shortcut hint are hidden (Ctrl K still opens search). */
+.VPNavBarSearch :is(.placeholder, .keys, .DocSearch-Button-Placeholder, .DocSearch-Button-Keys) {
+  display: none !important;
+}
+
+.VPNavBarSearch :is(.DocSearch-Button, .VPNavBarSearchButton) {
+  justify-content: center;
+  padding: 0;
+}
+
+.VPNavBar .VPNavBarMenu {
+  order: 2;
+  margin-left: -1px;
+  border-radius: 0 var(--hd-radius-button) var(--hd-radius-button) 0;
+}
+
+.VPNavBarAppearance {
+  order: 3;
+  margin-left: 4px;
+}
+
+.VPNavBarSocialLinks {
+  order: 4;
+  margin-right: 0 !important;
+}
+
+@media (min-width: 960px) {
+  /* Plain canvas bar; the menu block below is the only raised element. */
+  .VPNavBar,
+  .VPNavBar:not(.home) {
+    background: var(--hd-canvas) !important;
+  }
+
+  .VPNavBar .content-body {
+    background: transparent !important;
+  }
+
+  /* Fade the bar into the scrolled content instead of cutting it off. */
+  .VPNavBar::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 28px;
+    background: linear-gradient(var(--hd-canvas), transparent);
+    pointer-events: none;
+  }
+}
+
+/*
+ * At 1280px+ the search + menu block spans exactly the article column:
+ * it starts at the article's left edge and ends 64px before the outline column,
+ * where the theme switch and socials sit (outline column is 224px wide).
+ */
+@media (min-width: 1280px) {
+  .VPNavBar .content-body {
+    --nav-block-left: max(64px, calc((100% - 1104px) / 2 + 56px));
+    justify-content: flex-start;
+    padding-left: var(--nav-block-left);
+  }
+
+  .VPNavBar .VPNavBarMenu {
+    width: calc(100% - 288px - 40px);
+    justify-content: space-between;
+  }
+
+  .VPNavBarAppearance {
+    margin-left: auto;
+  }
+}

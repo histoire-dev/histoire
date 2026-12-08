@@ -108,6 +108,12 @@ module.exports = {
       { text: 'Examples', link: '/examples/' },
       { text: 'API Reference', link: '/reference/config' },
       {
+        text: 'Migration',
+        items: [
+          { text: 'Migrating to 1.0', link: '/guide/migration' },
+        ],
+      },
+      {
         text: 'Changelog',
         link: 'https://github.com/histoire-dev/histoire/blob/main/CHANGELOG.md',
       },
@@ -122,12 +128,6 @@ module.exports = {
             text: 'Hugo Attal',
             link: 'https://github.com/sponsors/hugoattal',
           },
-        ],
-      },
-      {
-        text: 'Migration',
-        items: [
-          { text: 'Migrating to 1.0', link: '/guide/migration' },
         ],
       },
     ],

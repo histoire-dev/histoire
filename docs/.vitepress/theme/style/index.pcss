@@ -2,9 +2,7 @@
 @tailwind components;
 
 body {
-  font-family: 'Fira Sans', Inter, -apple-system,
-    BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell,
-    'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  font-family: var(--vp-font-family-base);
 }
 
 button {
@@ -73,16 +71,32 @@ button {
   }
 }
 
-table {
-  .dark & {
-    tr, td, th {
-      border-color: var(--c-border);
-    }
+/* Workbench-style radii and surfaces for content blocks. */
+.vp-doc div[class*='language-'],
+.vp-doc table,
+.vp-doc [class*='custom-block'],
+.vp-doc details {
+  border-radius: var(--hd-radius-button);
+}
 
-    tr:nth-child(2n) {
-      background-color: #1a1e23;
-    }
-  }
+.vp-doc div[class*='language-'] {
+  border: 1px solid var(--hd-border);
+}
+
+.vp-doc :not(pre) > code {
+  border-radius: var(--hd-radius-control);
+}
+
+.VPButton {
+  border-radius: var(--hd-radius-button);
+}
+
+.vp-doc tr:nth-child(2n) {
+  background-color: var(--hd-chip);
+}
+
+.vp-doc img:not(a img) {
+  border-radius: var(--hd-radius-button);
 }
 
 em {

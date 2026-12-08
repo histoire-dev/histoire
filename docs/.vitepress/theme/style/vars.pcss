@@ -1,46 +1,69 @@
+/*
+ * Docs theme tokens. Values mirror the workbench palette
+ * (packages/histoire-app/src/app/style/tokens.pcss) so the docs and the
+ * app share one design language. VitePress variables are mapped onto them.
+ */
 :root {
-  --vp-c-brand-1: theme('colors.primary.700');
-  --vp-c-brand-2: theme('colors.primary.800');
-  --vp-c-brand-3: theme('colors.primary.900');
-  --vp-c-brand-soft: theme('colors.primary.500 / 12%');
+  --hd-home: rgb(247 247 248);
+  --hd-surface: rgb(255 255 255);
+  --hd-border: rgb(228 228 231);
+  --hd-chip: rgb(244 244 245);
+  --hd-text: rgb(24 24 27);
+  --hd-body: rgb(63 63 70);
+  --hd-muted: rgb(95 99 112);
+  --hd-radius-control: 7px;
+  --hd-radius-button: 9px;
+  --hd-radius-panel: 16px;
+
+  --vp-font-family-base: 'Manrope', system-ui, sans-serif;
+  --vp-font-family-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --vp-c-bg: var(--hd-home);
+  --vp-c-bg-alt: var(--hd-chip);
+  --vp-c-bg-elv: var(--hd-surface);
+  --vp-c-bg-soft: var(--hd-chip);
+  --vp-c-gutter: var(--hd-border);
+  --vp-c-divider: var(--hd-border);
+  --vp-c-border: var(--hd-border);
+  --vp-c-text-1: var(--hd-text);
+  --vp-c-text-2: var(--hd-body);
+  --vp-c-text-3: var(--hd-muted);
+
+  --vp-c-brand-1: rgb(4 120 87);
+  --vp-c-brand-2: rgb(5 150 105);
+  --vp-c-brand-3: rgb(6 95 70);
+  --vp-c-brand-soft: rgb(5 150 105 / 12%);
 
   --vp-button-brand-bg: var(--vp-c-brand-1);
+  --vp-button-brand-hover-bg: var(--vp-c-brand-2);
   --vp-button-brand-active-bg: var(--vp-c-brand-3);
+
+  --vp-code-block-bg: var(--hd-surface);
+  --vp-code-bg: var(--hd-chip);
+  --vp-code-line-highlight-color: rgb(5 150 105 / 8%);
+  --vp-custom-block-tip-bg: var(--vp-c-brand-soft);
+  --vp-nav-bg-color: var(--hd-home);
+  --vp-sidebar-bg-color: var(--hd-home);
 }
 
 html.dark {
-  --vp-c-brand-1: theme('colors.primary.400');
-  --vp-c-brand-2: theme('colors.primary.300');
-  --vp-c-brand-3: theme('colors.primary.200');
-  --vp-c-brand-soft: theme('colors.primary.400 / 12%');
+  --hd-home: rgb(13 14 17);
+  --hd-surface: rgb(22 23 27);
+  --hd-border: rgb(38 40 45);
+  --hd-chip: rgb(32 34 39);
+  --hd-text: rgb(230 231 234);
+  --hd-body: rgb(180 184 192);
+  --hd-muted: rgb(138 142 151);
 
-  --vp-button-brand-text: theme('colors.gray.950');
+  --vp-c-brand-1: rgb(52 211 153);
+  --vp-c-brand-2: rgb(110 231 183);
+  --vp-c-brand-3: rgb(167 243 208);
+  --vp-c-brand-soft: rgb(52 211 153 / 12%);
+
+  --vp-button-brand-text: rgb(6 30 20);
   --vp-button-brand-hover-text: var(--vp-button-brand-text);
   --vp-button-brand-active-text: var(--vp-button-brand-text);
 
-  --c-bg: #22272e;
-  --c-bg-light: #2b313a;
-  --c-bg-lighter: #262c34;
-
-  --c-text: #adbac7;
-  --c-text-light: #96a7b7;
-  --c-text-lighter: #8b9eb0;
-  --c-text-lightest: #8094a8;
-
-  --c-border: #3e4c5a;
-  --c-border-dark: #34404c;
-  --c-divider: #34404c;
-
-  --c-tip: #318a62;
-  --c-warning: #ceab00;
-  --c-warning-bg: #7e755b;
-  --c-warning-title: #ceac03;
-  --c-warning-text: #362e00;
-  --c-danger: #940000;
-  --c-danger-bg: #806161;
-  --c-danger-title: #610000;
-  --c-danger-text: #3a0000;
-  --c-details-bg: #323843;
-
-  --code-hl-bg-color: #363b46;
+  --vp-code-line-highlight-color: rgb(52 211 153 / 8%);
+  --vp-c-bg-alt: var(--hd-surface);
 }

@@ -13,6 +13,7 @@ import SponsorButton from './SponsorButton.vue'
 import 'floating-vue/dist/style.css'
 import './style/vars.pcss'
 import './style/index.pcss'
+import './style/workbench.pcss'
 
 export default {
   ...DefaultTheme,
