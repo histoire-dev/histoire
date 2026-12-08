@@ -60,6 +60,8 @@ html.histoire-home {
   --vp-c-gutter: var(--h-border);
   --vp-c-divider: var(--h-border);
   --vp-nav-bg-color: var(--h-home);
+  /* The docs nav/fade paint the page canvas; on the home page that is the home surface. */
+  --hd-canvas: var(--h-home);
 }
 .home {
   background: var(--h-home);

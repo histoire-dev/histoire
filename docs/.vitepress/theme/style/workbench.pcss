@@ -8,6 +8,8 @@
   --hd-accent-soft: rgb(236 253 245);
   --hd-accent-text: rgb(6 95 70);
   --hd-shadow-panel: 0 16px 48px rgb(24 24 27 / 8%);
+  /* Same content width as the home page (1400px wrapper, 24px side padding). */
+  --vp-layout-max-width: 1416px;
   --vp-c-bg: var(--hd-canvas);
   --vp-nav-bg-color: var(--hd-canvas);
   --vp-sidebar-bg-color: var(--hd-canvas);
@@ -308,5 +310,26 @@ html.dark {
 
   .VPNavBarAppearance {
     margin-left: auto;
+  }
+}
+
+/*
+ * Pages without a sidebar (home): the logo keeps its default VitePress position; only the
+ * content block is laid over the container with the docs offsets, so the menu, theme switch
+ * and socials sit exactly where they do on docs pages.
+ */
+@media (min-width: 960px) {
+  .VPNavBar:not(.has-sidebar) .content {
+    position: absolute;
+    inset: 0;
+    padding-right: 32px;
+    padding-left: var(--vp-sidebar-width);
+  }
+}
+
+@media (min-width: 1440px) {
+  .VPNavBar:not(.has-sidebar) .content {
+    padding-right: calc((100vw - var(--vp-layout-max-width)) / 2 + 32px);
+    padding-left: calc((100vw - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width));
   }
 }
