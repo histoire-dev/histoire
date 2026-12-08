@@ -101,6 +101,23 @@ html.dark {
   }
 }
 
+/* Blog posts (outline, no sidebar) get a larger title. */
+.VPDoc.has-aside:not(.has-sidebar) .vp-doc h1 {
+  font-size: 74.8px; /* 88px minus 15% */
+  font-weight: 700;
+  line-height: .95;
+  letter-spacing: -.04em;
+}
+
+/* Display font for every title: doc headings and the home hero and section headings. */
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+html.histoire-home h1,
+html.histoire-home h2 {
+  font-family: var(--hd-font-display);
+}
+
 /* Headings: tight Manrope, no divider rule */
 .vp-doc h1,
 .vp-doc h2,

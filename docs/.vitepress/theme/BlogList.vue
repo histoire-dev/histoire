@@ -57,8 +57,11 @@ function formatDate(date: string) {
 }
 
 .blog-title {
-  font-size: 20px;
-  font-weight: 600;
+  font-family: var(--hd-font-display);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.025em;
   color: var(--vp-c-text-1);
 }
 
