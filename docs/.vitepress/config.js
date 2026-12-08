@@ -191,6 +191,20 @@ module.exports = {
           ],
         },
         {
+          text: 'Story components (React)',
+          collapsible: true,
+          items: [
+            {
+              text: 'Story',
+              link: '/reference/react/story',
+            },
+            {
+              text: 'Variant',
+              link: '/reference/react/variant',
+            },
+          ],
+        },
+        {
           text: 'Story components (Svelte)',
           collapsible: true,
           items: [
