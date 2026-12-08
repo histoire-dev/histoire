@@ -36,6 +36,71 @@ html.dark {
   }
 }
 
+/*
+ * Pages without sidebar or outline (blog): the card matches the docs card width and
+ * lines up with the search + menu block above it.
+ */
+@media (min-width: 1280px) {
+  .VPDoc:not(.has-sidebar):not(.has-aside) {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .VPDoc:not(.has-sidebar):not(.has-aside) .container,
+  .VPDoc:not(.has-sidebar):not(.has-aside) .content {
+    max-width: none !important;
+    padding: 0;
+  }
+
+  .VPDoc:not(.has-sidebar):not(.has-aside) .content-container {
+    max-width: 745px !important;
+    margin: 0 auto;
+  }
+}
+
+/*
+ * From 1440px the nav block is a fixed 759px wide, starting 336px inside the centered
+ * 1416px column (see the nav rules below), so the card takes exactly that span.
+ */
+@media (min-width: 1440px) {
+  .VPDoc:not(.has-sidebar):not(.has-aside) .content-container {
+    max-width: 759px !important;
+    margin: 0 0 0 calc((100% - var(--vp-layout-max-width)) / 2 + 336px);
+  }
+}
+
+/*
+ * Pages with an outline but no sidebar (blog posts) keep the docs column geometry: the
+ * space of the missing sidebar stays empty, so the article card, outline, and the nav
+ * block above all line up like on docs pages.
+ */
+/* Same offsets VitePress gives `.VPContent.has-sidebar`. */
+@media (min-width: 960px) {
+  .VPContent:has(.VPDoc.has-aside:not(.has-sidebar)) {
+    padding-left: var(--vp-sidebar-width);
+  }
+}
+
+@media (min-width: 1440px) {
+  .VPContent:has(.VPDoc.has-aside:not(.has-sidebar)) {
+    padding-right: calc((100vw - var(--vp-layout-max-width)) / 2);
+    padding-left: calc((100vw - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width));
+  }
+}
+
+/* Docs-like column: VitePress centers and narrows the container when there is no sidebar. */
+@media (min-width: 960px) {
+  .VPDoc.has-aside:not(.has-sidebar) .container {
+    max-width: 1536px;
+    margin: 0;
+  }
+
+  .VPDoc.has-aside:not(.has-sidebar) .content {
+    max-width: none;
+    margin: 0;
+  }
+}
+
 /* Headings: tight Manrope, no divider rule */
 .vp-doc h1,
 .vp-doc h2,
@@ -364,6 +429,7 @@ html.dark {
     height: 28px;
     background: linear-gradient(var(--hd-canvas), transparent);
     pointer-events: none;
+    z-index: -1; /* stay behind the dropdown menus */
   }
 }
 

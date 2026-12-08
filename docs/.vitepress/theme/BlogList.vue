@@ -47,6 +47,8 @@ function formatDate(date: string) {
 
 .blog-card:hover {
   border-color: var(--vp-c-brand-1);
+  /* The global docs-link hover underline would underline the whole card. */
+  text-decoration: none;
 }
 
 .blog-date {
