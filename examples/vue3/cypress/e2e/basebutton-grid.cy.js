@@ -37,8 +37,8 @@ describe('BaseButton grid detection', () => {
   it('shows deterministic detected controls for all grid variants', () => {
     cy.location('search').should('include', 'variantId=src-components-basebutton-story-vue-0')
     // The "playground" variant defines a `#controls` slot: those custom
-    // controls replace the generic editors for its own state, and the detected
-    // props of the rendered component are listed next to them.
+    // controls replace the generic editors for its own state. It also sets
+    // `auto-props-disabled`, so no detected props are listed next to them.
     cy.getControlsIframeBody().within(() => {
       cy.get('[role="checkbox"][aria-label="Disabled"]').should('be.visible').and('have.attr', 'aria-checked', 'false')
       cy.get('button[aria-label="Color"][aria-haspopup="listbox"]').should('be.visible')
@@ -50,7 +50,7 @@ describe('BaseButton grid detection', () => {
     cy.getPreviewIframeBody().contains('button', 'Click me').should('be.disabled')
     cy.getControlsIframeBody().find('[role="checkbox"][aria-label="Disabled"]').click().should('have.attr', 'aria-checked', 'false')
     cy.getPreviewIframeBody().contains('button', 'Click me').should('not.be.disabled')
-    expectDetectedProps(1)
+    expectDetectedProps(0)
     expectNoDetectedState()
 
     // The other variants declare neither init state nor controls: only the

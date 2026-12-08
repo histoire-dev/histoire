@@ -122,7 +122,8 @@ try {
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('response', (response) => {
-    if (response.url().startsWith(origin) && response.status() >= 400) {
+    // The embed origins override file is optional deployment config.
+    if (response.url().startsWith(origin) && response.status() >= 400 && !(response.status() === 404 && response.url().endsWith('/histoire-embed-origins.json'))) {
       errors.push(`${response.status()} ${response.url()}`)
     }
   })
