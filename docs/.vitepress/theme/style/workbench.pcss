@@ -103,6 +103,74 @@ html.dark {
   color: var(--hd-muted);
 }
 
+/* Nav dropdown group titles match the sidebar group titles. */
+.VPMenu .VPMenuGroup .title {
+  font-family: var(--vp-font-family-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--hd-muted);
+}
+
+/*
+ * Nav dropdowns mirror the sidebar: 8px panel inset, 10px pill insets, 32px rows,
+ * inset separators, accent-tinted active row. The flyout wrapper starts flush under the
+ * trigger with transparent top padding, so the hover bridge has no dead gap.
+ */
+.VPNavBarMenuGroup .menu {
+  top: 28px;
+  padding-top: 8px;
+}
+
+.VPMenu {
+  padding: 8px;
+  border-radius: var(--hd-radius-button);
+}
+
+.VPMenu .VPMenuGroup {
+  position: relative;
+}
+
+.VPMenu .VPMenuGroup + .VPMenuGroup {
+  margin: 8px 0 0;
+  padding: 8px 0 0;
+  border-top: 0;
+}
+
+.VPMenu .VPMenuGroup + .VPMenuGroup::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 10px;
+  right: 10px;
+  height: 1px;
+  background: var(--hd-border);
+}
+
+.VPMenu .VPMenuGroup .title {
+  padding: 0 10px;
+}
+
+.VPMenu .VPMenuLink .link {
+  margin: 1px 0;
+  padding: 0 10px;
+  border-radius: var(--hd-radius-control);
+  color: var(--vp-c-text-2);
+  transition: background .15s;
+}
+
+.VPMenu .VPMenuLink .link:hover {
+  background: var(--hd-chip);
+  color: var(--vp-c-text-1);
+}
+
+.VPMenu .VPMenuLink .link.active {
+  background: var(--hd-accent-soft);
+  color: var(--vp-c-brand-1);
+  font-weight: 700;
+}
+
 /* Titles and separators share the 10px inset of the pill labels so their edges line up. */
 .VPSidebarItem.level-0 > .item {
   padding: 0 10px;
@@ -316,8 +384,24 @@ html.dark {
     justify-content: space-between;
   }
 
+  /*
+   * Theme switch + socials fill the whole 224px outline column: the switch starts on the
+   * outline's left rule and the socials end at its right edge.
+   */
   .VPNavBarAppearance {
     margin-left: auto;
+  }
+
+  .VPNavBar .VPNavBarSocialLinks {
+    width: 184px; /* 224px - 40px switch */
+    box-sizing: border-box;
+    padding-left: 26px; /* switch-to-icon gap equals the icon gaps: (158px - 4 x 20px) / 3 */
+    justify-content: space-between !important;
+  }
+
+  /* Boxes match the 20px glyphs so the visible gaps are even. */
+  .VPNavBar .VPNavBarSocialLinks .VPSocialLink {
+    width: 20px;
   }
 }
 
