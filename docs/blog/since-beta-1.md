@@ -1,13 +1,13 @@
 ---
-title: Histoire 1.0 beta.1 to beta.4
+title: Histoire 1.0 beta.1 to beta.6
 description: A new workbench, a plugin system with a marketplace, React and Svelte 5, an MCP server, visual testing and a lot more. Everything that landed since beta.1.
 date: 2026-12-07
 author: Guillaume Chau
 ---
 
-# Histoire 1.0 beta.1 to beta.4
+# Histoire 1.0 beta.1 to beta.6
 
-Since `v1.0.0-beta.1` in January, **310 commits** have landed: 90 features, 132 fixes and 13 performance improvements, shipped across `beta.2`, `beta.3` and `beta.4`. This is the biggest stretch of the 1.0 rewrite so far. Histoire now has a completely rebuilt workbench, a plugin system with its own marketplace, first-class React and Svelte 5 support, and tooling for AI agents.
+Since `v1.0.0-beta.1` in January, **325 commits** have landed: 91 features, 139 fixes and 13 performance improvements, shipped across `beta.2` to `beta.6`. This is the biggest stretch of the 1.0 rewrite so far. Histoire now has a completely rebuilt workbench, a plugin system with its own marketplace, first-class React and Svelte 5 support, and tooling for AI agents.
 
 ![The new Histoire workbench in dark mode](/blog/since-beta-1/workbench-dark.png)
 
@@ -362,6 +362,8 @@ const dev = await project.startDev({ port: 6006 })
 
 Read the [browser SDK](/reference/sdk) and [Node SDK](/reference/node-sdk) references for the full API. Devframe inspection and Vue DevTools integration are also new, for live debugging of a mounted story.
 
+Since `beta.6`, `@histoire/plugin-kit` exposes a frame inspection handle, and the built-in Inspection tab moved to an example plugin (a breaking change for anything that relied on the built-in tab).
+
 ## Plugins and marketplace
 
 Histoire now has a real plugin system. Plugins can add canvas overlays and tools, custom views, panes, inspector tabs and panel actions, and run code inside story frames. Manage them from **Settings > Plugins**, or open the **marketplace** to discover more without leaving the workbench.
@@ -427,7 +429,7 @@ The console starts automatically in an interactive terminal. In CI, in a small t
 
 - Faster sandbox boot, a dependency optimizer cache and bundled browser runtimes.
 - A canvas startup coordinator and variant virtualization make switching stories snappier, with fewer re-renders.
-- Plus 132 fixes across the canvas, dev server, Vue integration, controls and CI.
+- Plus 139 fixes across the canvas, dev server, Vue integration, controls and CI.
 
 ## Try it
 
