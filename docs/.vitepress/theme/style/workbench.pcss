@@ -239,8 +239,16 @@ html.dark {
 
 .VPNavBarSearch .vp-icon,
 .VPNavBarSearch .DocSearch-Search-Icon {
+  /* VitePress nudges the icon down 1px; it is centered in the 36px button already. */
+  top: 0;
   margin: 0;
   color: var(--hd-muted);
+}
+
+/* The chevron glyph sits high in its box; nudge it to the text's optical center. */
+.VPNavBarMenuGroup .text-icon {
+  position: relative;
+  top: 1px;
 }
 
 /* Icon-only segment: label and shortcut hint are hidden (Ctrl K still opens search). */
