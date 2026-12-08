@@ -109,6 +109,16 @@ html.dark {
   letter-spacing: -.04em;
 }
 
+/* No "#" anchor marker next to blog post titles. */
+.VPDoc.has-aside:not(.has-sidebar) .vp-doc h1 .header-anchor::before {
+  content: none;
+}
+
+/* VitePress offsets the h2 anchor by the 24px top padding removed from h2 above. */
+.vp-doc h2 .header-anchor {
+  top: 0;
+}
+
 /* Display font for every title: doc headings and the home hero and section headings. */
 .vp-doc h1,
 .vp-doc h2,
