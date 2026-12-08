@@ -101,6 +101,26 @@ html.dark {
   color: var(--hd-muted);
 }
 
+/* Titles and separators share the 10px inset of the pill labels so their edges line up. */
+.VPSidebarItem.level-0 > .item {
+  padding: 0 10px;
+}
+
+.VPSidebar .group + .group {
+  position: relative;
+  border-top: 0 !important;
+}
+
+.VPSidebar .group + .group::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 10px;
+  right: 10px;
+  height: 1px;
+  background: var(--hd-border);
+}
+
 .VPSidebarItem.level-1 > .item,
 .VPSidebarItem.level-2 > .item {
   margin: 1px 0;
