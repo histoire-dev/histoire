@@ -54,7 +54,7 @@ onBeforeUnmount(() => {
     <figure class="f b" style="--d: 22">
       <div class="box col">
         <span class="lbl">Email</span>
-        <span class="target" data-size="172 × 34"><input class="in" value="ada@histoire.dev" aria-label="Email"></span>
+        <span class="target" data-size="172 × 34"><input class="in" value="hello@example.com" aria-label="Email"></span>
       </div>
     </figure>
 
@@ -113,8 +113,8 @@ onBeforeUnmount(() => {
 .f:hover .target::before { border-color: rgb(249 115 22 / .8); background: rgb(249 115 22 / .12); }
 .target::after { content: attr(data-size); position: absolute; left: 50%; top: calc(100% + 12px); transform: translateX(-50%); padding: 1px 6px; border-radius: 4px; background: rgb(249 115 22); color: #fff; font: 600 10px var(--h-mono); white-space: nowrap; opacity: 0; transition: opacity .15s; pointer-events: none; }
 .f:hover .target::after { opacity: 1; }
-.b { padding: 8px 14px; border: 0; border-radius: var(--h-radius-control); font: 600 13px var(--h-sans); cursor: pointer; transition: transform .1s; }
-.b:active { transform: scale(.96); }
+button.b { padding: 8px 14px; border: 0; border-radius: var(--h-radius-control); font: 600 13px var(--h-sans); cursor: pointer; transition: transform .1s; }
+button.b:active { transform: scale(.96); }
 .b.primary { background: var(--h-accent); color: var(--h-on-accent); }
 .b.danger { background: var(--h-danger); color: #fff; }
 .in { width: 172px; padding: 7px 10px; border: 1px solid var(--h-accent); border-radius: var(--h-radius-control); background: var(--h-input); color: var(--h-text); font: 13px var(--h-sans); outline: 3px solid var(--h-accent-soft); }
