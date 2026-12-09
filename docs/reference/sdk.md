@@ -46,7 +46,7 @@ await session.connect()
 | `source.get({ storyId, variantId?, mode })` | `mode: 'raw'` is data-only; `'dynamic'` requires matching ready runtime |
 | `tests.collect()` | Selected ready-preview definitions; no test execution |
 | `tests.run({ mode, signal? })` | Explicit `'preview'` or `'server'` completed run summary |
-| `mount(container, { surface, presentation?, padding? })` | Owned handle with `id`, `ready`, `unmount()`; scoped presentation for explorer only |
+| `mount(container, { surface, presentation?, padding?, presets? })` | Owned handle with `id`, `ready`, `unmount()`; scoped presentation for explorer only |
 | `createHiddenPreview()` | Same primary lifecycle with real viewport dimensions |
 | `dispose()` | Terminal idempotent `Promise<void>` rejecting pending work and closing owned resources |
 
@@ -160,12 +160,16 @@ type HistoireMountOptions = (
 ) & {
   /** Gutter in CSS pixels around the variant of a `preview` or scoped explorer embed. */
   padding?: number
+  /** Shows the state toolbar of a `controls` surface; defaults to true. */
+  presets?: boolean
 }
 ```
 
 Connect and select a variant before mounting scoped presentation. It captures the current source and target. Story scope allows switching only within that story; variant scope offers no switcher. Both render one primary irrespective of authored grid layout. Panels default to Controls, normalize to Controls/Docs/Source/Events order, and accept `[]` for canvas only. Unavailable Docs/Source are hidden; Source uses raw mode. Unsupported scope/panels and presentation on other surfaces reject with `INVALID_ARGUMENT`, including untyped callers. Existing explorer mounting without presentation remains unchanged.
 
 `padding` sets the gutter in CSS pixels around the variant of a `preview` surface or scoped explorer embed, replacing story and project padding. Invalid values reject with `INVALID_ARGUMENT`.
+
+`presets: false` hides the state toolbar (preset menu and reset) of a `controls` surface. Other surfaces and non-boolean values reject with `INVALID_ARGUMENT`. The native Vue `HistoireControls` component offers the same switch as `:presets="false"`.
 
 URL presentation hints are validated cosmetic transport hints; selection/settings remain parent session authority. No new surface, descriptor requirement, or bridge command is added. See [copied formats and direct document URLs](../guide/embedding.md#embed-selected-variant-or-story).
 
@@ -184,7 +188,7 @@ Import `@histoire/vue/style.css` once. Host Vue is a peer dependency; imports re
 | `HistoireStoryTree` | Catalog navigation |
 | `HistoireSearch` | Metadata/docs target search |
 | `HistoireToolbar` | Session settings and capability-gated dev actions |
-| `HistoireControls` | Native generic controls plus isolated custom controls |
+| `HistoireControls` | Native generic controls plus isolated custom controls; `:presets="false"` hides the state toolbar (preset menu and reset) |
 | `HistoireDocs` | Data-only sanitized docs; optional `anchor` and `storyLinkBehavior: 'select' \| 'open'` |
 | `HistoireSource` | Explicit `mode: 'raw' | 'dynamic'`, default raw |
 | `HistoireEvents` | Session event history |

@@ -55,6 +55,7 @@ export function installEmbedHandshake(sourcePromise: Promise<EmbedSourceConnecti
       let view: ReturnType<typeof createParentViewSession> | undefined
       let instance: ReturnType<typeof mountEmbedSurface> | undefined
       let controlsCustomOnly = false
+      let controlsPresets = true
       const bridge = createBridgePort({ port, owner, role: hello.role, child: true, descriptor, publication: (event) => {
         if (event.event === 'events.appended' && view) {
           const payload = event.payload as { items: import('@histoire/protocol').HistoireEvent[], reset?: boolean, droppedCount?: number }
@@ -65,13 +66,15 @@ export function installEmbedHandshake(sourcePromise: Promise<EmbedSourceConnecti
         instance?.publication?.(event)
       }, async dispatch(request, requestSignal) {
         if (request.command === 'controls.configure' && surface === 'controls' && !instance) {
-          controlsCustomOnly = (request.payload as { customOnly: boolean }).customOnly
+          const payload = request.payload as { customOnly: boolean, presets?: boolean }
+          controlsCustomOnly = payload.customOnly
+          controlsPresets = payload.presets !== false
           return null
         }
         if (request.command === 'view.sync' && view && surface) {
           view.synchronize(request.payload as HistoireSnapshot)
           if (!instance) {
-            instance = mountEmbedSurface(surface, { container: window.document.body, session: view.session, bridge, descriptor, signal: lifecycle.signal, controlsCustomOnly, sourceBase: new URL('./', window.location.href).href, presentation, padding })
+            instance = mountEmbedSurface(surface, { container: window.document.body, session: view.session, bridge, descriptor, signal: lifecycle.signal, controlsCustomOnly, controlsPresets, sourceBase: new URL('./', window.location.href).href, presentation, padding })
             lifecycle.add(() => instance?.close())
             const capture = { ...bridge.getOwner(), target: view.session.getSnapshot().selection ?? undefined }
             /** First readiness cannot adopt a later source, target or document. */

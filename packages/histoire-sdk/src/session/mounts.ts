@@ -56,12 +56,13 @@ function unmount(context: SessionContext, owned: OwnedMount): Promise<void> {
 }
 
 /** Reserve primary synchronously before invoking any browser/source adapter. */
-export function mountSurface(context: SessionContext, container: HTMLElement | undefined, surface: HistoireSurface, hidden = false, input?: HistoireEmbedPresentation, paddingInput?: number): HistoireMount {
+export function mountSurface(context: SessionContext, container: HTMLElement | undefined, surface: HistoireSurface, hidden = false, input?: HistoireEmbedPresentation, paddingInput?: number, presets?: boolean): HistoireMount {
   const connection = context.assertConnected()
   if (!surfaces.has(surface)) throw new HistoireSdkError('INVALID_ARGUMENT', 'Unknown Histoire surface.')
   if (input !== undefined && surface !== 'explorer') throw new HistoireSdkError('INVALID_ARGUMENT', 'Embed presentation requires explorer surface')
   const presentation = input === undefined ? undefined : validateEmbedPresentation(input)
   if (paddingInput !== undefined && surface !== 'preview' && !presentation) throw new HistoireSdkError('INVALID_ARGUMENT', 'Embed padding requires a preview surface or an explorer embed presentation')
+  if (presets !== undefined && (surface !== 'controls' || typeof presets !== 'boolean')) throw new HistoireSdkError('INVALID_ARGUMENT', 'Presets visibility requires a boolean on a controls surface')
   const padding = paddingInput === undefined ? undefined : validateEmbedPadding(paddingInput)
   if (presentation && !context.snapshot.selection?.variantId) throw new HistoireSdkError('VARIANT_NOT_FOUND', 'Select a variant before mounting an embed')
   const primary = primarySurfaces.has(surface)
@@ -76,7 +77,7 @@ export function mountSurface(context: SessionContext, container: HTMLElement | u
   if (primary) context.primaryId = mountId
   let transport
   try {
-    transport = context.adapters.mount({ session: context.session!, sessionId: context.sessionId, mountId, surface, presentation, ...(padding === undefined ? {} : { padding }), hidden, container, source: connection, target, settings: context.snapshot.settings })
+    transport = context.adapters.mount({ session: context.session!, sessionId: context.sessionId, mountId, surface, presentation, ...(padding === undefined ? {} : { padding }), ...(presets === undefined ? {} : { presets }), hidden, container, source: connection, target, settings: context.snapshot.settings })
   }
   catch (error) {
     if (primary) context.primaryId = null

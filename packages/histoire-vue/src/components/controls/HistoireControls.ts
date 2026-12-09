@@ -18,6 +18,8 @@ export const HistoireControls = defineComponent({
     classes: partClassesProp<'root' | 'fieldset' | 'legend' | 'reset' | 'presets' | 'presetTrigger' | 'state'>(),
     /** First-party compact inspector keeps preset management behind disclosure. */
     compactPresets: { type: Boolean, default: false },
+    /** Shows the state toolbar (preset menu and reset). Hide it when the host only wants the editors. */
+    presets: { type: Boolean, default: true },
   },
   setup(props, { slots }) {
     const context = useHistoireContext()
@@ -143,12 +145,14 @@ export const HistoireControls = defineComponent({
     return () => h('section', { 'class': mergePartClass('histoire-controls', props.classes?.root), 'aria-label': 'Controls', 'aria-busy': snapshot.value.runtime.status === 'ready' && hasControls.value === undefined }, [
       snapshot.value.runtime.status !== 'ready' || !snapshot.value.selection?.variantId
         ? renderPartState(slots.unavailable?.() ?? h('div', { role: 'status' }, 'Variant unavailable'), props.classes?.state)
-        : h('div', { class: 'histoire-controls-presets' }, [
-            h(StatePresets, { ref: presets, compact: props.compactPresets, classes: { root: props.classes?.presets, trigger: props.classes?.presetTrigger } }),
-            h(HstButton, { 'color': 'flat', 'type': 'button', 'class': mergePartClass('histoire-controls-reset', props.classes?.reset), 'iconOnly': true, 'aria-label': 'Reset state', 'title': 'Reset state', 'disabled': !presets.value || presets.value.busy(), 'onClick': () => {
-              void presets.value?.reset()
-            } }, { default: () => h(BuiltinIcon, { 'icon': 'carbon:reset', 'width': 16, 'height': 16, 'aria-hidden': 'true' }) }),
-          ]),
+        : !props.presets
+            ? null
+            : h('div', { class: 'histoire-controls-presets' }, [
+                h(StatePresets, { ref: presets, compact: props.compactPresets, classes: { root: props.classes?.presets, trigger: props.classes?.presetTrigger } }),
+                h(HstButton, { 'color': 'flat', 'type': 'button', 'class': mergePartClass('histoire-controls-reset', props.classes?.reset), 'iconOnly': true, 'aria-label': 'Reset state', 'title': 'Reset state', 'disabled': !presets.value || presets.value.busy(), 'onClick': () => {
+                  void presets.value?.reset()
+                } }, { default: () => h(BuiltinIcon, { 'icon': 'carbon:reset', 'width': 16, 'height': 16, 'aria-hidden': 'true' }) }),
+              ]),
       // Keep custom controls before detected props in Story Inspector and Explorer.
       // Unknown availability keeps this frame visible long enough for runtime readiness.
       h('div', { 'ref': container, 'class': 'histoire-custom-controls', 'data-test-id': 'story-controls-sandbox', 'style': hasControls.value === undefined

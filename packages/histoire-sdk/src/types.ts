@@ -81,6 +81,8 @@ export type HistoireMountOptions = (
 ) & {
   /** Gutter in CSS pixels around the variant of a `preview` or scoped explorer embed, replacing the story and project padding. */
   padding?: number
+  /** Shows the state toolbar (preset menu and reset) of a `controls` surface; defaults to true. */
+  presets?: boolean
 }
 
 /** Framework-neutral controller shared by iframe and native Vue consumers. */

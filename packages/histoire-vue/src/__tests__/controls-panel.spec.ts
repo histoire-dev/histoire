@@ -48,6 +48,19 @@ describe('native controls state ownership', () => {
     mountChild.mockRestore()
     await session.dispose()
   })
+  it.each([true, false])('renders the state toolbar only when presets=%s', async (presets) => {
+    const fixture = sourceFixture()
+    const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, fixture.adapters)
+    await session.connect()
+    await session.selection.select({ storyId: 'a:b', variantId: 'c' })
+    await session.mount(document.createElement('div'), { surface: 'preview' }).ready
+    registerHistoireSessionInternals(session, { descriptor: () => fixture.descriptor, presets: async () => ({ items: [] }) })
+    const wrapper = mount(HistoireProvider, { props: { session }, slots: { default: () => h(HistoireControls, { presets }) } })
+    await vi.waitFor(() => expect(wrapper.find('section[aria-label="Controls"]').exists()).toBe(true))
+    expect(wrapper.find('.histoire-controls-presets').exists()).toBe(presets)
+    wrapper.unmount()
+    await session.dispose()
+  })
   it.each([true, false])('retains document-owned preset choices across unrelated state publications with compact=%s', async (compact) => {
     const fixture = sourceFixture()
     const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, fixture.adapters)

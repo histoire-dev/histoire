@@ -40,7 +40,7 @@ export function validateBridgePayload(command: HistoireBridgeCommand, value: unk
     'subscriptions.remove': ['subscriptionId'],
     'channel.post': ['name', 'type', 'data'],
     'plugin.post': ['pluginId', 'actorId', 'type', 'data'],
-    'controls.configure': ['customOnly'],
+    'controls.configure': ['customOnly', 'presets'],
     'controls.preset': ['action', 'id', 'label'],
   }
   const allowed = fields[command]
@@ -65,7 +65,7 @@ export function validateBridgePayload(command: HistoireBridgeCommand, value: unk
   if (command === 'channel.post') validateHostChannelPayload(input)
   if (command === 'plugin.post') validatePluginChannelPayload(input)
   if (command === 'view.sync') validateHistoireSnapshot(value, measured)
-  if (command === 'controls.configure' && typeof input.customOnly !== 'boolean') invalid('Controls presentation must be boolean')
+  if (command === 'controls.configure' && (typeof input.customOnly !== 'boolean' || (input.presets !== undefined && typeof input.presets !== 'boolean'))) invalid('Controls presentation must be boolean')
   if (command === 'controls.preset') {
     if (!['list', 'save', 'apply', 'delete', 'rename'].includes(input.action as string)) invalid('Invalid preset action')
     const id = ['apply', 'delete', 'rename'].includes(input.action as string)

@@ -170,6 +170,8 @@ A `controls` surface is self-contained: it renders the presets row, the detected
 
 Inside `HistoireProvider`, the Vue `HistoireControls` component renders the generic editors itself and the custom-controls frame only holds your story's own controls. Their dropdowns are then drawn by the provider, so they can extend past the frame and over the rest of your page. Use it when the controls sit in a narrow panel next to other content.
 
+Hide the state toolbar (preset menu and reset) with `session.mount(container, { surface: 'controls', presets: false })`, or `:presets="false"` on `HistoireControls`. The custom-controls frame renders the markup of your story's `#controls` slot as written, so wrapping the controls in a CSS grid or flex row there gives a horizontal layout. The homepage headline controls do both.
+
 The "Write it in your framework" section of the homepage is a live example: its canvas and controls are `HistoirePreview` and `HistoireControls` inside a `HistoireProvider`.
 
 Mount one primary story surface per session, including the canvas inside an explorer. A second primary fails with `RUNTIME_IN_USE`. Await the first handle's `unmount()` before replacing it. Use separate sessions for independent books, selections, or themes.

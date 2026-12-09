@@ -126,6 +126,8 @@ export interface HistoireMountContext {
   presentation?: HistoireEmbedPresentation
   /** Validated variant gutter override in CSS pixels. */
   padding?: number
+  /** Whether a `controls` surface shows its state toolbar; absent means shown. */
+  presets?: boolean
   /** Explicit hidden primary request. */
   hidden: boolean
   /** Caller-owned container; absent for adapter-owned hidden container. */

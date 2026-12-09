@@ -91,7 +91,7 @@ export function mountRemoteSurface(context: HistoireMountContext): HistoireSurfa
     }
     off = context.session.subscribe(synchronize)
     const snapshot = context.session.getSnapshot()
-    if (role === 'controls') await endpoint.request('controls.configure', { customOnly }, { ...endpoint.getOwner(), signal: abort.signal })
+    if (role === 'controls') await endpoint.request('controls.configure', { customOnly, ...(context.presets === undefined ? {} : { presets: context.presets }) }, { ...endpoint.getOwner(), signal: abort.signal })
     await endpoint.request('view.sync', projectSnapshot(snapshot), { ...endpoint.getOwner(), signal: abort.signal })
     stopEvents = createMountEventStream(context.session, (payload, owner) => endpoint.post('events.appended', payload, owner))
     return runtimeReady ? await runtimeReady : undefined

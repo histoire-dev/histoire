@@ -28,7 +28,7 @@ export async function createEmbedControlsView(context: EmbedSurfaceContext) {
     // Same layout contract as the native HistoireControls: the shared stylesheet insets the presets row like the
     // control wrappers, so presets, labels and fields line up on one left edge.
     return h('section', { 'class': 'histoire-controls', 'aria-label': 'Controls', 'style': { minWidth: '0', width: '100%', boxSizing: 'border-box' } }, [
-      context.controlsCustomOnly ? null : [h('div', { class: 'histoire-controls-presets' }, [h(StatePresets)]), h(GenericControls, { showState: !hasControls.value })],
+      context.controlsCustomOnly ? null : [context.controlsPresets === false ? null : h('div', { class: 'histoire-controls-presets' }, [h(StatePresets)]), h(GenericControls, { showState: !hasControls.value })],
       h('div', { ref: custom, style: { minWidth: '0', height: hasControls.value ? `${height.value}px` : '32px' } }),
       overlay.value ? h(HistoireControlsOverlayHost, { key: overlay.value.id, request: overlay.value, onResult: overlayResult }) : null,
     ])

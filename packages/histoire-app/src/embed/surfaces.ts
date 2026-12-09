@@ -13,6 +13,8 @@ export interface EmbedSurfaceContext {
   sourceBase?: string
   /** Native provider renders generic editors locally; independent iframe defaults to full panel. */
   controlsCustomOnly?: boolean
+  /** Independent iframe controls show the state toolbar unless the host mounted them with `presets: false`. */
+  controlsPresets?: boolean
   /** Element owned by this surface document. */
   container: HTMLElement
   /** Parent-backed canonical session proxy. */
