@@ -131,7 +131,7 @@ try {
   await checkReleaseBadges(page, origin, expect)
   await page.goto(origin)
   await checkHomepage(page, origin)
-  await page.getByRole('link', { name: 'Open the demo', exact: true }).first().click()
+  await page.getByRole('link', { name: /^Open the demo/ }).first().click()
   await expect(page).toHaveURL(/\/demo\//)
   await expect(page.locator('[aria-label="Workbench"]')).toBeVisible()
 
