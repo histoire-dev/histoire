@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { visitWithShellState } from '../../../cypress/workbench-actions.js'
+
 /** Persistent canvas menu entry remains available after workbench chrome hides. */
 const canvas = '[aria-label="Story canvas"]'
 /** Shared menu excludes unrelated control dropdowns. */
@@ -22,10 +24,9 @@ function openCanvasMenu(keyboard = false) {
 /** Reset persistent panel preferences so restoration expectations stay explicit. */
 function visitCanvas(arrange) {
   cy.viewport(1600, 1000)
-  cy.visit(`${story}&arrange=${arrange}${arrange === 'matrix' ? '&rows=enabled&cols=emphasized' : ''}`, {
+  visitWithShellState(`${story}&arrange=${arrange}${arrange === 'matrix' ? '&rows=enabled&cols=emphasized' : ''}`, { pane: 'stories', panelOpen: true, inspectorOpen: true }, {
     onBeforeLoad(window) {
       window.localStorage.clear()
-      window.localStorage.setItem('_histoire-ui-shell', JSON.stringify({ pane: 'stories', panelOpen: true, inspectorOpen: true }))
     },
   })
   if (arrange === 'matrix') cy.get('[aria-label="Select matrix cell false · false"]').click()

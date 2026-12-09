@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
 import { getSelectedPreviewIframe } from '../../../cypress/frame-commands.js'
-import { selectCanvasVariant } from '../../../cypress/workbench-actions.js'
+import { expectDetectedState, selectCanvasVariant } from '../../../cypress/workbench-actions.js'
 
 const viewport = 'button[aria-label="Viewport"]'
 const rotate = 'button[aria-label="Rotate viewport"]'
@@ -18,15 +18,6 @@ describe('BaseButton grid detection', () => {
     cy.visit('/story/src-components-basebutton-story-vue?variantId=src-components-basebutton-story-vue-0')
     cy.get('[data-test-id="story-side-panel"]').should('be.visible')
     cy.getPreviewIframeBody()
-  }
-
-  /** Checks detected component count without relying on decorative layout. */
-  function expectDetectedProps(componentCount) {
-    cy.get('[aria-label="Controls"] fieldset').should('have.length', componentCount)
-  }
-
-  function expectNoDetectedState() {
-    cy.get('[aria-label="Controls"] .histoire-generic-controls > .histoire-state-control').should('not.exist')
   }
 
   beforeEach(() => {
@@ -50,18 +41,15 @@ describe('BaseButton grid detection', () => {
     cy.getPreviewIframeBody().contains('button', 'Click me').should('be.disabled')
     cy.getControlsIframeBody().find('[role="checkbox"][aria-label="Disabled"]').click().should('have.attr', 'aria-checked', 'false')
     cy.getPreviewIframeBody().contains('button', 'Click me').should('not.be.disabled')
-    expectDetectedProps(0)
-    expectNoDetectedState()
+    expectDetectedState({ props: 0, state: 0 })
 
     // The other variants declare neither init state nor controls: only the
     // detected props of the component they render.
     selectCanvasVariant('big green button', 'src-components-basebutton-story-vue-1')
-    expectDetectedProps(1)
-    expectNoDetectedState()
+    expectDetectedState({ props: 1, state: 0 })
 
     selectCanvasVariant('small red button', 'src-components-basebutton-story-vue-2')
-    expectDetectedProps(1)
-    expectNoDetectedState()
+    expectDetectedState({ props: 1, state: 0 })
   })
 
   it('restores the authored viewport and flow after Auto fit content', () => {

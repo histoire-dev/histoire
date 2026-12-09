@@ -126,3 +126,42 @@ export function restoreWorkspacePaneFromSettings(options) {
   cy.location('search').should('equal', `?${options.path.split('?')[1]}`)
   cy.get(`[aria-label="${options.panel} panel"]`).should('be.visible')
 }
+
+/**
+ * Visits a route after seeding (or clearing) persisted shell state before the workbench restores it.
+ * @param {string} path Existing standalone route.
+ * @param {object | null} [shell] Persisted shell state; null/undefined clears it.
+ * @param {Partial<Cypress.VisitOptions>} [options] Extra visit options; onBeforeLoad runs before seeding.
+ */
+export function visitWithShellState(path, shell, options = {}) {
+  cy.visit(path, {
+    ...options,
+    onBeforeLoad(window) {
+      // Caller hook first so it may clear storage without wiping the seeded shell state.
+      options.onBeforeLoad?.(window)
+      if (shell) window.localStorage.setItem('_histoire-ui-shell', JSON.stringify(shell))
+      else window.localStorage.removeItem('_histoire-ui-shell')
+    },
+  })
+}
+
+/** Visible selector for generic detected state editors in the Controls pane. */
+const detectedStateControls = '[aria-label="Controls"] .histoire-generic-controls > .histoire-state-control'
+
+/**
+ * Asserts the Controls pane detected state for the selected variant.
+ * @param {{ state?: number | string[], props?: number }} expected Count (or exact labels) of generic state editors, and optional count of detected component prop fieldsets.
+ */
+export function expectDetectedState({ state, props }) {
+  if (Array.isArray(state)) {
+    cy.get(detectedStateControls).should('have.length', state.length)
+    for (const label of state) cy.get('[aria-label="Controls"]').contains(label)
+  }
+  else if (state === 0) {
+    cy.get(detectedStateControls).should('not.exist')
+  }
+  else if (typeof state === 'number') {
+    cy.get(detectedStateControls).should('have.length', state)
+  }
+  if (props !== undefined) cy.get('[aria-label="Controls"] fieldset').should('have.length', props)
+}

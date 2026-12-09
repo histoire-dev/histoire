@@ -1,4 +1,4 @@
-import { beginCommentDraft, getGeneratedSource, selectControl } from '../../../cypress/workbench-actions.js'
+import { beginCommentDraft, getGeneratedSource, selectCanvasVariant, selectControl, visitStories } from '../../../cypress/workbench-actions.js'
 /// <reference types="cypress" />
 
 import { describeWorkbenchContract } from '../../../cypress/workbench-contract.js'
@@ -235,5 +235,15 @@ describe('Vue workbench integration', () => {
     cy.get('[aria-label="Search stories, docs and props"]').type('{esc}')
     cy.get('[data-test-id="search-modal"]').should('not.exist')
     cy.get('[aria-label="Workbench"] [aria-label="Search"]').should('be.focused')
+  })
+
+  it('displays the story docs from the Docs inspector tab', () => {
+    visitStories()
+    cy.get('[data-test-id="story-list-item"]').contains('Demo').click()
+    selectCanvasVariant('untitled', 'src-components-demo-story-vue-0')
+    cy.get('[aria-label="Inspector"] [role="tab"]').contains('Docs').click()
+    cy.get('[aria-label="Histoire documentation"] h1').contains('Message')
+    cy.get('[aria-label="Histoire documentation"] h2').contains('Variants')
+    cy.get('[aria-label="Histoire documentation"] a').contains('Histoire documentation')
   })
 })

@@ -1,11 +1,18 @@
 /// <reference types="cypress" />
 
-import { visitStories } from '../../../cypress/workbench-actions.js'
+import { getTreeStory, visitStories } from '../../../cypress/workbench-actions.js'
+
+/** Build mode serves collected descriptor through its real immutable asset URL. */
+const descriptorUrl = Cypress.env('workbenchMode') === 'dev' ? '/__histoire/local/descriptor.json' : '/assets/histoire-local.json'
 
 describe('Stories list', () => {
-  it('should display all stories', () => {
+  it('should display all collected stories', () => {
     cy.clearLocalStorage()
     visitStories()
-    cy.get('[data-test-id="story-list-item"]').should('have.length', 5)
+    cy.request(descriptorUrl).its('body.catalog.stories').then((stories) => {
+      cy.get('[aria-label="Stories"] .stories-count').should('have.text', `${stories.length} stories`)
+    })
+    getTreeStory('BaseButton')
+    getTreeStory('BaseButton with NuxtLink')
   })
 })

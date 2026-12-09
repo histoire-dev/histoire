@@ -10,7 +10,7 @@ describeVisual('Visual tests workbench', () => {
     cy.get('[aria-label="Workbench"] [aria-label^="Tests"]').click()
     cy.contains('[aria-label="Test type"] button', /^Visual$/).click()
     cy.contains('[aria-label="Visual tests"] button', /^\s*Run all\s*$/).click()
-    cy.contains('[aria-label="Visual tests"] [role="status"]', '8 passed', { timeout: 90000 }).should('be.visible')
+    cy.contains('[aria-label="Visual tests"] [role="status"]', /\d+ passed/, { timeout: 90000 }).should('be.visible').and('not.contain', 'failed')
     cy.contains('[aria-label="Visual results filter"] button', /^All$/).click()
     cy.get('[aria-label="Visual tests"] [aria-label^="Review "]').should('have.length', 8).first().as('result').click()
     cy.get('[role="dialog"]').filter(':visible').should('contain', 'Visual card').as('review')

@@ -19,6 +19,7 @@ function hasWrapper() {
 <template>
   <div
     class="global-wrapper"
+    :data-wrapper-applied="hasWrapper()"
     :class="{ 'example-stage example-stack example-native': story.meta?.exampleStage }"
     :style="hasWrapper() ? 'padding: 0.25rem; border: solid 1px rgba(0, 0, 0, 0.05);' : ''"
   >

@@ -1,26 +1,33 @@
 /// <reference types="cypress" />
 
+const wrapper = '.histoire-generic-render-story .global-wrapper'
+
+/**
+ * Visits a wrapper story variant and asserts whether the global wrapper decorates it.
+ * @param {string} story story file slug
+ * @param {number} index variant index
+ * @param {string} text variant text proving render
+ * @param {boolean} applied expected wrapper state
+ */
+function expectWrapper(story, index, text, applied) {
+  cy.visit(`/story/src-components-${story}-story-vue?variantId=src-components-${story}-story-vue-${index}`)
+  cy.getPreviewIframeBody().contains(text)
+  cy.getPreviewIframeBody().find(wrapper).should('have.attr', 'data-wrapper-applied', String(applied))
+}
+
 describe('Wrapper', () => {
   it('should display the wrapper', () => {
     cy.visit('/story/src-components-meow-story-vue?variantId=src-components-meow-story-vue-0')
-    cy.getPreviewIframeBody().find('.histoire-generic-render-story .global-wrapper').should('have.css', 'padding', '4px')
+    cy.getPreviewIframeBody().find(wrapper).should('have.attr', 'data-wrapper-applied', 'true')
   })
 
-  it('should not style wrapper with story disabling it', () => {
-    cy.visit('/story/src-components-wrappermetaonstory-story-vue?variantId=src-components-wrappermetaonstory-story-vue-0')
-    cy.getPreviewIframeBody().contains('🙀')
-    cy.getPreviewIframeBody().find('.histoire-generic-render-story .global-wrapper').should('not.have.css', 'padding', '4px')
-    cy.visit('/story/src-components-wrappermetaonstory-story-vue?variantId=src-components-wrappermetaonstory-story-vue-1')
-    cy.getPreviewIframeBody().contains('😼')
-    cy.getPreviewIframeBody().find('.histoire-generic-render-story .global-wrapper').should('not.have.css', 'padding', '4px')
+  it('should not apply wrapper with story disabling it', () => {
+    expectWrapper('wrappermetaonstory', 0, '🙀', false)
+    expectWrapper('wrappermetaonstory', 1, '😼', false)
   })
 
-  it('should not style wrapper with variant disabling it', () => {
-    cy.visit('/story/src-components-wrappermetaonvariant-story-vue?variantId=src-components-wrappermetaonvariant-story-vue-0')
-    cy.getPreviewIframeBody().contains('🙀')
-    cy.getPreviewIframeBody().find('.histoire-generic-render-story .global-wrapper').should('have.css', 'padding', '4px')
-    cy.visit('/story/src-components-wrappermetaonvariant-story-vue?variantId=src-components-wrappermetaonvariant-story-vue-1')
-    cy.getPreviewIframeBody().contains('😼')
-    cy.getPreviewIframeBody().find('.histoire-generic-render-story .global-wrapper').should('not.have.css', 'padding', '4px')
+  it('should not apply wrapper with variant disabling it', () => {
+    expectWrapper('wrappermetaonvariant', 0, '🙀', true)
+    expectWrapper('wrappermetaonvariant', 1, '😼', false)
   })
 })

@@ -3,7 +3,11 @@
 describe('Story render', () => {
   it('should render Quasar components with Quasar styles', () => {
     cy.visit('/story/src-components-qbtn-story-vue?variantId=_default')
-    cy.getPreviewIframeBody().find('.q-btn').should('have.class', 'bg-primary').contains('Click me')
+    cy.getPreviewIframeBody().find('.q-btn').contains('Click me')
+    // Quasar's stylesheet gives the primary button a non-transparent background.
+    cy.getPreviewIframeBody().find('.q-btn').should(($button) => {
+      expect($button[0].ownerDocument.defaultView.getComputedStyle($button[0]).backgroundColor).not.to.equal('rgba(0, 0, 0, 0)')
+    })
   })
 
   it('should run boot files and install the project store', () => {

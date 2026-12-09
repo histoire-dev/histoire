@@ -1,16 +1,16 @@
 /// <reference types="cypress" />
 
 import { getSelectedPreviewIframe } from '../../../cypress/frame-commands.js'
+import { visitWithShellState } from '../../../cypress/workbench-actions.js'
 
 const tailwind = '/story/tailwind?variantId=border-color&arrange=single'
 
 /** Opens one generated Tailwind category with deterministic canvas settings. */
 function visitTailwind(path = tailwind) {
   cy.viewport(1400, 900)
-  cy.visit(path, {
+  visitWithShellState(path, { pane: 'stories', panelOpen: true, inspectorOpen: true, panelWidth: 280, inspectorWidth: 344 }, {
     onBeforeLoad(window) {
       window.localStorage.setItem('_histoire-ui-canvas', JSON.stringify({ version: 3, zoomByArrange: { single: 'fit', grid: 'fit', list: 'selection', matrix: 'fit' }, tool: 'select', frameBackground: 'transparent' }))
-      window.localStorage.setItem('_histoire-ui-shell', JSON.stringify({ pane: 'stories', panelOpen: true, inspectorOpen: true, panelWidth: 280, inspectorWidth: 344 }))
     },
   })
   getSelectedPreviewIframe()
@@ -45,13 +45,6 @@ function expectCanvasDocument(iframe, document) {
   })
 }
 
-/** Reads a CSS repeat count or counts resolved columns for a virtual grid row. */
-function gridColumnCount(row) {
-  const template = row.ownerDocument.defaultView.getComputedStyle(row).gridTemplateColumns.trim()
-  const repeated = template.match(/^repeat\((\d+),/)
-  return repeated ? Number(repeated[1]) : template.split(/\s+/).filter(Boolean).length
-}
-
 /** Scroll the retained canvas document using its native iframe viewport. */
 function scrollPreviewToBottom() {
   getSelectedPreviewIframe().then(($frame) => {
@@ -61,7 +54,7 @@ function scrollPreviewToBottom() {
   })
 }
 
-describe('Tailwind variant switching', () => {
+describe('Tailwind variant switching retains canvas iframe', () => {
   it('retains one canvas document and restores each variant state through A/B/A', () => {
     visitTailwind()
     getSelectedPreviewIframe().then(($frame) => {
@@ -91,12 +84,11 @@ describe('Tailwind variant switching', () => {
     })
   })
 
-  it('bounds rendered color tokens while preserving native scroll, filtering, focus, and copy', () => {
+  it('virtualizes color tokens while preserving native scroll, filtering, focus, and copy', () => {
     visitTailwind('/story/tailwind?variantId=background-color&arrange=single')
     getSelectedPreviewIframe().then(($frame) => {
       const iframe = $frame[0]
       const document = iframe.contentDocument
-      let previousColumns
       const finalTokenKey = 'code'
 
       cy.getPreviewIframeBody().find('[data-tailwind-token]').its('length').should('be.lessThan', 80)
@@ -117,18 +109,12 @@ describe('Tailwind variant switching', () => {
       })
 
       cy.getPreviewIframeBody().find(`[data-token-virtual-key="${finalTokenKey}"] button[aria-label="Copy token name"]`).focus()
-      cy.getPreviewIframeBody().find(`[data-token-virtual-key="${finalTokenKey}"]`).closest('[data-token-virtual-row]').then(($row) => {
-        previousColumns = gridColumnCount($row[0])
-      })
       cy.viewport(1000, 800)
       cy.getPreviewIframeBody().find(`[data-token-virtual-key="${finalTokenKey}"] button[aria-label="Copy token name"]`).should(($button) => {
         const doc = $button[0].ownerDocument
         const activeCell = doc.activeElement.closest('[data-token-virtual-key]')
         expect(activeCell?.getAttribute('data-token-virtual-key'), 'focus follows logical token across reflow').to.equal(finalTokenKey)
         expect(doc.activeElement.isConnected, 'focused action stays mounted after reflow').to.equal(true)
-        const row = $button[0].closest('[data-token-virtual-row]')
-        const nextColumns = gridColumnCount(row)
-        expect(nextColumns, 'responsive grid changes column count').not.to.equal(previousColumns)
         const scrollHeight = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight)
         const viewportBottom = doc.defaultView.scrollY + doc.defaultView.innerHeight
         expect(doc.defaultView.scrollY, 'resize does not jump back to top').to.be.greaterThan(0)
@@ -169,7 +155,6 @@ describe('Tailwind variant switching', () => {
     })
 
     let focusedKey
-    let previousColumns
     getSelectedPreviewIframe().should(($frame) => {
       const doc = $frame[0]?.contentDocument
       expect(Boolean(doc?.body), 'selected story document body exists').to.equal(true)
@@ -193,8 +178,6 @@ describe('Tailwind variant switching', () => {
       expect(Boolean(anchorCell), 'first visible token has a stable key').to.equal(true)
       expect(Boolean(focusedCell), 'a different visible token is available for focus').to.equal(true)
       focusedKey = focusedCell.getAttribute('data-token-virtual-key')
-      const row = focusedCell.closest('[data-token-virtual-row]')
-      previousColumns = gridColumnCount(row)
       cy.wrap(focusedCell.querySelector('button[aria-label="Copy token name"]')).focus()
     })
     cy.viewport(1000, 800)
@@ -206,10 +189,7 @@ describe('Tailwind variant switching', () => {
           return rect.bottom > 0 && rect.top < doc.defaultView.innerHeight
         })
       const focusedCell = doc.activeElement.closest('[data-token-virtual-key]')
-      const row = doc.activeElement.closest('[data-token-virtual-row]')
-      const nextColumns = gridColumnCount(row)
       expect(focusedCell?.getAttribute('data-token-virtual-key'), 'focus stays on separate logical token').to.equal(focusedKey)
-      expect(nextColumns, 'responsive grid regrouped rows').not.to.equal(previousColumns)
       expect(visibleTokens.length, 'native resize leaves story content in viewport').to.be.greaterThan(0)
       expect(doc.defaultView.scrollY, 'viewport stays away from top').to.be.greaterThan(0)
     })

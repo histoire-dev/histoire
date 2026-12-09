@@ -47,4 +47,13 @@ describe('Numeric props matrix', () => {
     cy.get('button[aria-label="Edit amount values"]').click()
     cy.get('input[aria-label="amount values"]').should('have.value', '0, 1, 2, 5, 10')
   })
+
+  it('applies advertised numeric finite control as a number in actual preview', () => {
+    cy.visit('/story/src-components-workbenchmatrix-story-vue?variantId=default')
+    cy.getPreviewIframeBody().find('[data-test-id="matrix-values"]').should('have.attr', 'data-level', '1').and('have.attr', 'data-level-type', 'number')
+    cy.contains('[data-test-id="story-controls"] [role="group"][aria-label="level"] button', /^2$/).scrollIntoView().should('be.visible').click()
+    cy.getPreviewIframeBody().find('[data-test-id="matrix-values"]').should('have.attr', 'data-level', '2').and('have.attr', 'data-level-type', 'number')
+    cy.get('[aria-label="Remove level override"]').should('not.be.disabled').click()
+    cy.getPreviewIframeBody().find('[data-test-id="matrix-values"]').should('have.attr', 'data-level', '1').and('have.attr', 'data-level-type', 'number')
+  })
 })

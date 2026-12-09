@@ -25,23 +25,18 @@ describe('Controls render', () => {
     cy.getControlsIframeBody().should('not.contain', 'Click me!')
   })
 
-  it('should display the controls content (shared controls slot)', () => {
-    cy.visit('/story/src-sharecontrols-story-svelte?variantId=src-sharecontrols-story-svelte-0')
-    cy.getControlsIframeBody().contains('Disabled')
-    cy.getControlsIframeBody().find('[role="checkbox"]').should('be.visible')
-    cy.visit('/story/src-sharecontrols-story-svelte?variantId=src-sharecontrols-story-svelte-1')
-    cy.getControlsIframeBody().contains('Disabled')
-    cy.getControlsIframeBody().find('[role="checkbox"]').should('be.visible')
-  })
-
-  it('should display the controls content (variant controls slot)', () => {
-    cy.visit('/story/src-controlsvariant-story-svelte?variantId=src-controlsvariant-story-svelte-0')
-    cy.getControlsIframeBody().contains('Content 1')
-    cy.getControlsIframeBody().contains('Disabled 1')
-    cy.getControlsIframeBody().find('[role="checkbox"]').should('be.visible')
-    cy.visit('/story/src-controlsvariant-story-svelte?variantId=src-controlsvariant-story-svelte-1')
-    cy.getControlsIframeBody().contains('Content 2')
-    cy.getControlsIframeBody().contains('Disabled 2')
-    cy.getControlsIframeBody().find('[role="checkbox"]').should('be.visible')
-  })
+  /** Each variant of a controls-slot story must expose its own labelled checkbox. */
+  const slotStories = [
+    { name: 'shared controls slot', story: 'sharecontrols', labels: [['Disabled'], ['Disabled']] },
+    { name: 'variant controls slot', story: 'controlsvariant', labels: [['Content 1', 'Disabled 1'], ['Content 2', 'Disabled 2']] },
+  ]
+  for (const { name, story, labels } of slotStories) {
+    it(`should display the controls content (${name})`, () => {
+      for (const [index, texts] of labels.entries()) {
+        cy.visit(`/story/src-${story}-story-svelte?variantId=src-${story}-story-svelte-${index}`)
+        for (const text of texts) cy.getControlsIframeBody().contains(text)
+        cy.getControlsIframeBody().find('[role="checkbox"]').should('be.visible')
+      }
+    })
+  }
 })
