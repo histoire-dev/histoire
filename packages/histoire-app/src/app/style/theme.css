@@ -31,6 +31,7 @@
   --color-measure: rgb(var(--histoire-measure-rgb) / var(--histoire-measure-alpha, 1));
   --color-measure-gap: rgb(var(--histoire-measure-gap-rgb) / var(--histoire-measure-gap-alpha, 1));
   --color-measure-padding: rgb(var(--histoire-measure-padding-rgb) / var(--histoire-measure-padding-alpha, 1));
+  --color-measure-border: rgb(var(--histoire-measure-border-rgb) / var(--histoire-measure-border-alpha, 1));
   --color-measure-margin: rgb(var(--histoire-measure-margin-rgb) / var(--histoire-measure-margin-alpha, 1));
   --color-code: rgb(var(--histoire-code-rgb) / var(--histoire-code-alpha, 1));
   --font-sans: var(--histoire-font-sans, "Manrope", system-ui, sans-serif);

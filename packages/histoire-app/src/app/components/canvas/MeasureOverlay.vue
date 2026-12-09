@@ -5,10 +5,12 @@ import { MEASURE_REQUEST } from '@histoire/shared'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch, watchEffect } from 'vue'
 import { useCanvasFrames, useCanvasPointerPan, useCanvasStore } from '../../composables/canvas-settings.js'
 import { isEditing } from '../../util/shortcuts.js'
+import { boxModelLayers, cornerRadius } from './measure-box-model.js'
 import { createMeasureController, sameMeasureOwner } from './measure-controller.js'
 import { rectDistances, repeatedGaps } from './measure-geometry.js'
 import { measureLabels } from './measure-labels.js'
 import { getMeasureOwner } from './measure-owner.js'
+import { spacingLabelRequests } from './measure-spacing-labels.js'
 import MeasureBoxModel from './MeasureBoxModel.vue'
 import MeasureGuides from './MeasureGuides.vue'
 
@@ -17,6 +19,10 @@ const frames = useCanvasFrames()
 const pointerPan = useCanvasPointerPan()
 const ownedSnapshot = shallowRef<ReturnType<HistoireSession['getSnapshot']>>()
 const tick = ref(0)
+/** Overlay root, as large as the canvas. */
+const overlay = ref<HTMLElement>()
+/** Alt key is down: show box model values on hover too. */
+const altHeld = ref(false)
 let scheduled = 0
 let position: { x: number, y: number } | null = null
 /** Queued move compares with locked element instead of hovering. */
@@ -58,8 +64,8 @@ function project(rect: HistoireElementRect) {
 const boxes = computed(() => {
   if (!projection.value) return []
   return [
-    result.value && { id: 'main', box: project(result.value.rect), rect: result.value.rect, locked: locked.value },
-    target.value && { id: 'target', box: project(target.value.rect), rect: target.value.rect, locked: false },
+    result.value && { id: 'main', box: project(result.value.rect), rect: result.value.rect, radius: result.value.radius, locked: locked.value },
+    target.value && { id: 'target', box: project(target.value.rect), rect: target.value.rect, radius: target.value.radius, locked: false },
   ].filter(item => !!item)
 })
 
@@ -74,8 +80,27 @@ const segments = computed(() => {
   return frameSegments.map(segment => ({ ...segment, x1: scale.left + segment.x1 * scale.x, y1: scale.top + segment.y1 * scale.y, x2: scale.left + segment.x2 * scale.x, y2: scale.top + segment.y2 * scale.y }))
 })
 
-/** Non-overlapping size and distance labels. */
-const labels = computed(() => measureLabels(boxes.value, segments.value))
+/** Box model values show once locked, or while Alt is held, so plain hovering stays calm. */
+const detailed = computed(() => locked.value || altHeld.value)
+
+/** Value labels for margin, border, padding and radius of the measured element. */
+const spacingLabels = computed(() => {
+  const current = result.value
+  const scale = projection.value
+  if (!detailed.value || !current || target.value || !scale) return []
+  const layers = boxModelLayers(project(current.rect), current.margin, current.border, current.padding, scale)
+  return spacingLabelRequests(layers, current)
+})
+
+/** Labels may leave the frame (it is only part of the canvas) but should stay inside the canvas the overlay covers. */
+const labelBounds = computed(() => {
+  void [tick.value, bounds.value]
+  const rect = overlay.value?.getBoundingClientRect()
+  return rect && { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom }
+})
+
+/** Non-overlapping size, distance and box model labels. */
+const labels = computed(() => measureLabels(boxes.value, segments.value, spacingLabels.value, labelBounds.value))
 
 /** Overlay coordinates convert through registry so canvas zoom never distorts CSS pixel requests. */
 function move(event: PointerEvent) {
@@ -98,6 +123,17 @@ function schedule(compare: boolean) {
     if (comparing) measurement.inspectTarget(local)
     else measurement.hover(local)
   })
+}
+
+/** Holding Alt reveals box model values without locking. */
+function altKey(event: KeyboardEvent) {
+  if (event.key !== 'Alt' || (event.type === 'keydown' && isEditing(event.target))) return
+  altHeld.value = event.type === 'keydown'
+}
+
+/** Losing window focus drops the Alt state, since keyup never arrives. */
+function releaseAlt() {
+  altHeld.value = false
 }
 
 /** Pressing Shift over a locked measurement compares immediately; releasing it drops the target. */
@@ -222,6 +258,9 @@ watchEffect(() => {
 onMounted(() => {
   window.addEventListener('message', measurement.receive)
   window.addEventListener('keydown', shiftKey)
+  window.addEventListener('keydown', altKey)
+  window.addEventListener('keyup', altKey)
+  window.addEventListener('blur', releaseAlt)
   window.addEventListener('keyup', shiftKey)
   window.addEventListener('blur', measurement.clearTarget)
   window.addEventListener('resize', resize)
@@ -233,6 +272,9 @@ onBeforeUnmount(() => {
   stopSession()
   window.removeEventListener('message', measurement.receive)
   window.removeEventListener('keydown', shiftKey)
+  window.removeEventListener('keydown', altKey)
+  window.removeEventListener('keyup', altKey)
+  window.removeEventListener('blur', releaseAlt)
   window.removeEventListener('keyup', shiftKey)
   window.removeEventListener('blur', measurement.clearTarget)
   canvas.measure = null
@@ -243,10 +285,10 @@ onBeforeUnmount(() => {
 
 <template>
   <!-- Rendered inside the canvas, under its toolbars and hint bar, so canvas chrome always wins interaction. -->
-  <div v-if="enabled && bounds" class="htw:absolute htw:inset-0 htw:z-[3] htw:pointer-events-none">
+  <div v-if="enabled && bounds" ref="overlay" class="htw:absolute htw:inset-0 htw:z-[3] htw:pointer-events-none">
     <div class="histoire-measure-hit htw:fixed htw:z-[25] htw:cursor-crosshair htw:pointer-events-auto htw:focus-visible:outline-2 htw:focus-visible:outline-solid htw:focus-visible:outline-measure htw:focus-visible:-outline-offset-2" role="button" tabindex="0" :aria-label="locked ? 'Unlock measurement' : 'Lock measurement'" :aria-pressed="locked" :style="{ left: `${bounds.left}px`, top: `${bounds.top}px`, width: `${bounds.width}px`, height: `${bounds.height}px` }" @pointerdown.prevent.stop="pointerDown" @pointermove="pointerMove" @pointerup="pointerEnd" @pointercancel="pointerCancel" @pointerleave="leave" @click.prevent.stop="click" @keydown="keydown" />
-    <MeasureBoxModel v-if="result && !target && projection" :box="project(result.rect)" :padding="result.padding" :margin="result.margin" :scale="projection" />
-    <div v-for="item in boxes" :key="item.id" class="histoire-measure-box htw:fixed htw:z-[25] htw:border htw:border-solid htw:border-measure htw:[background:rgb(var(--histoire-measure-rgb)_/_.05)] htw:pointer-events-none htw:data-[target]:border-dashed" :data-locked="item.locked" :data-target="item.id === 'target' || undefined" :style="{ left: `${item.box.left}px`, top: `${item.box.top}px`, width: `${item.box.width}px`, height: `${item.box.height}px` }" />
+    <MeasureBoxModel v-if="result && !target && projection" :box="project(result.rect)" :padding="result.padding" :margin="result.margin" :border="result.border" :radius="result.radius" :scale="projection" />
+    <div v-for="item in boxes" :key="item.id" class="histoire-measure-box htw:fixed htw:z-[25] htw:border htw:border-solid htw:border-measure htw:[background:rgb(var(--histoire-measure-rgb)_/_.05)] htw:pointer-events-none htw:data-[target]:border-dashed" :data-locked="item.locked" :data-target="item.id === 'target' || undefined" :style="{ left: `${item.box.left}px`, top: `${item.box.top}px`, width: `${item.box.width}px`, height: `${item.box.height}px`, borderRadius: cornerRadius(item.radius, projection!) }" />
     <MeasureGuides :segments="segments" :labels="labels" />
   </div>
 </template>

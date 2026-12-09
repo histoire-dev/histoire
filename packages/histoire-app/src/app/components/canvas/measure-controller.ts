@@ -66,6 +66,7 @@ function isMeasureResult(value: unknown): value is HistoireMeasureResult {
   const finite = (record: object | undefined, keys: readonly string[]) => Boolean(record && keys.every(key => Number.isFinite((record as Record<string, unknown>)[key])))
   const rectKeys = ['x', 'y', 'width', 'height', 'top', 'right', 'bottom', 'left']
   const spacingKeys = ['top', 'right', 'bottom', 'left']
+  const cornerKeys = ['topLeft', 'topRight', 'bottomRight', 'bottomLeft']
   // Siblings are optional (older runtimes, long lists) but must index this element when present.
   const siblings = result.siblings === undefined || (Array.isArray(result.siblings) && result.siblings.length <= 64
     && result.siblings.every(rect => finite(rect, rectKeys)) && Number.isInteger(result.index)
@@ -75,7 +76,8 @@ function isMeasureResult(value: unknown): value is HistoireMeasureResult {
     && result.path.every(label => typeof label === 'string' && label.length <= 64))
   return token && path && typeof result.selector === 'string' && result.selector.length <= 4096
     && finite(result.rect, rectKeys) && finite(result.parentRect, rectKeys)
-    && finite(result.padding, spacingKeys) && finite(result.margin, spacingKeys) && siblings
+    && finite(result.padding, spacingKeys) && finite(result.margin, spacingKeys) && finite(result.border, spacingKeys)
+    && finite(result.radius, cornerKeys) && siblings
 }
 
 /** Hover measurements can be locked locally without mutating preview state. */

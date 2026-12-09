@@ -54,12 +54,25 @@ function inspectionRect(rect) {
   return result
 }
 
-/** Auto spacing resolves to zero, preserving numeric measure overlay arithmetic. */
-function inspectionSpacing(style, kind) {
+/** Auto spacing resolves to zero, preserving numeric measure overlay arithmetic. The suffix selects e.g. border widths. */
+function inspectionSpacing(style, kind, suffix = '') {
   const result = {}
   for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
-    const value = Number.parseFloat(style[kind + side])
+    const value = Number.parseFloat(style[kind + side + suffix])
     result[side.toLowerCase()] = Number.isFinite(value) ? value : 0
+  }
+  return result
+}
+
+/** Corner radii in pixels; percentages resolve against the smaller side, elliptical radii keep their horizontal value. */
+function inspectionCorners(style, rect) {
+  const result = {}
+  const corners = { topLeft: 'borderTopLeftRadius', topRight: 'borderTopRightRadius', bottomRight: 'borderBottomRightRadius', bottomLeft: 'borderBottomLeftRadius' }
+  for (const corner of Object.keys(corners)) {
+    const raw = String(style[corners[corner]] ?? '')
+    const value = Number.parseFloat(raw)
+    const pixels = raw.endsWith('%') ? value / 100 * Math.min(rect.width, rect.height) : value
+    result[corner] = Number.isFinite(pixels) ? pixels : 0
   }
   return result
 }
@@ -90,6 +103,8 @@ function handleElementInspection(message, target) {
         const style = getComputedStyle(element)
         result.padding = inspectionSpacing(style, 'padding')
         result.margin = inspectionSpacing(style, 'margin')
+        result.border = inspectionSpacing(style, 'border', 'Width')
+        result.radius = inspectionCorners(style, result.rect)
         Object.assign(result, measureSiblings(element), { token: rememberMeasured(element), path: measurePath(element) })
       }
       else if (element.getAttribute('type') !== 'password') {

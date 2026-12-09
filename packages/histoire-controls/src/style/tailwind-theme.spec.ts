@@ -17,7 +17,7 @@ it('resolves app theme utilities through public host tokens', async () => {
     'font-mono': '--histoire-font-mono',
     'text-primary-500': '--_histoire-color-primary-500',
   }
-  for (const name of ['surface', 'canvas', 'home', 'border', 'chip', 'input', 'text', 'body', 'muted', 'accent', 'accent-soft', 'accent-text', 'accent-link', 'danger', 'danger-text', 'danger-soft', 'warn', 'agent', 'agent-text', 'agent-soft', 'measure', 'measure-gap', 'measure-padding', 'measure-margin', 'code']) {
+  for (const name of ['surface', 'canvas', 'home', 'border', 'chip', 'input', 'text', 'body', 'muted', 'accent', 'accent-soft', 'accent-text', 'accent-link', 'danger', 'danger-text', 'danger-soft', 'warn', 'agent', 'agent-text', 'agent-soft', 'measure', 'measure-gap', 'measure-padding', 'measure-border', 'measure-margin', 'code']) {
     entries[`bg-${name}`] = `--histoire-${name}-rgb`
   }
   for (const name of ['control', 'button', 'panel']) entries[`rounded-${name}`] = `--histoire-radius-${name}`

@@ -58,6 +58,19 @@ describe('preview element inspection', () => {
     expect(message.result.margin).toEqual({ top: 4, right: 5, bottom: 4, left: 5 })
   })
 
+  it('reports computed border widths and corner radii, resolving percentages and ignoring auto values', () => {
+    document.body.innerHTML = '<div id="box" style="border: 2px solid; border-left-width: 5px; border-top-left-radius: 8px; border-top-right-radius: 4px; border-bottom-right-radius: 0; border-bottom-left-radius: 50%"></div>'
+    const box = document.querySelector('#box')!
+    setRect(box, 0, 0, 100, 40)
+    Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: () => box })
+    const runtime = createInspection()
+    runtime.handleElementInspection({ type: 'measure', x: 1, y: 1 }, {})
+    const { border, radius } = runtime.postToParent.mock.calls[0][0].result
+    expect(border).toEqual({ top: 2, right: 2, bottom: 2, left: 5 })
+    // 50% resolves against the smaller side (40px).
+    expect(radius).toEqual({ topLeft: 8, topRight: 4, bottomRight: 0, bottomLeft: 20 })
+  })
+
   it('uses short structural selector when preferred attributes are duplicated', () => {
     document.body.innerHTML = '<section id="stable"><button data-test-id="duplicate">One</button><button data-test-id="duplicate">Two</button></section>'
     const button = document.querySelectorAll('button')[1]

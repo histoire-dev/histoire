@@ -9,7 +9,7 @@ import { createCanvasFrames, provideCanvas, provideCanvasPointerPan } from '../.
 import { createCanvasStore } from '../../../histoire-app/src/app/stores/canvas.js'
 import { MEASURE_REQUEST, MEASURE_RESULT } from '../../../histoire-shared/src/types/preview-message.js'
 import { createRuntimeFrameFixture, publishFrameMessage } from '../../../histoire/src/node/__tests__/utils/embed/runtime-frame.js'
-import { measureResult } from '../../../histoire/src/node/__tests__/utils/measurement.js'
+import { box, measureResult } from '../../../histoire/src/node/__tests__/utils/measurement.js'
 
 /** Dispatch pointer-like input in JSDOM while preserving native currentTarget ownership. */
 function pointer(type: string, values: { pointerId: number, button: number, clientX: number, clientY: number }): Event {
@@ -166,6 +166,40 @@ describe('measurement hit input', () => {
       await nextTick()
       expect(document.querySelector('.histoire-measure-box')).toBeNull()
       expect(document.querySelector('.histoire-measure-hit')?.getAttribute('aria-pressed')).toBe('false')
+    }
+    finally { await test.close() }
+  })
+
+  it('shows margin, border, padding and radius values only while Alt is held or after locking', async () => {
+    const test = await measureFixture()
+    const post = vi.spyOn(test.iframe.contentWindow!, 'postMessage')
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      callback(0)
+      return 1
+    })
+    const four = (value: number) => ({ top: value, right: value, bottom: value, left: value })
+    // Roomy element, so every chip has a free spot.
+    const rect = box(10, 20, 300, 200)
+    const detailedResult = { ...measureResult(), rect, parentRect: rect, margin: four(12), padding: four(16), border: four(3), radius: { topLeft: 6, topRight: 6, bottomRight: 6, bottomLeft: 6 } }
+    /** Text of every chip in the overlay. */
+    const chips = () => [...document.querySelectorAll('span[data-kind]')].map(chip => `${chip.getAttribute('data-kind')}:${chip.textContent?.trim()}`)
+    try {
+      const hit = document.querySelector<HTMLElement>('.histoire-measure-hit')!
+      hit.dispatchEvent(pointer('pointermove', { pointerId: 1, button: 0, clientX: 60, clientY: 70 }))
+      publishFrameMessage(test.iframe, MEASURE_RESULT, undefined, { requestId: post.mock.calls.at(-1)![0].requestId, result: detailedResult })
+      await nextTick()
+      expect(chips()).toEqual([])
+
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Alt' }))
+      await nextTick()
+      expect(chips()).toEqual(expect.arrayContaining(['margin:12', 'padding:16', 'border:3', 'radius:r 6']))
+      window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Alt' }))
+      await nextTick()
+      expect(chips()).toEqual([])
+
+      hit.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 60, clientY: 70 }))
+      await nextTick()
+      expect(chips()).toEqual(expect.arrayContaining(['margin:12', 'padding:16', 'border:3', 'radius:r 6']))
     }
     finally { await test.close() }
   })

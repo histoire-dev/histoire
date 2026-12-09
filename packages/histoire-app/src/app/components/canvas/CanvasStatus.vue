@@ -44,6 +44,7 @@ const size = computed(() => {
         <BuiltinIcon icon="ruler" :size="14" />Measuring
       </CanvasHintItem>
       <CanvasHintItem>Click to lock</CanvasHintItem>
+      <CanvasHintItem><CanvasHintKey>⌥</CanvasHintKey> + hover spacing</CanvasHintItem>
       <CanvasHintItem>Lock, then <CanvasHintKey>⇧</CanvasHintKey> + hover compare</CanvasHintItem>
     </CanvasHintBar>
   </div>

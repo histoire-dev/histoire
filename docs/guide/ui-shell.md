@@ -12,7 +12,7 @@ On containers at most 640px wide, the rail moves to the bottom and panels open o
 
 Choose **Select** (`V`), **Pan** (`H`), or **Measure** (`M`) in the canvas toolbar. Single variant view disables the **Pan** tool and its `H` shortcut. Where panning is available, hold Space and drag or use the middle mouse button to pan without switching tools.
 
-With **Measure** active, hover the selected variant to inspect its size and spacing. Click, press Enter, or press Space to lock or release the measurement. Changing the tool, selected variant, or running story frame clears the lock.
+With **Measure** active, hover the selected variant to inspect its size and spacing. Click, press Enter, or press Space to lock or release the measurement. A locked measurement, or hovering while holding Alt, also shows the margin, border and padding of each side and the corner radius. Changing the tool, selected variant, or running story frame clears the lock.
 
 **Single variant** shows one variant. **Responsive** fills the available canvas space. Use a viewport preset, enter dimensions, or drag the right, bottom, or corner grips for a fixed size. The separators also support arrow keys, Shift for larger steps, and Home or End for the size limits. Use `arrange=single` to open this arrangement by URL.
 

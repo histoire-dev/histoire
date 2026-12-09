@@ -9,5 +9,5 @@ export function box(x: number, y: number, width: number, height: number) {
 export function measureResult(x = 10): HistoireMeasureResult {
   const rect = box(x, 20, 40, 30)
   const spacing = { top: 0, right: 0, bottom: 0, left: 0 }
-  return { selector: '[data-test-id="action"]', token: 'token', rect, parentRect: rect, margin: spacing, padding: spacing }
+  return { selector: '[data-test-id="action"]', token: 'token', rect, parentRect: rect, margin: spacing, padding: spacing, border: spacing, radius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 } }
 }

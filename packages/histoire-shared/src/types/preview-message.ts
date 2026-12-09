@@ -53,6 +53,18 @@ export interface HistoireElementSpacing {
   left: number
 }
 
+/** Computed element corner radii in CSS pixels. */
+export interface HistoireElementCorners {
+  /** Top-left radius. */
+  topLeft: number
+  /** Top-right radius. */
+  topRight: number
+  /** Bottom-right radius. */
+  bottomRight: number
+  /** Bottom-left radius. */
+  bottomLeft: number
+}
+
 /** Optional tuple and request identity protect hosts against delayed frame replies. */
 interface HistoireInspectionIdentity {
   /** Host-owned request correlation. */
@@ -81,6 +93,10 @@ export interface HistoireMeasureResult extends HistoireElementPickResult {
   padding: HistoireElementSpacing
   /** Computed element margin. */
   margin: HistoireElementSpacing
+  /** Computed border widths. */
+  border: HistoireElementSpacing
+  /** Computed corner radii, percentages resolved against the element size. */
+  radius: HistoireElementCorners
   /** Visible element children of the parent, including this element, in document order. */
   siblings?: HistoireElementRect[]
   /** Position of this element in `siblings`. */

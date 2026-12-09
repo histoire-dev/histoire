@@ -218,4 +218,14 @@ describe('canvas measurement lock', () => {
     reply({ ...result(), siblings: [result().rect], index: 0 })
     expect(controller.result.value?.siblings).toHaveLength(1)
   })
+
+  it('rejects results without finite border widths or corner radii', () => {
+    const { controller, reply } = fixture()
+    controller.hover({ x: 10, y: 20 })
+    reply({ ...result(), border: { top: Number.NaN, right: 0, bottom: 0, left: 0 } })
+    reply({ ...result(), radius: undefined } as unknown as HistoireMeasureResult)
+    expect(controller.result.value).toBeNull()
+    reply({ ...result(), border: { top: 1, right: 1, bottom: 1, left: 1 }, radius: { topLeft: 4, topRight: 4, bottomRight: 4, bottomLeft: 4 } })
+    expect(controller.result.value?.border.top).toBe(1)
+  })
 })
