@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { HistoireSession } from '@histoire/sdk'
 import { HistoireControls, HistoirePreview, HistoireProvider } from '@histoire/vue'
 import { withBase } from 'vitepress'
-import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { ref } from 'vue'
 import { highlight } from './highlight'
+import { useDemoSession } from './useDemoSession'
 import '@histoire/vue/style.css'
 
 /** Frameworks with the file name and the same story written in each syntax. */
@@ -53,55 +53,10 @@ type Framework = keyof typeof frameworks
 /** Selected framework tab. */
 const framework = ref<Framework>('Vue')
 
-/** Session of the demo book; the native components below render once it is connected. */
-const session = shallowRef<HistoireSession | null>(null)
-/** Connection state: the live pane stays a plain link when the book cannot be reached. */
-const status = ref<'loading' | 'ready' | 'failed'>('loading')
-
 /** Story and variant of the demo book rendered live. */
 const storyId = 'src-components-basebutton-story-vue'
-/** Watches the docs color scheme class. */
-let observer: MutationObserver | undefined
-/** Set when the component unmounts, so pending async setup stops and cleans up. */
-let unmounted = false
-
-onMounted(async () => {
-  /** Session created by this mount, disposed on any early exit. */
-  let created: HistoireSession | undefined
-  try {
-    // Loaded on the client only: the SDK is not needed to render the page.
-    const { createHistoireSession } = await import('@histoire/sdk')
-    if (unmounted) {
-      return
-    }
-    created = createHistoireSession({ url: new URL(withBase('/demo/'), location.origin).href })
-    await created.connect()
-    if (unmounted) {
-      return void await created.dispose().catch(() => {})
-    }
-    await created.selection.select({ storyId, variantId: `${storyId}-0` })
-    /** Whether the docs are in dark mode. */
-    const dark = () => document.documentElement.classList.contains('dark')
-    /** Pushes the docs color scheme into the demo book. */
-    const live = created
-    const sync = () => live.settings.update({ colorScheme: dark() ? 'dark' : 'light', backgroundColor: dark() ? '#16171b' : '#ffffff' }).catch(() => {})
-    observer = new MutationObserver(sync)
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    await sync()
-    session.value = live
-  }
-  catch {
-    await created?.dispose().catch(() => {})
-    session.value = null
-    status.value = 'failed'
-  }
-})
-onBeforeUnmount(() => {
-  unmounted = true
-  observer?.disconnect()
-  // The provider unmounts its mounts with this component; the session is ours to dispose.
-  void session.value?.dispose().catch(() => {})
-})
+/** Session of the demo book; the native components below render once it is connected. */
+const { session, status } = useDemoSession({ storyId, variantId: `${storyId}-0` })
 </script>
 
 <template>

@@ -14,7 +14,7 @@ export default defineConfig({
   routerMode: 'hash',
   vite: { base: '/demo/' },
   storyMatch: [
-    'src/components/{Introduction,BaseButton,CodeGen,Controls,Demo,Docs,EventButton,Responsive,PiniaStore,WorkbenchMatrix}.story.vue',
+    'src/components/{Introduction,BaseButton,CodeGen,Controls,Demo,Docs,EventButton,HeroHeadline,Responsive,PiniaStore,WorkbenchMatrix}.story.vue',
   ],
   storyIgnored: [...getDefaultConfig().storyIgnored, 'src/LongFile*.story.md'],
 })

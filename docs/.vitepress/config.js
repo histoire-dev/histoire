@@ -28,7 +28,7 @@ module.exports = {
     ['meta', { property: 'og:image:height', content: '315' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { name: 'twitter:site', content: '@histoire_dev' }],
-    ['link', { rel: 'stylesheet', href: 'https://fonts.bunny.net/css?family=fira-sans:400,400i,600,600i|manrope:400,500,600,700,800|space-grotesk:500,600,700|jetbrains-mono:400,500,600' }],
+    ['link', { rel: 'stylesheet', href: 'https://fonts.bunny.net/css?family=fira-sans:400,400i,600,600i|manrope:400,500,600,700,800|space-grotesk:500,600,700|ibm-plex-mono:500,600,700|jetbrains-mono:400,500,600' }],
   ],
 
   lastUpdated: true,

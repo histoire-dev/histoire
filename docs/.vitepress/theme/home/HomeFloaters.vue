@@ -102,7 +102,7 @@ onBeforeUnmount(() => {
 @media (min-width: 1360px) { .floaters { display: block; } }
 .f { position: absolute; margin: 0; pointer-events: auto; transform: translate(calc(var(--mx, 0) * var(--d) * -1px), calc(var(--my, 0) * var(--d) * -1px)); }
 .a { left: 1%; top: 70px; } .b { left: 4%; top: 250px; } .c { left: 3%; top: 392px; }
-.d { right: 1%; top: 90px; } .e { right: 4%; top: 290px; } .g { right: 3%; top: 408px; }
+.d { right: 1%; top: 90px; } .e { right: 4%; top: 290px; } .g { right: calc(3% + 6px); top: 408px; }
 .box { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 18px 20px; border: 1px solid var(--h-border); border-radius: var(--h-radius-control); background: var(--h-surface); box-shadow: 0 8px 28px rgb(0 0 0 / .08); transition: border-color .2s; }
 .f:hover .box { border-color: var(--h-accent); }
 .col { flex-direction: column; align-items: stretch; gap: 6px; }
