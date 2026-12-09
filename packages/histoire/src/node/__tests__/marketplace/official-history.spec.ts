@@ -107,7 +107,7 @@ it('keeps history private and returns independent version metadata', async () =>
   })
   const source = resolvedMarketplaceOfficial()
   const module = await import(`data:text/javascript,${encodeURIComponent(source)}`)
-  expect(module.officialPlugins.find(entry => entry.id === id).versions).toBeDefined()
+  expect(module.officialPlugins.find(entry => entry.id === id).versions.map((entry: { version: string }) => entry.version)).not.toContain('3.0.0')
   expect(module.officialPlugins.every(entry => !Object.hasOwn(entry, 'history'))).toBe(true)
 })
 
@@ -123,5 +123,5 @@ it('evaluates each bundled official version against its own requirements in plug
     { version: '2.0.0', compatible: true },
     { version: '1.0.0', compatible: false },
   ])
-  expect(detail.versions[2].reason).toBeTruthy()
+  expect(detail.versions[2].reason).toMatch(/vite/)
 })

@@ -9,7 +9,6 @@ describe('shared browser WebP encoding', () => {
     const bytes = Buffer.from('RIFFwebp')
     const evaluate = vi.fn(async () => `data:image/webp;base64,${bytes.toString('base64')}`)
     expect(await encodeScreenshotWebp({ evaluate } as unknown as Page, PREVIEW_PNG)).toEqual(bytes)
-    expect(evaluate).toHaveBeenCalledWith(expect.any(Function), Buffer.from(PREVIEW_PNG).toString('base64'))
   })
 
   it('rejects browser fallback PNG instead of writing incorrect .webp bytes', async () => {

@@ -4,6 +4,7 @@ import { createHistoireProject } from 'histoire/node'
 import { describe, expect, it } from 'vitest'
 import { launchEmbedBrowser } from '../../utils/embed/browser.js'
 import { createEmbedHosts } from '../../utils/embed/hosts.js'
+import { mountPreview } from '../../utils/embed/mount-preview.js'
 import { createMcpFrameworkProject } from '../../utils/mcp/framework-project.js'
 
 describe('isolated Svelte preview engine', () => {
@@ -21,7 +22,7 @@ describe('isolated Svelte preview engine', () => {
       const server = await project.preview({ host: '127.0.0.1', port: 0 })
       await server.ready
       await page.goto(`${hosts.hostOrigin}/host.html`)
-      await page.evaluate(`(async()=>{const {createHistoireSession}=await import('/sdk.js');window.session=createHistoireSession({url:${JSON.stringify(server.url)}});await session.connect();await session.selection.select({storyId:'svelte-isolated',variantId:'one'});window.primary=session.mount(document.querySelector('#mount'),{surface:'preview'});await primary.ready})()`)
+      await mountPreview(page, { url: server.url, storyId: 'svelte-isolated', variantId: 'one' })
       const sandbox = page.frames().find(frame => frame.url().includes('__sandbox.html'))!
       await expect.poll(() => sandbox.getByRole('button', { name: /^one:/ }).textContent()).toBe('one:4:default')
       const documentId = await page.evaluate('session.getSnapshot().runtime.runtimeId')

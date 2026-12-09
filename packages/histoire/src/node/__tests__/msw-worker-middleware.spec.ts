@@ -1,19 +1,12 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'pathe'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createMswWorkerMiddleware } from '../vite/msw-worker.js'
-
-const tempRoots: string[] = []
-
-afterEach(() => {
-  for (const root of tempRoots.splice(0)) rmSync(root, { recursive: true, force: true })
-})
+import { useTempDirSync } from './utils/with-temp-dir.js'
 
 /** Project root, optionally with its own `msw` install and a public copy of the worker. */
 function createProject(options: { msw?: boolean, publicWorker?: boolean } = {}) {
-  const root = mkdtempSync(join(tmpdir(), 'histoire-msw-dev-'))
-  tempRoots.push(root)
+  const root = useTempDirSync('histoire-msw-dev-')
   if (options.msw) {
     const mswDir = join(root, 'node_modules/msw')
     mkdirSync(join(mswDir, 'lib'), { recursive: true })

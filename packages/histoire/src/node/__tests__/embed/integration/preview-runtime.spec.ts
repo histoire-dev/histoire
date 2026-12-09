@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createEmbedBridgeFixture } from '../../utils/embed/bridge-fixture.js'
+import { mountPreview } from '../../utils/embed/mount-preview.js'
 
 const story = `<script setup>
 import { useHistoireGlobals } from 'histoire/client'
@@ -34,7 +35,7 @@ describe('real preview runtime ownership', () => {
         }
       })
       await page.goto(`${fixture.hostOrigin}/host.html`)
-      await page.evaluate(`(async()=>{ const {createHistoireSession}=await import('/sdk.js'); window.session=createHistoireSession({url:${JSON.stringify(fixture.bookUrl)}}); await session.connect(); await session.selection.select({storyId:'runtime',variantId:'one'}); window.primary=session.mount(document.querySelector('#mount'),{surface:'preview'}); await primary.ready })()`)
+      await mountPreview(page, { url: fixture.bookUrl, storyId: 'runtime', variantId: 'one' })
       expect(await page.evaluate('session.getSnapshot().runtime.status')).toBe('ready')
       expect(await page.evaluate('(async()=> (await session.state.get()).value.count)()')).toBe(4)
       await page.evaluate('session.state.patch({count:9})')

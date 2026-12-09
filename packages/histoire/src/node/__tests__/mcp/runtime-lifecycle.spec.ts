@@ -148,12 +148,13 @@ describe('owned project runtime', () => {
 
   it('does not lose a config edit while next generation initial collection runs', async () => {
     const collection = deferred<void>()
-    const start = vi.fn().mockResolvedValueOnce(generation()).mockResolvedValueOnce(generation(collection.promise)).mockResolvedValue(generation())
+    const pending = generation(collection.promise)
+    const start = vi.fn().mockResolvedValueOnce(generation()).mockResolvedValueOnce(pending).mockResolvedValue(generation())
     const controller = create(start)
     await controller.start()
     const restarted = controller.restart()
     await vi.waitFor(() => expect(start).toHaveBeenCalledTimes(2))
-    expect(controller.current).toBeDefined()
+    expect(controller.current?.context).toBe(pending.context)
     const editedDuringStartup = controller.restart()
     collection.resolve()
     await Promise.all([restarted, editedDuringStartup])

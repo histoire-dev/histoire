@@ -1,4 +1,4 @@
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { Client } from '@modelcontextprotocol/client'
@@ -10,12 +10,13 @@ import { assertPackageBrowserBoundary, createPackageConsumer, installConsumerBro
 import { probePackageBrowserExecution, probePackageJob, probePackageReads } from '../utils/mcp/package-probes.js'
 import { assertShippedImportsResolve, assertTerminalModulesPacked, probePackageTerminal } from '../utils/mcp/package-terminal.js'
 import { assertMcpProcessReleased, closeMcpFixtures, connectMcpHttp, createMcpProcessEnvironment, startMcpProcess } from '../utils/mcp/process.js'
+import { useTempDir } from '../utils/with-temp-dir.js'
 
 /** Real publication contents, clean installs, and copied deployment are one owned gate. */
 it('serves packed Node 22 consumers and copied artifacts with optional peers isolated', async () => {
-  const directory = await mkdtemp(resolve(tmpdir(), 'histoire package smoke '))
+  const directory = await useTempDir('histoire package smoke ')
   const fixture = await createMcpBrowserTestProject()
-  const cleanup: (() => Promise<unknown>)[] = [() => rm(directory, { recursive: true, force: true }), fixture.close]
+  const cleanup: (() => Promise<unknown>)[] = [fixture.close]
   try {
     const consumer = await createPackageConsumer(directory)
     for (const file of ['Book.story.vue', 'Book.story.md', 'Empty.story.vue', 'custom config.ts']) await cp(resolve(fixture.root, file), resolve(consumer.root, file))
@@ -23,7 +24,7 @@ it('serves packed Node 22 consumers and copied artifacts with optional peers iso
     await cp(resolve(consumer.root, 'custom config.ts'), resolve(consumer.root, 'histoire.config.ts'))
     await fixture.close()
     const manifest = JSON.parse(await readFile(resolve(consumer.root, 'node_modules/histoire/package.json'), 'utf8'))
-    expect(manifest.dependencies.esbuild).toBeTruthy()
+    expect(manifest.dependencies.esbuild).toMatch(/\d/)
     expect(manifest.devDependencies?.esbuild).toBeUndefined()
     await assertPackageBrowserBoundary(consumer.appDirectory)
     // Terminal console and runtime modules ship, and everything they import is declared and installed.

@@ -1,19 +1,19 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { onStoryChange, onStoryListChange, watchStories } from '../../stories.js'
+import { useTempDir } from '../utils/with-temp-dir.js'
 
 describe('story watcher lifecycle', () => {
   const cleanups: (() => Promise<unknown>)[] = []
   afterEach(async () => {
+    vi.useRealTimers()
     for (const cleanup of cleanups.splice(0).reverse()) await cleanup()
   })
 
   /** Temporary project with one registered story and matching support plugin. */
   async function project() {
-    const root = await mkdtemp(join(tmpdir(), 'histoire-story-watch-'))
-    cleanups.push(() => rm(root, { recursive: true, force: true }))
+    const root = await useTempDir('histoire-story-watch-')
     await writeFile(join(root, 'initial.story.vue'), '<template><Story /></template>')
     return {
       root,
@@ -31,9 +31,13 @@ describe('story watcher lifecycle', () => {
     cleanups.push(() => watcher.close())
     await watcher.ready
     expect(ctx.storyFiles.map((file: any) => file.relativePath)).toEqual(['initial.story.vue'])
+    // An add after the initial scan schedules a delayed change; closing must cancel it.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    await writeFile(join(ctx.root, 'late.story.vue'), '<template><Story /></template>')
+    watcher.emit('add', 'late.story.vue')
     await watcher.close()
     await watcher.close()
-    await new Promise(resolve => setTimeout(resolve, 150))
+    vi.advanceTimersByTime(500)
     expect(changed).not.toHaveBeenCalled()
   })
 
@@ -46,10 +50,12 @@ describe('story watcher lifecycle', () => {
     const watcher = await watchStories(ctx)
     cleanups.push(() => watcher.close())
     // An add observed during scanning is inventory for the first collection.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     watcher.emit('add', 'during.story.vue')
     await watcher.ready
     expect(ctx.storyFiles.map((file: any) => file.relativePath).sort()).toEqual(['during.story.vue', 'initial.story.vue'])
-    await new Promise(resolve => setTimeout(resolve, 150))
+    vi.advanceTimersByTime(500)
+    vi.useRealTimers()
     expect(changed).not.toHaveBeenCalled()
     await writeFile(join(ctx.root, 'later.story.vue'), '<template><Story /></template>')
     await vi.waitFor(() => expect(changed).toHaveBeenCalledOnce())

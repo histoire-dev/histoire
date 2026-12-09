@@ -1,4 +1,5 @@
 import type { AcpManagerOptions } from '../../acp/types.js'
+import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join } from 'pathe'
 import { createAcpManager } from '../../acp/manager.js'
@@ -27,4 +28,14 @@ export async function fakeManager(scenario = 'normal', enabled = true, idleTimeo
 /** Releases only managers acquired through this fixture, including failed tests. */
 export async function disposeAgentManagers(): Promise<void> {
   await Promise.all(managers.splice(0).map(manager => manager.close()))
+}
+
+/** Whether a process is alive; a zombie has terminated, Linux containers may defer its external reaping. */
+export async function running(pid: number): Promise<boolean> {
+  try {
+    process.kill(pid, 0)
+    if (process.platform === 'linux') return !/^State:\s+Z/m.test(await readFile(`/proc/${pid}/status`, 'utf8'))
+    return true
+  }
+  catch { return false }
 }

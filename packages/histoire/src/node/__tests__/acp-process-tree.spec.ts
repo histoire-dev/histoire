@@ -1,17 +1,7 @@
-import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { launchAgentProcess } from '../acp/agent-process.js'
-
-/** A zombie has terminated; Linux containers may defer its external reaping. */
-async function running(pid: number): Promise<boolean> {
-  try {
-    process.kill(pid, 0)
-    if (process.platform === 'linux') return !/^State:\s+Z/m.test(await readFile(`/proc/${pid}/status`, 'utf8'))
-    return true
-  }
-  catch { return false }
-}
+import { running } from './utils/acp.js'
 
 describe('owned ACP process descendants', () => {
   it.skipIf(process.platform === 'win32').each(['independent', 'inherited'])('stops %s worker pipes after direct adapter exits', async (mode) => {
@@ -25,9 +15,9 @@ describe('owned ACP process descendants', () => {
       })
       expect(await running(worker)).toBe(true)
       const stop = owned.stop()
-      const finished = await Promise.race([stop.then(() => true), new Promise<boolean>(resolve => setTimeout(() => resolve(false), 2500))])
-      expect(finished).toBe(true)
-      expect(await running(worker)).toBe(false)
+      // Stop resolves once the whole tree is gone; the test timeout bounds a hang.
+      await stop
+      await expect.poll(() => running(worker), { timeout: 10_000 }).toBe(false)
       await owned.exited
       expect(owned.stop()).toBe(stop)
     }

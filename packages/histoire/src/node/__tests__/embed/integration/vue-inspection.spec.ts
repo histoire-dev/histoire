@@ -2,6 +2,7 @@ import { appendFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createEmbedBridgeFixture } from '../../utils/embed/bridge-fixture.js'
+import { mountPreview } from '../../utils/embed/mount-preview.js'
 
 const story = `<script setup>import Probe from './Probe.vue'</script>
 <template><Story id="component-story" title="Component"><Variant id="one"><Probe label="first" /></Variant><Variant id="two"><Probe label="second" /></Variant></Story></template>`
@@ -15,7 +16,7 @@ describe('vue component inspection through the mounted runtime', () => {
     const page = await fixture.browser.newPage()
     try {
       await page.goto(`${fixture.hostOrigin}/host.html`)
-      await page.evaluate(`(async()=>{const {createHistoireSession}=await import('/sdk.js');window.session=createHistoireSession({url:${JSON.stringify(fixture.bookUrl)}});await session.connect();await session.selection.select({storyId:'component-story',variantId:'one'});window.primary=session.mount(document.querySelector('#mount'),{surface:'preview'});await primary.ready})()`)
+      await mountPreview(page, { url: fixture.bookUrl, storyId: 'component-story', variantId: 'one' })
       const frame = page.frames().find(value => value.url().includes('__sandbox.html'))!
       await frame.getByTestId('first').focus()
       const second = await page.evaluate('session.inspect.componentForElement({selector:"[data-testid=second]"})')
@@ -47,7 +48,7 @@ describe('vue component inspection through the mounted runtime', () => {
       const page = await fixture.browser.newPage()
       try {
         await page.goto(`${fixture.hostOrigin}/host.html`)
-        await page.evaluate(`(async()=>{const {createHistoireSession}=await import('/sdk.js');window.session=createHistoireSession({url:${JSON.stringify(fixture.bookUrl)}});await session.connect();await session.selection.select({storyId:'component-story',variantId:'one'});window.primary=session.mount(document.querySelector('#mount'),{surface:'preview'});await primary.ready})()`)
+        await mountPreview(page, { url: fixture.bookUrl, storyId: 'component-story', variantId: 'one' })
         if (!enabled) {
           expect(await page.evaluate('session.inspect.componentForElement({selector:"[data-testid=probe]"}).then(()=>null,error=>error.code)')).toBe('CAPABILITY_UNAVAILABLE')
           return
@@ -73,7 +74,7 @@ describe('vue component inspection through the mounted runtime', () => {
     const page = await fixture.browser.newPage()
     try {
       await page.goto(`${fixture.hostOrigin}/host.html`)
-      await page.evaluate(`(async()=>{const {createHistoireSession}=await import('/sdk.js');window.session=createHistoireSession({url:${JSON.stringify(fixture.bookUrl)}});await session.connect();await session.selection.select({storyId:'component-story',variantId:'one'});window.primary=session.mount(document.querySelector('#mount'),{surface:'preview'});await primary.ready})()`)
+      await mountPreview(page, { url: fixture.bookUrl, storyId: 'component-story', variantId: 'one' })
       const first = await page.evaluate('session.inspect.componentForElement({selector:"[data-testid=probe]"})')
       const revision = await page.evaluate('session.getSnapshot().source.revision')
       await appendFile(join(fixture.root, 'Book.story.vue'), '\n<!-- source revision -->\n')

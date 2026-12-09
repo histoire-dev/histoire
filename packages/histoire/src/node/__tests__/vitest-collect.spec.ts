@@ -11,10 +11,10 @@ describe('browser collection Vitest stub', () => {
       const target = { greet: (name: string) => `hello ${name}` }
       const spy = collectVitest.vi.spyOn(target, 'greet') as any
 
-      expect(typeof spy).toBe('function')
       expect(target.greet('world')).toBe('hello world')
+      expect(spy.mock.calls).toEqual([['world']])
       expect(collectVitest.vi.isMockFunction(target.greet)).toBe(true)
-      expect(typeof spy.mockRestore).toBe('function')
+      spy.mockRestore()
     })
 
     it('executes vi.hoisted factories inline and stubs globals', () => {
@@ -34,10 +34,9 @@ describe('browser collection Vitest stub', () => {
       // never calls its callbacks would hang collection permanently.
       await collectVitest.expect(Promise.resolve(1)).resolves.toBe(1)
 
-      expect(typeof collectVitest.expect([]).arrayContaining).toBe('function')
-      expect(collectVitest.expect.stringMatching(/x/)).toBeTruthy()
-      expect(collectVitest.expect.arrayContaining([])).toBeTruthy()
-      expect(collectVitest.expect.not).toBeTruthy()
+      // Asymmetric matchers and `.not` chains must be usable inside noop assertions.
+      expect(() => collectVitest.expect({ a: 'x', b: [1] }).toEqual({ a: collectVitest.expect.stringMatching(/x/), b: collectVitest.expect.arrayContaining([1]) })).not.toThrow()
+      expect(() => collectVitest.expect.not.arrayContaining([1])).not.toThrow()
     })
   })
 

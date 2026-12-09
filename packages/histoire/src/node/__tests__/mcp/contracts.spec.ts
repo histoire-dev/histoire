@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { z } from 'zod/v4'
 import { McpDomainError, toResourceError } from '../../mcp/protocol/errors.js'
 import { errorResult, successResult } from '../../mcp/protocol/results.js'
 import { mcpToolInputSchemas } from '../../mcp/protocol/tool-schema.js'
@@ -34,5 +35,10 @@ describe('mCP contracts', () => {
     const error = errorResult(new Error('secret absolute /root/private'))
     expect(error.structuredContent.error.message).toBe('Internal Histoire MCP error')
     expect(() => successResult({ text: 'x'.repeat(128 * 1024) })).toThrowError('MCP result exceeds response byte limit')
+  })
+
+  it('publishes bounded preview globals as an object in the screenshot tool JSON Schema', () => {
+    const schema = z.toJSONSchema(mcpToolInputSchemas.histoire_capture_screenshot, { io: 'input' })
+    expect(schema.properties?.globals).toMatchObject({ type: 'object' })
   })
 })

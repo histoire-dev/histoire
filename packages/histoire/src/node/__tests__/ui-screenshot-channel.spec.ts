@@ -1,21 +1,13 @@
 import type { UiScreenshotRequest } from '@histoire/shared'
-import type { Context } from '../context.js'
 import { Buffer } from 'node:buffer'
-import { mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createExecutionService } from '../runtime/execution-service.js'
 import { listScreenshotFiles, saveScreenshotFile, screenshotFilePathForBudget } from '../server/ui-channel/files.js'
-import { installUiHttpRouter } from '../server/ui-channel/http.js'
-import { registerScreenshotChannel } from '../server/ui-channel/screenshot.js'
 import { UI_CHANNEL_BYTES } from '../server/ui-channel/validation.js'
-import { createMcpPreviewHtmlMiddleware } from '../vite/mcp-preview-html.js'
 import { PREVIEW_PNG } from './utils/mcp/preview-browser.js'
 import { createPreviewPng } from './utils/mcp/preview-png.js'
-import { uiChannelFixture } from './utils/ui-channel.js'
+import { catalogContext, screenshotChannelFixture } from './utils/mcp/ui-screenshot-harness.js'
+import { useTempDir } from './utils/with-temp-dir.js'
 
-const roots: string[] = []
 const preview = await vi.hoisted(async () => {
   const { createPreviewBrowserFixture } = await import('./utils/mcp/preview-browser.js')
   return createPreviewBrowserFixture()
@@ -24,17 +16,6 @@ const preview = await vi.hoisted(async () => {
 vi.mock('../runtime/browser/dependencies.js', () => ({
   resolvePreviewBrowser: async () => preview.launch,
 }))
-
-/** Register the real screenshot event handlers against one inspectable socket. */
-function fixture(context: Context) {
-  const value = uiChannelFixture()
-  installUiHttpRouter(value.server)
-  createMcpPreviewHtmlMiddleware(value.server)
-  ;(value.server as { resolvedUrls?: { local: string[] } }).resolvedUrls = { local: ['http://localhost:6006/'] }
-  const execution = createExecutionService()
-  registerScreenshotChannel(context, value.server, value.channel, execution, () => true, { launch: preview.session.launch })
-  return { ...value, execution }
-}
 
 /** Capture options whose input fits while every exact successful receipt does not. */
 function oversizedCapture(): UiScreenshotRequest {
@@ -48,25 +29,13 @@ function oversizedCapture(): UiScreenshotRequest {
   }
 }
 
-/** Project catalog authority accepts every target while browser work stays fixture-owned. */
-function context(root: string, input: UiScreenshotRequest): Context {
-  return {
-    root,
-    mode: 'dev',
-    storyFiles: input.targets.map(target => ({ story: { id: target.storyId, variants: [{ id: target.variantId }] } })),
-    config: { backgroundPresets: [], theme: { defaultColorScheme: 'light' } },
-  } as Context
-}
-
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map(root => rm(root, { recursive: true, force: true })))
   preview.screenshot.mockReset().mockImplementation(async () => PREVIEW_PNG)
 })
 
 describe('bounded screenshot channel replies', () => {
   it('captures exact small positive viewport dimensions without clamping', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'histoire-ui-screenshot-small-'))
-    roots.push(root)
+    const root = await useTempDir('histoire-ui-screenshot-small-')
     const input: UiScreenshotRequest = {
       requestId: 'small-capture',
       targets: [{ storyId: 'story', variantId: 'variant' }],
@@ -75,7 +44,7 @@ describe('bounded screenshot channel replies', () => {
       format: 'png',
       background: 'transparent',
     }
-    const value = fixture(context(root, input))
+    const value = screenshotChannelFixture(catalogContext(root, input.targets), preview.session.launch)
     preview.newContext.mockClear()
     preview.screenshot.mockResolvedValueOnce(createPreviewPng(128, 96))
 
@@ -91,8 +60,7 @@ describe('bounded screenshot channel replies', () => {
     [{ width: 0, height: 96 }, 'Screenshot viewport width must be an integer between 1 and 3840'],
     [{ width: 128, height: 1.5 }, 'Screenshot viewport height must be an integer between 1 and 2160'],
   ])('returns a fixed field-specific error for invalid viewport %j', async (viewport, message) => {
-    const root = await mkdtemp(join(tmpdir(), 'histoire-ui-screenshot-invalid-size-'))
-    roots.push(root)
+    const root = await useTempDir('histoire-ui-screenshot-invalid-size-')
     const input = {
       requestId: 'invalid-size',
       targets: [{ storyId: 'story', variantId: 'variant' }],
@@ -101,7 +69,7 @@ describe('bounded screenshot channel replies', () => {
       format: 'png',
       background: 'transparent',
     }
-    const value = fixture(context(root, input as UiScreenshotRequest))
+    const value = screenshotChannelFixture(catalogContext(root, (input as UiScreenshotRequest).targets), preview.session.launch)
     const enqueue = vi.spyOn(value.execution, 'enqueue')
 
     await value.request('histoire:ui:screenshot', input)
@@ -113,10 +81,9 @@ describe('bounded screenshot channel replies', () => {
   })
 
   it('rejects a valid 64-target capture before writing receipts that cannot fit one correlated event', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'histoire-ui-screenshot-channel-'))
-    roots.push(root)
+    const root = await useTempDir('histoire-ui-screenshot-channel-')
     const input = oversizedCapture()
-    const value = fixture(context(root, input))
+    const value = screenshotChannelFixture(catalogContext(root, input.targets), preview.session.launch)
     const enqueue = vi.spyOn(value.execution, 'enqueue')
     expect(Buffer.byteLength(JSON.stringify(input))).toBeLessThanOrEqual(UI_CHANNEL_BYTES)
 
@@ -134,10 +101,9 @@ describe('bounded screenshot channel replies', () => {
   })
 
   it('delivers every exact receipt when a 64-target capture fits its correlated event', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'histoire-ui-screenshot-receipts-'))
-    roots.push(root)
+    const root = await useTempDir('histoire-ui-screenshot-receipts-')
     const input = { ...oversizedCapture(), requestId: 'all-receipts', targets: Array.from({ length: 64 }, (_, index) => ({ storyId: `story-${index}`, variantId: `variant-${index}` })) }
-    const value = fixture(context(root, input))
+    const value = screenshotChannelFixture(catalogContext(root, input.targets), preview.session.launch)
 
     await value.request('histoire:ui:screenshot', input)
 
@@ -153,8 +119,7 @@ describe('bounded screenshot channel replies', () => {
   })
 
   it('reserves setup diagnostic bytes once before admitting a near-limit 64-target result', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'histoire-ui-screenshot-reserve-'))
-    roots.push(root)
+    const root = await useTempDir('histoire-ui-screenshot-reserve-')
     const input = {
       ...oversizedCapture(),
       requestId: 'reserved-result',
@@ -166,7 +131,7 @@ describe('bounded screenshot channel replies', () => {
     expect(Buffer.byteLength(JSON.stringify(frame))).toBeLessThanOrEqual(UI_CHANNEL_BYTES)
     expect(Buffer.byteLength(JSON.stringify(frame)) + 8 * 1024).toBeGreaterThan(UI_CHANNEL_BYTES)
 
-    const value = fixture(context(root, input))
+    const value = screenshotChannelFixture(catalogContext(root, input.targets), preview.session.launch)
     const enqueue = vi.spyOn(value.execution, 'enqueue')
     await value.request('histoire:ui:screenshot', input)
 
@@ -177,12 +142,11 @@ describe('bounded screenshot channel replies', () => {
   })
 
   it('preserves escaped list correlation and exact whole file rows within the real custom-event budget', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'histoire-ui-screenshot-list-'))
-    roots.push(root)
+    const root = await useTempDir('histoire-ui-screenshot-list-')
     const requestId = '\u0001'.repeat(256)
     const storyId = 's'.repeat(1_480)
     const variantId = 'v'.repeat(1_480)
-    const value = fixture(context(root, { requestId: 'capture', targets: [], viewport: { width: 480, height: 320 }, scale: 1, format: 'png', background: 'transparent' }))
+    const value = screenshotChannelFixture(catalogContext(root, []), preview.session.launch)
     await Promise.all(Array.from({ length: 20 }, () => saveScreenshotFile(root, { storyId, variantId }, 'png', PREVIEW_PNG)))
 
     await value.request('histoire:ui:screenshot-list', { requestId })

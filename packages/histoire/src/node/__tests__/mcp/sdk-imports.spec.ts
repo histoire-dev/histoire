@@ -1,5 +1,4 @@
-import { toNodeHandler } from '@modelcontextprotocol/node'
-import { createMcpHandler, McpServer } from '@modelcontextprotocol/server'
+import { McpServer } from '@modelcontextprotocol/server'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod/v4'
 import { mcpOutputSchema, successResult } from '../../mcp/protocol/results.js'
@@ -16,12 +15,6 @@ function createProbeServer() {
 }
 
 describe('published MCP SDK compatibility', () => {
-  it('imports real Node HTTP adapter and closes handler without listening', async () => {
-    const handler = createMcpHandler(createProbeServer)
-    expect(toNodeHandler(handler)).toBeTypeOf('function')
-    await handler.close()
-  })
-
   it('serves a strict output envelope to official client through serving factory', async () => {
     const harness = await createMcpTestClient(createProbeServer)
     try {

@@ -72,7 +72,7 @@ describe('generation-owned dev MCP facade', () => {
     await ready()
     expect(project.getProject()).toMatchObject({ status: 'ready', storyCount: 1, variantCount: 1, base: '/book/' })
     expect(project.getPreview({ storyId: 'story', variantId: 'shared/? #%' })).toMatchObject({ sandboxUrl: 'http://localhost:7482/book/__sandbox.html?storyId=story&variantId=shared%2F%3F+%23%25' })
-    expect(project.capture().handle).toBeDefined()
+    expect(project.capture().handle).toHaveProperty('epoch', expect.any(String))
   })
 
   it('rejects successful late content completion after runtime ownership changes', async () => {

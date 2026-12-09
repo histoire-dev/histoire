@@ -1,11 +1,11 @@
 import type { Context } from '../context.js'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { mkdir, mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { mkdir } from 'node:fs/promises'
 import { join } from 'pathe'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { closeContext, getContextRegistry } from '../runtime/registry.js'
 import { markGeneratedDir } from '../util/generated-dir.js'
+import { useTempDir } from './utils/with-temp-dir.js'
 
 /**
  * Generated folders ignore themselves, so tools that honor `.gitignore` files
@@ -16,11 +16,7 @@ import { markGeneratedDir } from '../util/generated-dir.js'
 let root: string
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'histoire-generated-dir-'))
-})
-
-afterEach(async () => {
-  await rm(root, { recursive: true, force: true })
+  root = await useTempDir('histoire-generated-dir-')
 })
 
 describe('markGeneratedDir', () => {

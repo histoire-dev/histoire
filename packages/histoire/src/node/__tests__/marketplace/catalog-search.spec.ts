@@ -75,7 +75,7 @@ describe('catalog search and static module', () => {
     const source = await load(id)
     const module = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`)
     expect(module.officialPlugins).toHaveLength(officialPlugins.length)
-    expect(module.officialPlugins[0].manifest.config.import).toBeTruthy()
+    expect(module.officialPlugins[0].manifest.config.import).toEqual(expect.any(String))
     expect(module.officialPlugins.every(entry => entry.compatible.ok && !entry.installed)).toBe(true)
   })
 })

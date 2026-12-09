@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer'
-import { cp, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
+import { cp, mkdir, readFile, rm } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
@@ -7,6 +7,7 @@ import { PNG } from 'pngjs'
 import { expect, it } from 'vitest'
 import { checkConsumerSetup, createBrowserSetupConsumer, createIsolatedBrowserCache, writeConsumerProject } from '../../utils/mcp/browser-setup-consumer.js'
 import { callMcp, connectMcpHttp, startMcpProcess, waitMcp } from '../../utils/mcp/process.js'
+import { useTempDir } from '../../utils/with-temp-dir.js'
 
 /** Capture through copied Node MCP, then decode actual browser pixels and DPR. */
 async function captureNodeArtifact(entry: string, cache: string, theme: 'default' | 'contrast') {
@@ -55,61 +56,56 @@ async function captureNodeArtifact(entry: string, cache: string, theme: 'default
 }
 
 it.runIf(process.env.HISTOIRE_BROWSER_SETUP_CONSUMER === '1')('proves packed core-only setup, cached renderer selection, and copied Node capture', async () => {
-  const directory = await mkdtemp(resolve(tmpdir(), 'histoire browser setup consumer '))
-  try {
-    const { consumer, browserPackage } = await createBrowserSetupConsumer(directory)
-    const consumerRequire = createRequire(resolve(consumer.root, 'package.json'))
-    expect(consumerRequire.resolve('playwright-core')).toContain('node_modules/playwright-core')
-    expect(() => consumerRequire.resolve('playwright')).toThrow()
+  const directory = await useTempDir('histoire browser setup consumer ')
+  const { consumer, browserPackage } = await createBrowserSetupConsumer(directory)
+  const consumerRequire = createRequire(resolve(consumer.root, 'package.json'))
+  expect(consumerRequire.resolve('playwright-core')).toContain('node_modules/playwright-core')
+  expect(() => consumerRequire.resolve('playwright')).toThrow()
 
-    const shellCache = await createIsolatedBrowserCache(directory, browserPackage, ['chromium-headless-shell'])
-    const metadata = await checkConsumerSetup(consumer.cli, consumer.root, shellCache, false)
-    expect(metadata).toEqual({ exit: 0, output: expect.objectContaining({ state: 'unverified' }) })
+  const shellCache = await createIsolatedBrowserCache(directory, browserPackage, ['chromium-headless-shell'])
+  const metadata = await checkConsumerSetup(consumer.cli, consumer.root, shellCache, false)
+  expect(metadata).toEqual({ exit: 0, output: expect.objectContaining({ state: 'unverified' }) })
 
-    const emptyCache = await createIsolatedBrowserCache(resolve(directory, 'metadata-only'), browserPackage, [])
-    const emptyCheck = await checkConsumerSetup(consumer.cli, consumer.root, emptyCache)
-    expect(emptyCheck).toMatchObject({
-      exit: 1,
-      output: {
-        state: 'needs-action',
-        reason: 'browser-missing',
-        repairs: [{ id: 'install-core-shell', command: { executable: 'pnpm', args: ['exec', 'playwright-core', 'install', 'chromium', '--only-shell'] } }],
-      },
-    })
+  const emptyCache = await createIsolatedBrowserCache(resolve(directory, 'metadata-only'), browserPackage, [])
+  const emptyCheck = await checkConsumerSetup(consumer.cli, consumer.root, emptyCache)
+  expect(emptyCheck).toMatchObject({
+    exit: 1,
+    output: {
+      state: 'needs-action',
+      reason: 'browser-missing',
+      repairs: [{ id: 'install-core-shell', command: { executable: 'pnpm', args: ['exec', 'playwright-core', 'install', 'chromium', '--only-shell'] } }],
+    },
+  })
 
-    const shellCheck = await checkConsumerSetup(consumer.cli, consumer.root, shellCache)
-    expect(shellCheck).toEqual({ exit: 0, output: expect.objectContaining({ state: 'ready', source: 'headless-shell' }) })
+  const shellCheck = await checkConsumerSetup(consumer.cli, consumer.root, shellCache)
+  expect(shellCheck).toEqual({ exit: 0, output: expect.objectContaining({ state: 'ready', source: 'headless-shell' }) })
 
-    const fullCache = await createIsolatedBrowserCache(resolve(directory, 'full-only'), browserPackage, ['chromium'])
-    const fullCheck = await checkConsumerSetup(consumer.cli, consumer.root, fullCache)
-    expect(fullCheck).toEqual({ exit: 0, output: expect.objectContaining({ state: 'ready', source: 'chromium' }) })
+  const fullCache = await createIsolatedBrowserCache(resolve(directory, 'full-only'), browserPackage, ['chromium'])
+  const fullCheck = await checkConsumerSetup(consumer.cli, consumer.root, fullCache)
+  expect(fullCheck).toEqual({ exit: 0, output: expect.objectContaining({ state: 'ready', source: 'chromium' }) })
 
-    await writeConsumerProject(consumer.root, { source: 'executable', executablePath: './missing browser' })
-    const explicitFailure = await checkConsumerSetup(consumer.cli, consumer.root, shellCache)
-    expect(explicitFailure).toMatchObject({ exit: 1, output: { state: 'needs-action', reason: 'browser-missing', attempts: [{ source: 'executable', reason: 'browser-missing' }] } })
+  await writeConsumerProject(consumer.root, { source: 'executable', executablePath: './missing browser' })
+  const explicitFailure = await checkConsumerSetup(consumer.cli, consumer.root, shellCache)
+  expect(explicitFailure).toMatchObject({ exit: 1, output: { state: 'needs-action', reason: 'browser-missing', attempts: [{ source: 'executable', reason: 'browser-missing' }] } })
 
-    await writeConsumerProject(consumer.root, { source: 'auto' })
-    const build = startMcpProcess(['build', '-c', 'histoire.config.ts', '--target', 'node'], consumer.root, {}, consumer.cli)
-    const buildResult = await build.waitForExit(600_000)
-    if (buildResult.code !== 0) throw new Error(`Packed Node consumer build failed: ${build.output()}`)
-    const artifactRoot = resolve(directory, 'copied artifact')
-    await cp(resolve(consumer.root, '.histoire/dist'), artifactRoot, { recursive: true })
-    const packageManifest = JSON.parse(await readFile(resolve(artifactRoot, 'package.json'), 'utf8'))
-    const artifactManifest = JSON.parse(await readFile(resolve(artifactRoot, 'private/manifest.json'), 'utf8'))
-    expect(Object.keys(packageManifest.optionalDependencies)).toEqual(['playwright-core'])
-    expect(JSON.stringify({ packageManifest, artifactManifest })).not.toContain(consumer.root)
-    await mkdir(resolve(artifactRoot, 'node_modules'), { recursive: true })
-    await cp(resolve(consumer.root, 'node_modules/playwright-core'), resolve(artifactRoot, 'node_modules/playwright-core'), { recursive: true })
-    await rm(consumer.root, { recursive: true, force: true })
-    const artifactRequire = createRequire(resolve(artifactRoot, 'package.json'))
-    expect(artifactRequire.resolve('playwright-core')).toContain('node_modules/playwright-core')
-    for (const name of ['playwright', 'vitest', '@vitest/browser-playwright']) expect(() => artifactRequire.resolve(name)).toThrow()
+  await writeConsumerProject(consumer.root, { source: 'auto' })
+  const build = startMcpProcess(['build', '-c', 'histoire.config.ts', '--target', 'node'], consumer.root, {}, consumer.cli)
+  const buildResult = await build.waitForExit(600_000)
+  if (buildResult.code !== 0) throw new Error(`Packed Node consumer build failed: ${build.output()}`)
+  const artifactRoot = resolve(directory, 'copied artifact')
+  await cp(resolve(consumer.root, '.histoire/dist'), artifactRoot, { recursive: true })
+  const packageManifest = JSON.parse(await readFile(resolve(artifactRoot, 'package.json'), 'utf8'))
+  const artifactManifest = JSON.parse(await readFile(resolve(artifactRoot, 'private/manifest.json'), 'utf8'))
+  expect(Object.keys(packageManifest.optionalDependencies)).toEqual(['playwright-core'])
+  expect(JSON.stringify({ packageManifest, artifactManifest })).not.toContain(consumer.root)
+  await mkdir(resolve(artifactRoot, 'node_modules'), { recursive: true })
+  await cp(resolve(consumer.root, 'node_modules/playwright-core'), resolve(artifactRoot, 'node_modules/playwright-core'), { recursive: true })
+  await rm(consumer.root, { recursive: true, force: true })
+  const artifactRequire = createRequire(resolve(artifactRoot, 'package.json'))
+  expect(artifactRequire.resolve('playwright-core')).toContain('node_modules/playwright-core')
+  for (const name of ['playwright', 'vitest', '@vitest/browser-playwright']) expect(() => artifactRequire.resolve(name)).toThrow()
 
-    const defaultHash = await captureNodeArtifact(resolve(artifactRoot, 'server.mjs'), shellCache, 'default')
-    const contrastHash = await captureNodeArtifact(resolve(artifactRoot, 'server.mjs'), shellCache, 'contrast')
-    expect(contrastHash).not.toBe(defaultHash)
-  }
-  finally {
-    await rm(directory, { recursive: true, force: true })
-  }
+  const defaultHash = await captureNodeArtifact(resolve(artifactRoot, 'server.mjs'), shellCache, 'default')
+  const contrastHash = await captureNodeArtifact(resolve(artifactRoot, 'server.mjs'), shellCache, 'contrast')
+  expect(contrastHash).not.toBe(defaultHash)
 }, 600_000)

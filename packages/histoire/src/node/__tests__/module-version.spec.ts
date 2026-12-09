@@ -1,23 +1,16 @@
 import fs from 'node:fs'
-import os from 'node:os'
 import { join } from 'pathe'
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { getStaticClientPreloads } from '../util/client-optimizer.js'
 import { createModuleVersioner, isHistoireModuleVersionUrl } from '../vite/module-version.js'
-
-const tempDirs: string[] = []
-
-afterEach(() => {
-  for (const dir of tempDirs.splice(0)) fs.rmSync(dir, { recursive: true, force: true })
-})
+import { useTempDirSync } from './utils/with-temp-dir.js'
 
 /**
  * Creates a package directory holding a `dist/index.js` and a `src/index.js`.
  * @param name Package name written to its manifest.
  */
 function createPackage(name: string) {
-  const root = fs.mkdtempSync(join(os.tmpdir(), 'histoire-module-version-'))
-  tempDirs.push(root)
+  const root = useTempDirSync('histoire-module-version-')
   fs.writeFileSync(join(root, 'package.json'), JSON.stringify({ name }), 'utf8')
   fs.mkdirSync(join(root, 'dist/nested'), { recursive: true })
   fs.mkdirSync(join(root, 'src'))

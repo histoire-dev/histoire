@@ -5,26 +5,12 @@ import { deferred } from './utils/mcp/deferred.js'
 import { createNeutralBrowserFixture } from './utils/mcp/preview-browser.js'
 import { createPreviewPng } from './utils/mcp/preview-png.js'
 
-const mocked = vi.hoisted(() => ({ resolveDriver: vi.fn(), discoverCandidates: vi.fn() }))
+const mocked = await vi.hoisted(async () => (await import('./utils/browser-setup-mocks.js')).createBrowserSetupMocks())
 
 vi.mock('../runtime/browser/setup/driver.js', () => ({ resolveBrowserSetupDriver: mocked.resolveDriver }))
 vi.mock('../runtime/browser/setup/candidates.js', async importOriginal => ({ ...(await importOriginal() as object), discoverBrowserCandidates: mocked.discoverCandidates }))
 
 beforeEach(() => vi.clearAllMocks())
-
-/** Resolves whether bounded authority work completed before its dependency does. */
-async function settlesWithin(promise: Promise<unknown>, timeoutMs = 250): Promise<boolean> {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  try {
-    return await Promise.race([
-      promise.then(() => true, () => true),
-      new Promise<boolean>((resolve) => { timer = setTimeout(() => resolve(false), timeoutMs) }),
-    ])
-  }
-  finally {
-    clearTimeout(timer)
-  }
-}
 
 describe('setup generation ownership', () => {
   it('cancels an acquisition during held driver discovery without cancelling useful metadata discovery', async () => {
@@ -46,7 +32,7 @@ describe('setup generation ownership', () => {
     controller.abort()
 
     try {
-      expect(await settlesWithin(outcome)).toBe(true)
+      // Stays pending forever (until the test timeout) if the held dependency was awaited.
       expect(await outcome).toMatchObject({ state: 'rejected', error: { code: 'CANCELLED' } })
       expect(owner.getSnapshot().state).toBe('unverified')
       heldDriver.resolve({ status: 'available', driver })
@@ -75,7 +61,7 @@ describe('setup generation ownership', () => {
     await vi.waitFor(() => expect(mocked.resolveDriver).toHaveBeenCalledOnce())
 
     try {
-      expect(await settlesWithin(outcome)).toBe(true)
+      // Stays pending forever (until the test timeout) if the held dependency was awaited.
       expect(await outcome).toMatchObject({ state: 'rejected', error: { code: 'TIMEOUT' } })
       expect(owner.getSnapshot().state).toBe('unverified')
       heldDriver.resolve({ status: 'available', driver })
@@ -106,7 +92,7 @@ describe('setup generation ownership', () => {
 
     const closing = owner.close()
     try {
-      expect(await settlesWithin(closing)).toBe(true)
+      // Stays pending forever (until the test timeout) if the held dependency was awaited.
       await expect(closing).resolves.toBeUndefined()
       expect(await outcome).toMatchObject({ state: 'rejected', error: { code: 'CANCELLED' } })
       const snapshotAtClose = owner.getSnapshot()

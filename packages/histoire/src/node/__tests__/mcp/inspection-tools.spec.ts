@@ -1,3 +1,5 @@
+import { inspectDomDocument } from '@histoire/shared/inspection'
+import { JSDOM } from 'jsdom'
 import { describe, expect, it, vi } from 'vitest'
 import { mcpToolInputSchemas, mcpToolOutputSchemas } from '../../mcp/protocol/tool-schema.js'
 import { createHistoireMcpServer } from '../../mcp/server/factory.js'
@@ -66,5 +68,19 @@ describe('mCP inspection tools', () => {
     const admit = vi.fn(() => ({ operationId: 'operation' }))
     await dispatchWorkerRequest({ project: { projectId: 'project' } as any, operations: { admit } as any, principal: 'owner' }, 'inspectDom', target, new AbortController().signal)
     expect(admit).toHaveBeenCalledWith('owner', 'inspect-dom', expect.objectContaining(target), expect.any(AbortSignal))
+  })
+})
+
+describe('scoped DOM inspection', () => {
+  it('keeps the selected element and excludes content outside its subtree', () => {
+    const dom = new JSDOM('<main><section id="selected"><p>Inside</p></section><p>Outside</p></main>')
+    try {
+      const root = dom.window.document.querySelector('#selected')!
+      const inspection = inspectDomDocument({ selector: ':scope', maxNodes: 20, maxDepth: 5 }, root)
+      expect(inspection.matched).toBe(true)
+      expect(inspection.nodes.map(node => [node.tag, node.text])).toEqual([['section', ''], ['p', 'Inside']])
+      expect(JSON.stringify(inspection)).not.toContain('Outside')
+    }
+    finally { dom.window.close() }
   })
 })

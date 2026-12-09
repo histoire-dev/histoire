@@ -79,7 +79,7 @@ describe('catalog story metadata', () => {
     story.meta = { design: { url: '/a.png' } } as any
     story.variants[0].meta = { design: { url: '/b.png' } } as any
     await fixture.catalog.publish(fixture.context)
-    expect(fixture.catalog.current.catalog.stories[0].variants[0].meta).toBeDefined()
+    expect(fixture.catalog.current.catalog.stories[0].variants[0].meta).toEqual({ design: { url: '/b.png' } })
     expect(revision()).toBe(initial)
   })
 })

@@ -9,18 +9,16 @@ import { onStoryChange } from '../stories.js'
 import { onVisualSourceRetired } from '../visual/source.js'
 import { getViteConfigWithPlugins } from '../vite/index.js'
 import { closeDevPreviewHost } from '../vite/mcp-preview-html.js'
+import { createTestContext } from './utils/test-context.js'
 
 describe('getViteConfigWithPlugins', () => {
   function createContext(): Context {
     const root = process.cwd()
 
-    return {
+    return createTestContext({
       root,
       config: getDefaultConfig(),
-      resolvedViteConfig: {
-        root,
-      } as Context['resolvedViteConfig'],
-      mode: 'dev',
+      resolvedViteConfig: { root } as Context['resolvedViteConfig'],
       storyFiles: [{
         id: 'story-id',
         path: `${root}/src/components/Example.story.vue`,
@@ -30,10 +28,7 @@ describe('getViteConfigWithPlugins', () => {
         relativePath: 'src/components/Example.story.vue',
         supportPluginId: 'vue3',
       }],
-      supportPlugins: [],
-      markdownFiles: [],
-      registeredCommands: [],
-    }
+    })
   }
 
   it('applies plugin Vite configuration before resolution with its execution context', async () => {

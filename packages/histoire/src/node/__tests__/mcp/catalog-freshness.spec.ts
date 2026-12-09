@@ -1,13 +1,13 @@
 import type { Context } from '../../context.js'
 import { Buffer } from 'node:buffer'
-import { mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { symlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createProjectCatalog } from '../../mcp/project/catalog.js'
 import { CatalogContentChangedError, hashContent, readRegisteredText } from '../../mcp/project/content-index.js'
 import { mcpListStoriesResultSchema } from '../../mcp/protocol/project-schema.js'
 import { createMcpContext, createMcpProjectFixture, createMcpStory } from '../utils/mcp/project.js'
+import { useTempDir } from '../utils/with-temp-dir.js'
 
 describe('catalog content freshness', () => {
   let root: string
@@ -49,8 +49,8 @@ describe('catalog content freshness', () => {
   })
 
   it('keeps valid metadata when docs become unavailable and rejects external symlinks', async () => {
-    const outside = await mkdtemp(join(tmpdir(), 'histoire-outside-'))
-    try {
+    const outside = await useTempDir('histoire-outside-')
+    {
       await writeFile(join(outside, 'secret.txt'), 'secret')
       const absolutePath = join(root, 'a.story.md')
       await symlink(join(outside, 'secret.txt'), absolutePath)
@@ -62,7 +62,6 @@ describe('catalog content freshness', () => {
       expect(catalog.current.diagnostics[0].code).toBe('DOCS_UNAVAILABLE')
       expect(JSON.stringify(catalog.list({}))).not.toContain('secret')
     }
-    finally { await rm(outside, { recursive: true, force: true }) }
   })
 
   it('rejects invalid UTF-8 and oversized physical sources before indexing', async () => {
@@ -90,8 +89,8 @@ describe('catalog content freshness', () => {
   })
 
   it('lists outside-root registered metadata safely with source unavailable', async () => {
-    const outside = await mkdtemp(join(tmpdir(), 'histoire-outside-'))
-    try {
+    const outside = await useTempDir('histoire-outside-')
+    {
       const file = join(outside, 'external.story.js')
       await writeFile(file, 'secret')
       const ctx = context()
@@ -103,6 +102,5 @@ describe('catalog content freshness', () => {
       expect(mcpListStoriesResultSchema.safeParse(page).success).toBe(true)
       expect(JSON.stringify(page)).not.toContain('secret')
     }
-    finally { await rm(outside, { recursive: true, force: true }) }
   })
 })

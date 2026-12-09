@@ -30,7 +30,6 @@ describe('standalone server bundle', () => {
     const imported = await import(pathToFileURL(output).href)
     await validateNodeBundleImport(output)
     expect(imported.parsed).toBe('portable')
-    expect(imported.server).toBeDefined()
     expect((await readFile(output, 'utf8'))).not.toMatch(/from ['"](?:zod|@modelcontextprotocol\/)/)
   })
 

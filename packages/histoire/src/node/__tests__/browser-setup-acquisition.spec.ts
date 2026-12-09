@@ -5,7 +5,7 @@ import { deferred } from './utils/mcp/deferred.js'
 import { createNeutralBrowserFixture } from './utils/mcp/preview-browser.js'
 import { createPreviewPng } from './utils/mcp/preview-png.js'
 
-const mocked = vi.hoisted(() => ({ resolveDriver: vi.fn(), discoverCandidates: vi.fn() }))
+const mocked = await vi.hoisted(async () => (await import('./utils/browser-setup-mocks.js')).createBrowserSetupMocks())
 
 vi.mock('../runtime/browser/setup/driver.js', () => ({ resolveBrowserSetupDriver: mocked.resolveDriver }))
 vi.mock('../runtime/browser/setup/candidates.js', async importOriginal => ({ ...(await importOriginal() as object), discoverBrowserCandidates: mocked.discoverCandidates }))

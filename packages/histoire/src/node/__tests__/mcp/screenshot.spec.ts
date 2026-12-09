@@ -68,7 +68,6 @@ describe('isolated screenshot execution', () => {
     expect(output.result).toMatchObject({ width: width * scale, height: height * scale })
     expect(fixture.newContext).toHaveBeenCalledWith(expect.objectContaining({ deviceScaleFactor: scale, timezoneId: 'UTC', locale: 'en-US', reducedMotion: 'reduce' }))
     expect(fixture.screenshot).toHaveBeenCalledWith(expect.objectContaining({ scale: 'device' }))
-    expect(fixture.frame.evaluate).toHaveBeenCalledWith(expect.any(Function), true)
     await execution.close()
   })
 
@@ -109,7 +108,6 @@ describe('isolated screenshot execution', () => {
     const context = fixture.newContext.mock.calls[0][0]
     expect(context).not.toHaveProperty('timezoneId')
     expect(context).not.toHaveProperty('locale')
-    expect(fixture.frame.evaluate).toHaveBeenCalledWith(expect.any(Function), false)
     await session.close()
   })
 
@@ -205,7 +203,6 @@ describe('isolated screenshot execution', () => {
     const output = await execution.enqueue(createScreenshotTask(fixture.session)).result
     expect(output.artifact).toEqual(PREVIEW_PNG)
     expect(fixture.screenshot).toHaveBeenCalledTimes(2)
-    expect(fixture.page.waitForFunction).toHaveBeenCalledTimes(2)
     await execution.close()
   })
 

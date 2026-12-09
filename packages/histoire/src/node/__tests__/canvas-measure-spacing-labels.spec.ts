@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { boxModelLayers } from '../../../../histoire-app/src/app/components/canvas/measure-box-model.js'
 import { measureLabels, placeLabels } from '../../../../histoire-app/src/app/components/canvas/measure-labels.js'
 import { spacingLabelRequests } from '../../../../histoire-app/src/app/components/canvas/measure-spacing-labels.js'
+import { spacing } from './utils/measurement.js'
 
-const spacing = (top: number, right = top, bottom = top, left = right) => ({ top, right, bottom, left })
 const none = spacing(0)
 const noRadius = { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 }
 const box = { left: 200, top: 200, width: 200, height: 100 }

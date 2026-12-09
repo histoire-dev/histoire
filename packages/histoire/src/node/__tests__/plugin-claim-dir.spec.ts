@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'pathe'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { closeContext, getContextRegistry } from '../runtime/registry.js'
+import { createTestContext } from './utils/test-context.js'
 
 /**
  * Plugins keep generated output across restarts in `.histoire/<name>` (e.g. the
@@ -22,7 +23,7 @@ afterEach(async () => {
 })
 
 function createContext(): Context {
-  return { root, mode: 'dev', config: { plugins: [] }, storyFiles: [], markdownFiles: [] } as unknown as Context
+  return createTestContext({ root, config: { plugins: [] } as any })
 }
 
 describe('plugin context claimDir', () => {

@@ -2,6 +2,7 @@ import { appendFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createEmbedBridgeFixture } from '../../utils/embed/bridge-fixture.js'
+import { mountPreview } from '../../utils/embed/mount-preview.js'
 
 const story = `<template><Story id="hmr-audit" title="Audit"><Variant id="one"><section data-testid="audit"><img src="data:image/png;base64,iVBORw0KGgo=" /></section></Variant></Story></template>`
 
@@ -13,7 +14,7 @@ describe('live audit ownership during source replacement', () => {
     let held = false
     try {
       await page.goto(`${fixture.hostOrigin}/host.html`)
-      await page.evaluate(`(async()=>{const {createHistoireSession}=await import('/sdk.js');window.session=createHistoireSession({url:${JSON.stringify(fixture.bookUrl)}});await session.connect();await session.selection.select({storyId:'hmr-audit',variantId:'one'});window.primary=session.mount(document.querySelector('#mount'),{surface:'preview'});await primary.ready})()`)
+      await mountPreview(page, { url: fixture.bookUrl, storyId: 'hmr-audit', variantId: 'one' })
       const original = await page.evaluate('({revision:session.getSnapshot().source.revision,runtime:session.getSnapshot().runtime.runtimeId})')
       const pattern = '**/browser/accessibility/index.js*'
       await page.route(pattern, async (route) => {

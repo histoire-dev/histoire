@@ -1,17 +1,9 @@
-import type { UiScreenshotRequest } from '@histoire/shared'
-import type { Context } from '../context.js'
-import { mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createExecutionService } from '../runtime/execution-service.js'
 import { listScreenshotFiles } from '../server/ui-channel/files.js'
-import { installUiHttpRouter } from '../server/ui-channel/http.js'
-import { registerScreenshotChannel } from '../server/ui-channel/screenshot.js'
-import { createMcpPreviewHtmlMiddleware } from '../vite/mcp-preview-html.js'
 import { deferred } from './utils/mcp/deferred.js'
 import { PREVIEW_PNG } from './utils/mcp/preview-browser.js'
-import { uiChannelFixture } from './utils/ui-channel.js'
+import { captureRequest, catalogContext, screenshotChannelFixture } from './utils/mcp/ui-screenshot-harness.js'
+import { useTempDir } from './utils/with-temp-dir.js'
 
 const preview = await vi.hoisted(async () => {
   const { createPreviewBrowserFixture } = await import('./utils/mcp/preview-browser.js')
@@ -22,40 +14,13 @@ vi.mock('../runtime/browser/dependencies.js', () => ({
   resolvePreviewBrowser: async () => preview.launch,
 }))
 
-const roots: string[] = []
-
-/** Register the real screenshot channel with one controlled browser launcher. */
-function fixture(root: string, targets: UiScreenshotRequest['targets']) {
-  const value = uiChannelFixture()
-  const server = value.server
-  installUiHttpRouter(server)
-  createMcpPreviewHtmlMiddleware(server)
-  ;(server as { resolvedUrls?: { local: string[] } }).resolvedUrls = { local: ['http://localhost:6006/'] }
-  const execution = createExecutionService()
-  const context = {
-    root,
-    mode: 'dev',
-    storyFiles: targets.map(target => ({ story: { id: target.storyId, variants: [{ id: target.variantId }] } })),
-    config: { backgroundPresets: [], theme: { defaultColorScheme: 'light' } },
-  } as Context
-  registerScreenshotChannel(context, server, value.channel, execution, () => true, { launch: preview.session.launch })
-  return { ...value, execution }
-}
-
-/** Build a valid capture request for a distinct set of catalog targets. */
-function captureRequest(requestId: string, targets: UiScreenshotRequest['targets']): UiScreenshotRequest {
-  return { requestId, targets, viewport: { width: 480, height: 320 }, scale: 1, format: 'png', background: 'transparent' }
-}
-
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map(root => rm(root, { recursive: true, force: true })))
   preview.screenshot.mockReset().mockImplementation(async () => PREVIEW_PNG)
 })
 
 describe('ui screenshot socket ownership', () => {
   it('stops a disconnected client batch while preserving another tab and queued MCP work', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'histoire-ui-screenshot-disconnect-'))
-    roots.push(root)
+    const root = await useTempDir('histoire-ui-screenshot-disconnect-')
     const firstTargets = [
       { storyId: 'first-saved', variantId: 'variant' },
       { storyId: 'cancelled-second', variantId: 'variant' },
@@ -64,7 +29,7 @@ describe('ui screenshot socket ownership', () => {
     const otherTargets = [{ storyId: 'other-tab', variantId: 'variant' }]
     const firstRequest = captureRequest('first-owner', firstTargets)
     const otherRequest = captureRequest('other-owner', otherTargets)
-    const value = fixture(root, [...firstTargets, ...otherTargets])
+    const value = screenshotChannelFixture(catalogContext(root, [...firstTargets, ...otherTargets]), preview.session.launch)
     const otherClient = value.newClient()
     const secondTargetStarted = deferred<void>()
     const releaseSecondTarget = deferred<void>()
@@ -107,10 +72,9 @@ describe('ui screenshot socket ownership', () => {
   })
 
   it('does not enqueue a capture for a socket already closing at admission', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'histoire-ui-screenshot-closing-'))
-    roots.push(root)
+    const root = await useTempDir('histoire-ui-screenshot-closing-')
     const targets = [{ storyId: 'story', variantId: 'variant' }]
-    const value = fixture(root, targets)
+    const value = screenshotChannelFixture(catalogContext(root, targets), preview.session.launch)
     const enqueue = vi.spyOn(value.execution, 'enqueue')
     value.client.socket.readyState = 2
 
@@ -129,10 +93,9 @@ describe('ui screenshot socket ownership', () => {
   })
 
   it('removes the close observer when channel cleanup cancels an active capture', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'histoire-ui-screenshot-cleanup-'))
-    roots.push(root)
+    const root = await useTempDir('histoire-ui-screenshot-cleanup-')
     const targets = [{ storyId: 'story', variantId: 'variant' }]
-    const value = fixture(root, targets)
+    const value = screenshotChannelFixture(catalogContext(root, targets), preview.session.launch)
     const screenshotStarted = deferred<void>()
     const releaseScreenshot = deferred<void>()
     preview.screenshot.mockImplementation(async () => {

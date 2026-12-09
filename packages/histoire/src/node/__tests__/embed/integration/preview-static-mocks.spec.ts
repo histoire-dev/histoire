@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createEmbedBridgeFixture } from '../../utils/embed/bridge-fixture.js'
+import { mountPreview } from '../../utils/embed/mount-preview.js'
 
 const story = `<script>import {vi} from 'vitest';import {greeting} from './greeting';vi.mock('./greeting',()=>({greeting:()=> 'Static mocked greeting'}))</script><script setup>const message=greeting()</script><template><Story id="static-mock"><Variant id="one" :init-state="()=>({count:4})"><template #default="{state}"><button @click="state.count++">{{message}}:{{state.count}}</button></template></Variant></Story></template>`
 
@@ -11,7 +12,7 @@ describe('static preview mock transport ownership', () => {
     page.on('pageerror', error => errors.push(error.message))
     try {
       await page.goto(`${fixture.hostOrigin}/host.html`)
-      await page.evaluate(`(async()=>{const {createHistoireSession}=await import('/sdk.js');window.session=createHistoireSession({url:${JSON.stringify(fixture.bookUrl)}});await session.connect();await session.selection.select({storyId:'static-mock',variantId:'one'});window.primary=session.mount(document.querySelector('#mount'),{surface:'preview'});await primary.ready})()`)
+      await mountPreview(page, { url: fixture.bookUrl, storyId: 'static-mock', variantId: 'one' })
       const sandbox = page.frames().find(frame => frame.url().includes('__sandbox.html'))!
       expect(await sandbox.getByRole('button').textContent()).toBe('Static mocked greeting:4')
       await page.evaluate('session.state.patch({count:9})')

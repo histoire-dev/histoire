@@ -1,27 +1,20 @@
 import fs from 'node:fs'
 import Module from 'node:module'
-import os from 'node:os'
 import { join } from 'pathe'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { hasProjectVitest } from '../util/has-vitest.js'
-
-const tempDirs: string[] = []
+import { useTempDirSync } from './utils/with-temp-dir.js'
 
 afterEach(() => {
   vi.restoreAllMocks()
   vi.resetModules()
-
-  for (const dir of tempDirs.splice(0)) {
-    fs.rmSync(dir, { recursive: true, force: true })
-  }
 })
 
 /**
  * Creates a temp project root with the given package.json contents.
  */
 function createProjectRoot(packageJson: Record<string, unknown>) {
-  const root = fs.mkdtempSync(join(os.tmpdir(), 'histoire-has-vitest-'))
-  tempDirs.push(root)
+  const root = useTempDirSync('histoire-has-vitest-')
   fs.writeFileSync(join(root, 'package.json'), JSON.stringify(packageJson), 'utf8')
   return root
 }
@@ -40,8 +33,8 @@ describe('vitest peer contract', () => {
     // (pnpm hoist=false, Yarn PnP) cannot resolve it from histoire at all.
     const packageJson = JSON.parse(fs.readFileSync(join(process.cwd(), 'package.json'), 'utf8'))
 
-    expect(packageJson.peerDependencies?.vitest).toBeTruthy()
-    expect(packageJson.peerDependencies?.['@vitest/browser-playwright']).toBeTruthy()
+    expect(packageJson.peerDependencies?.vitest).toMatch(/\d/)
+    expect(packageJson.peerDependencies?.['@vitest/browser-playwright']).toMatch(/\d/)
     expect(packageJson.peerDependenciesMeta?.vitest?.optional).toBe(true)
     expect(packageJson.peerDependenciesMeta?.['@vitest/browser-playwright']?.optional).toBe(true)
   })

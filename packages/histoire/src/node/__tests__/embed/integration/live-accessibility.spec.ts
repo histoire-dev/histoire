@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createEmbedBridgeFixture } from '../../utils/embed/bridge-fixture.js'
+import { mountPreview } from '../../utils/embed/mount-preview.js'
 
 const story = `<template><Story id="audit-story" title="Audit"><Variant id="one"><section data-testid="audit-root"><img src="data:image/png;base64,iVBORw0KGgo=" /></section></Variant></Story></template>`
 
@@ -10,7 +11,7 @@ describe('live accessibility audit', () => {
       const page = await fixture.browser.newPage()
       try {
         await page.goto(`${fixture.hostOrigin}/host.html`)
-        await page.evaluate(`(async()=>{const {createHistoireSession}=await import('/sdk.js');window.session=createHistoireSession({url:${JSON.stringify(fixture.bookUrl)}});await session.connect();await session.selection.select({storyId:'audit-story',variantId:'one'});window.primary=session.mount(document.querySelector('#mount'),{surface:'preview'});await primary.ready})()`)
+        await mountPreview(page, { url: fixture.bookUrl, storyId: 'audit-story', variantId: 'one' })
         if (!enabled) {
           expect(await page.evaluate('session.inspect.accessibility().then(()=>null,error=>error.code)')).toBe('CAPABILITY_UNAVAILABLE')
           return

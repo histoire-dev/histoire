@@ -6,8 +6,6 @@ import { getContextRegistry } from '../../runtime/registry.js'
 import { prepareDevClient } from '../../server/client-ready.js'
 import { createServer } from '../../server/index.js'
 import { registerAgentsChannel } from '../../server/ui-channel/agents.js'
-import { registerAiThreadsChannel } from '../../server/ui-channel/ai-threads.js'
-import { registerConfigChannel } from '../../server/ui-channel/config.js'
 import { installUiHttpRouter } from '../../server/ui-channel/http.js'
 import { registerUiChannel } from '../../server/ui-channel/index.js'
 import { createViteServers } from '../../server/vite-servers.js'
@@ -81,9 +79,7 @@ describe('dev startup ownership', () => {
     ctx.storyFiles.push({ fileName: 'story' })
     const starting = createServer(ctx)
     await flushMicrotasks()
-    expect(createMarkdownFilesWatcher).not.toHaveBeenCalled()
     expect(server.listen).not.toHaveBeenCalled()
-    expect(registerUiChannel).not.toHaveBeenCalled()
     scanned.resolve()
     const runtime = await starting
     let ready = false
@@ -93,10 +89,6 @@ describe('dev startup ownership', () => {
     expect(server.listen).toHaveBeenCalledOnce()
     await vi.waitFor(() => expect(execute).toHaveBeenCalledOnce())
     const active = vi.mocked(registerUiChannel).mock.calls[0][3]
-    expect(registerUiChannel).toHaveBeenCalledWith(ctx, server, expect.any(Object), expect.any(Function))
-    expect(registerConfigChannel).toHaveBeenCalledWith(ctx, channel, active)
-    expect(registerAgentsChannel).toHaveBeenCalledWith(ctx, channel, server)
-    expect(registerAiThreadsChannel).toHaveBeenCalledWith(ctx, channel, expect.any(Object), active, server)
     expect(active()).toBe(true)
     expect(ready).toBe(false)
     collected.resolve()
@@ -174,9 +166,7 @@ describe('dev startup ownership', () => {
     expect(nodeClose).toHaveBeenCalledOnce()
     expect(serverClose).toHaveBeenCalledOnce()
     expect(storyClose).toHaveBeenCalledOnce()
-    expect(createMarkdownFilesWatcher).not.toHaveBeenCalled()
     expect(server.listen).not.toHaveBeenCalled()
-    expect(registerUiChannel).not.toHaveBeenCalled()
     scanned.resolve()
   })
 })

@@ -1,6 +1,7 @@
 import { createHistoireProject } from 'histoire/node'
 import { describe, expect, it } from 'vitest'
 import { createEmbedBridgeFixture } from '../../utils/embed/bridge-fixture.js'
+import { mountPreview } from '../../utils/embed/mount-preview.js'
 
 const story = `<script setup>
 import { defineComponent, h, onMounted, ref } from 'vue'
@@ -25,7 +26,7 @@ describe('dom inspection work bounds across public surfaces', () => {
     let project: Awaited<ReturnType<typeof createHistoireProject>> | undefined
     try {
       await page.goto(`${fixture.hostOrigin}/host.html`)
-      await page.evaluate(`(async()=>{const {createHistoireSession}=await import('/sdk.js');window.session=createHistoireSession({url:${JSON.stringify(fixture.bookUrl)}});await session.connect();await session.selection.select({storyId:'bounded',variantId:'one'});await session.mount(document.querySelector('#mount'),{surface:'preview'}).ready})()`)
+      await mountPreview(page, { url: fixture.bookUrl, storyId: 'bounded', variantId: 'one', exposePrimary: false })
       const live = await page.evaluate(`session.inspect.dom({selector:'#bounded-root',maxNodes:500,maxDepth:5})`)
       expect(live).toMatchObject({ mode: 'live', matched: true, truncated: true, nodes: [{ tag: 'section' }] })
       project = await createHistoireProject({ root: fixture.root, configFile: 'custom.ts' })

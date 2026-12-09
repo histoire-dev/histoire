@@ -2,7 +2,9 @@ import { HistoireSdkError } from '@histoire/protocol'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createExecutionService } from '../runtime/execution-service.js'
 import { createHistoireTestTask } from '../test/execution-service.js'
+import { createFakeDevServer } from './utils/fake-dev-server.js'
 import { createRunTestsStoryFile } from './utils/run-tests-harness.js'
+import { createTestContext } from './utils/test-context.js'
 
 /**
  * Behaviour of the dev-server `histoire:dev-event` handler, driven through a
@@ -13,19 +15,6 @@ import { createRunTestsStoryFile } from './utils/run-tests-harness.js'
 describe('dev-event handler', () => {
   let registerDevEvents: typeof import('../server/dev-events.js').registerDevEvents
   let runHistoireTests: ReturnType<typeof vi.fn>
-
-  /** Fake Vite dev server capturing the registered websocket handler. */
-  function createServer() {
-    const handlers = new Map<string, (payload: any, client: any) => any>()
-
-    return {
-      ws: {
-        on: (event: string, handler: (payload: any, client: any) => any) => handlers.set(event, handler),
-        send: vi.fn(),
-      },
-      emit: (payload: any, client: any) => handlers.get('histoire:dev-event')!(payload, client),
-    }
-  }
 
   /** Fake websocket client recording what was replied to it. */
   function createClient() {
@@ -38,12 +27,12 @@ describe('dev-event handler', () => {
   }
 
   function createContext(plugins: any[] = []) {
-    return { config: { plugins }, storyFiles: [], markdownFiles: [] } as any
+    return createTestContext({ config: { plugins } as any })
   }
 
   /** Registers the handler on a fresh fake server and returns both. */
   function register(ctx = createContext(), execution?: ReturnType<typeof createExecutionService>, isActive = () => true) {
-    const server = createServer()
+    const server = createFakeDevServer()
     registerDevEvents(ctx, server as any, {} as any, execution, isActive)
     return server
   }

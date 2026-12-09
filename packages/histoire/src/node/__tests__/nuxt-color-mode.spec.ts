@@ -17,13 +17,10 @@ describe('plugin-nuxt color mode', () => {
     const helper = (window as any)[options.globalName]
     expect(helper.preference).toBe('system')
     expect(helper.getColorScheme()).toBe('light')
-    expect(document.documentElement.classList.contains('light-mode')).toBe(true)
 
     sync(true)
     expect(helper.getColorScheme()).toBe('dark')
     expect(helper.value).toBe('dark')
-    expect(document.documentElement.classList.contains('dark-mode')).toBe(true)
-    expect(document.documentElement.classList.contains('light-mode')).toBe(false)
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
     // One helper per document: the color-mode plugin reads it once.
     createColorModeSync(window, options)

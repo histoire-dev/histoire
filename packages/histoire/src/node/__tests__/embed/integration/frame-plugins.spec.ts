@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createEmbedBridgeFixture } from '../../utils/embed/bridge-fixture.js'
+import { mountPreview } from '../../utils/embed/mount-preview.js'
 
 const story = `<script lang="ts">
 import {onTest} from 'histoire/client'
@@ -46,7 +47,7 @@ describe('frame plugins in story frames', () => {
       })
       page.on('framenavigated', frame => documents.push(frame.url()))
       await page.goto(`${fixture.hostOrigin}/host.html`)
-      await page.evaluate(`(async()=>{ const {createHistoireSession}=await import('/sdk.js'); window.session=createHistoireSession({url:${JSON.stringify(fixture.bookUrl)}}); await session.connect(); await session.selection.select({storyId:'frames',variantId:'one'}); window.primary=session.mount(document.querySelector('#mount'),{surface:'preview'}); await primary.ready })()`)
+      await mountPreview(page, { url: fixture.bookUrl, storyId: 'frames', variantId: 'one' })
       await expect.poll(() => events.filter(event => event.kind === 'attach').length).toBe(1)
       const [first] = events.filter(event => event.kind === 'attach')
       expect(first).toMatchObject({ target: { storyId: 'frames', variantId: 'one' }, options: { tone: 'warm' }, text: 'one ok' })

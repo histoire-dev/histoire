@@ -4,6 +4,7 @@ import { transformSync } from 'esbuild'
 import { join } from 'pathe'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { analyzeCollectionRun, applyCollectedStories, generateCollectionSpecFiles } from '../story-collection/index.js'
+import { createTestContext } from './utils/test-context.js'
 
 const tempDirs: string[] = []
 
@@ -12,17 +13,6 @@ afterEach(() => {
     fs.rmSync(dir, { recursive: true, force: true })
   }
 })
-
-/**
- * Creates minimal browser collection context for spec generation tests.
- */
-function createContext(root: string, storyFiles: any[]) {
-  return {
-    root,
-    storyFiles,
-    supportPlugins: [],
-  } as any
-}
 
 /**
  * Creates minimal story file stub for collection spec generation tests.
@@ -46,7 +36,7 @@ describe('generateCollectionSpecFiles', () => {
 
     const firstStory = createStoryFile('src/components/First.story.vue')
     const secondStory = createStoryFile('src/components/Second.story.vue')
-    const ctx = createContext(tempDir, [firstStory, secondStory])
+    const ctx = createTestContext({ root: tempDir, storyFiles: [firstStory, secondStory] })
 
     const files = await generateCollectionSpecFiles(ctx, 'run-token', join(tempDir, 'collect'), [secondStory])
 
@@ -69,7 +59,7 @@ describe('generateCollectionSpecFiles', () => {
     // the second spec overwrites the first and its story is never collected.
     const nested = createStoryFile('src/a/b.story.vue')
     const flat = createStoryFile('src/a__b.story.vue')
-    const ctx = createContext(tempDir, [nested, flat])
+    const ctx = createTestContext({ root: tempDir, storyFiles: [nested, flat] })
 
     const files = await generateCollectionSpecFiles(ctx, 'run-token', join(tempDir, 'collect'), [nested, flat])
 
@@ -87,7 +77,7 @@ describe('generateCollectionSpecFiles', () => {
     // eslint-disable-next-line no-template-curly-in-string -- intentional adversarial path data
     const trickyPath = 'src/comp\'s/`weird`-${name}/Story.story.vue'
     const trickyStory = createStoryFile(trickyPath)
-    const ctx = createContext(tempDir, [trickyStory])
+    const ctx = createTestContext({ root: tempDir, storyFiles: [trickyStory] })
 
     // eslint-disable-next-line no-template-curly-in-string -- intentional adversarial token data
     const files = await generateCollectionSpecFiles(ctx, 'run-`token`-${x}', join(tempDir, 'collect'), [trickyStory])
@@ -106,7 +96,7 @@ describe('generateCollectionSpecFiles', () => {
     const tempDir = fs.mkdtempSync(join(os.tmpdir(), 'histoire-collection-fetch-'))
     tempDirs.push(tempDir)
     const story = createStoryFile('src/Story.story.vue')
-    const [file] = await generateCollectionSpecFiles(createContext(tempDir, [story]), 'run-token', join(tempDir, 'collect'), [story])
+    const [file] = await generateCollectionSpecFiles(createTestContext({ root: tempDir, storyFiles: [story] }), 'run-token', join(tempDir, 'collect'), [story])
     // Runs the generated spec as CommonJS with stubbed imports.
     const { code } = transformSync(fs.readFileSync(file.path, 'utf8'), { loader: 'ts', format: 'cjs' })
     const tests: Array<() => Promise<void>> = []

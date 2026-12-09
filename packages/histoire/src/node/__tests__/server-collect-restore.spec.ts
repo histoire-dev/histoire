@@ -1,43 +1,25 @@
 import type { ServerStory, ServerStoryFile } from '@histoire/shared'
 import type { StoryCollectionOutcome } from '../collect/outcome.js'
-import type { Context } from '../context.js'
 import type { CollectionEvent } from '../server/collect.js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { finalizeCollectedStoryFile } from '../collect/finalize.js'
 import { createStoryCollector } from '../server/collect.js'
 import * as VirtualFiles from '../virtual/index.js'
+import { createFakeDevServer } from './utils/fake-dev-server.js'
+import { createTestContext } from './utils/test-context.js'
 
 /**
  * Dev startup reuses the cached catalog of the previous run, then collects
  * again in the background without blocking execution admission.
  */
 
-/** Fake Vite dev server recording the messages the collector pushes. */
-function createServer() {
-  const sent: any[] = []
-  return { sent, ws: { send: (event: string, payload: unknown) => sent.push({ event, payload }) } }
-}
-
-function createContext(storyFiles: ServerStoryFile[]): Context {
-  return {
-    root: '/project',
-    config: { tree: { file: 'title' } } as Context['config'],
-    resolvedViteConfig: {} as Context['resolvedViteConfig'],
-    mode: 'dev',
-    storyFiles,
-    supportPlugins: [],
-    markdownFiles: [],
-    registeredCommands: [],
-  }
-}
-
 const rawStory: ServerStory = { id: 'story-a', title: 'Group/A', variants: [{ id: 'v1', title: 'V1' }] }
 
 /** Wires a collector with a cache holding `cached`; execution collects `collected`. */
 function setup(cached: Map<string, StoryCollectionOutcome> | undefined, collected: ServerStory = rawStory) {
   const file: ServerStoryFile = { id: 'a', path: '/project/a.story.vue', relativePath: 'a.story.vue', fileName: 'a', supportPluginId: 'vue3', moduleId: '/project/a.story.vue' }
-  const ctx = createContext([file])
-  const server = createServer()
+  const ctx = createTestContext({ storyFiles: [file], config: { tree: { file: 'title' } } as any })
+  const server = createFakeDevServer()
   const invalidated: string[] = []
   const executeStoryFile = vi.fn(async (storyFile: ServerStoryFile): Promise<StoryCollectionOutcome> => {
     finalizeCollectedStoryFile(storyFile, ctx, structuredClone(collected))

@@ -1,15 +1,12 @@
 import type { Context } from '../context.js'
-import { Buffer } from 'node:buffer'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { closeContext } from '../context.js'
-import { createExecutionService } from '../runtime/execution-service.js'
 import { isScreenshotSetupResultWithinBudget, screenshotSetupRequestSchema, screenshotSetupSnapshotSchema } from '../server/ui-channel/screenshot-setup-validation.js'
-import { registerScreenshotSetupChannel } from '../server/ui-channel/screenshot-setup.js'
 import { deferred } from './utils/mcp/deferred.js'
-import { uiChannelFixture } from './utils/ui-channel.js'
+import { availableDriver, probePng, setupChannelFixture } from './utils/mcp/ui-screenshot-harness.js'
+import { useTempDir } from './utils/with-temp-dir.js'
 
 const setupMocks = vi.hoisted(() => ({
   driverIdentity: vi.fn(),
@@ -26,38 +23,6 @@ vi.mock('../runtime/browser/setup/driver.js', async (importOriginal) => {
   }
 })
 
-const roots: string[] = []
-
-/** Build a valid neutral 320 by 240 PNG header accepted by the probe decoder. */
-function probePng(): Buffer {
-  const png = Buffer.alloc(57)
-  Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]).copy(png, 0)
-  png.writeUInt32BE(13, 8)
-  png.write('IHDR', 12, 'ascii')
-  png.writeUInt32BE(320, 16)
-  png.writeUInt32BE(240, 20)
-  png[24] = 8
-  png[25] = 2
-  png.writeUInt32BE(0, 33)
-  png.write('IDAT', 37, 'ascii')
-  png.writeUInt32BE(0, 45)
-  png.write('IEND', 49, 'ascii')
-  return png
-}
-
-/** Public Playwright-shaped fake; setup discovery and acquisition remain real. */
-function availableDriver() {
-  return {
-    status: 'available',
-    driver: {
-      packageName: 'playwright',
-      resolvedPath: '/external/playwright/index.mjs',
-      version: '1.50.0',
-      chromium: { launch: setupMocks.launch, executablePath: () => '/external/chromium' },
-    },
-  }
-}
-
 /** One small project context with an explicit finite browser policy. */
 function context(root: string, source: 'headless-shell' | 'executable', executablePath?: string): Context {
   return {
@@ -68,21 +33,13 @@ function context(root: string, source: 'headless-shell' | 'executable', executab
   } as unknown as Context
 }
 
-/** Register the real setup handler against an inspectable socket and execution lane. */
-function fixture(ctx: Context, isActive: () => boolean = () => true) {
-  const value = uiChannelFixture()
-  const execution = createExecutionService()
-  registerScreenshotSetupChannel(ctx, value.channel, execution, isActive)
-  return { ...value, execution }
-}
-
 /** Set external driver identity without permitting real package or browser work. */
 function installDriverMock() {
   setupMocks.driverIdentity.mockResolvedValue({
     status: 'available',
     identity: { packageName: 'playwright', resolvedPath: '/external/playwright/index.mjs', version: '1.50.0', resolvedFrom: 'project' },
   })
-  setupMocks.driver.mockResolvedValue(availableDriver())
+  setupMocks.driver.mockResolvedValue(availableDriver(setupMocks.launch))
 }
 
 afterEach(async () => {
@@ -90,18 +47,16 @@ afterEach(async () => {
   setupMocks.launch.mockReset()
   setupMocks.driverIdentity.mockReset()
   setupMocks.driver.mockReset()
-  await Promise.all(roots.splice(0).map(root => rm(root, { recursive: true, force: true })))
 })
 
 describe('screenshot setup UI channel', () => {
   it('reads metadata without launching a browser', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'histoire-ui-screenshot-setup-read-'))
-    roots.push(root)
+    const root = await useTempDir('histoire-ui-screenshot-setup-read-')
     const executablePath = join(root, 'browser')
     await writeFile(executablePath, '')
     installDriverMock()
     const ctx = context(root, 'executable', executablePath)
-    const value = fixture(ctx)
+    const value = setupChannelFixture(ctx)
     try {
       await value.request('histoire:ui:screenshot-setup', { requestId: 'read-1', action: 'read' })
 
@@ -120,8 +75,7 @@ describe('screenshot setup UI channel', () => {
   })
 
   it('keeps one check on the execution lane and ignores another client cancellation', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'histoire-ui-screenshot-setup-owner-'))
-    roots.push(root)
+    const root = await useTempDir('histoire-ui-screenshot-setup-owner-')
     const executablePath = join(root, 'browser')
     await writeFile(executablePath, '')
     installDriverMock()
@@ -146,7 +100,7 @@ describe('screenshot setup UI channel', () => {
     }
     setupMocks.launch.mockResolvedValue(browser)
     const ctx = context(root, 'executable', executablePath)
-    const value = fixture(ctx)
+    const value = setupChannelFixture(ctx)
     const enqueue = vi.spyOn(value.execution, 'enqueue')
     const receive = value.handlers.get('histoire:ui:screenshot-setup')!
     const cancel = value.handlers.get('histoire:ui:screenshot-setup-cancel')!
@@ -180,8 +134,7 @@ describe('screenshot setup UI channel', () => {
   })
 
   it('cancels only the exact check owned by the requesting client', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'histoire-ui-screenshot-setup-cancel-'))
-    roots.push(root)
+    const root = await useTempDir('histoire-ui-screenshot-setup-cancel-')
     const driverStarted = deferred<void>()
     const driverResult = deferred<ReturnType<typeof availableDriver>>()
     setupMocks.driver.mockImplementation(() => {
@@ -189,7 +142,7 @@ describe('screenshot setup UI channel', () => {
       return driverResult.promise
     })
     const ctx = context(root, 'headless-shell')
-    const value = fixture(ctx)
+    const value = setupChannelFixture(ctx)
     const receive = value.handlers.get('histoire:ui:screenshot-setup')!
     const cancel = value.handlers.get('histoire:ui:screenshot-setup-cancel')!
 
@@ -197,7 +150,7 @@ describe('screenshot setup UI channel', () => {
       const checking = receive({ requestId: 'cancel-1', action: 'check' }, value.client)
       await driverStarted.promise
       await cancel({ requestId: 'cancel-1' }, value.client)
-      driverResult.resolve(availableDriver())
+      driverResult.resolve(availableDriver(setupMocks.launch))
       await checking
 
       expect(setupMocks.launch).not.toHaveBeenCalled()
@@ -205,7 +158,7 @@ describe('screenshot setup UI channel', () => {
       expect(value.execution.pendingCount).toBe(0)
     }
     finally {
-      driverResult.resolve(availableDriver())
+      driverResult.resolve(availableDriver(setupMocks.launch))
       await value.channel.close()
       await value.execution.close()
       await closeContext(ctx)
@@ -213,8 +166,7 @@ describe('screenshot setup UI channel', () => {
   })
 
   it('suppresses metadata results after their captured source generation retires', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'histoire-ui-screenshot-setup-retire-'))
-    roots.push(root)
+    const root = await useTempDir('histoire-ui-screenshot-setup-retire-')
     const driverStarted = deferred<void>()
     const driverResult = deferred<ReturnType<typeof availableDriver>>()
     let active = true
@@ -223,20 +175,20 @@ describe('screenshot setup UI channel', () => {
       return driverResult.promise
     })
     const ctx = context(root, 'headless-shell')
-    const value = fixture(ctx, () => active)
+    const value = setupChannelFixture(ctx, () => active)
 
     try {
       const reading = value.request('histoire:ui:screenshot-setup', { requestId: 'retire-1', action: 'read' })
       await driverStarted.promise
       active = false
-      driverResult.resolve(availableDriver())
+      driverResult.resolve(availableDriver(setupMocks.launch))
       await reading
 
       expect(value.client.send).not.toHaveBeenCalled()
       expect(setupMocks.launch).not.toHaveBeenCalled()
     }
     finally {
-      driverResult.resolve(availableDriver())
+      driverResult.resolve(availableDriver(setupMocks.launch))
       await value.channel.close()
       await value.execution.close()
       await closeContext(ctx)
@@ -244,12 +196,11 @@ describe('screenshot setup UI channel', () => {
   })
 
   it('returns actionable shell repair after a classified explicit check failure', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'histoire-ui-screenshot-setup-repair-'))
-    roots.push(root)
+    const root = await useTempDir('histoire-ui-screenshot-setup-repair-')
     installDriverMock()
     setupMocks.launch.mockRejectedValue(new Error('browserType.launch: Executable doesn\'t exist at /private/browser'))
     const ctx = context(root, 'headless-shell')
-    const value = fixture(ctx)
+    const value = setupChannelFixture(ctx)
     try {
       await value.request('histoire:ui:screenshot-setup', { requestId: 'check-fail', action: 'check' })
 
@@ -295,10 +246,9 @@ describe('screenshot setup UI channel', () => {
   })
 
   it('rejects oversized events before setup ownership or browser work begins', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'histoire-ui-screenshot-setup-size-'))
-    roots.push(root)
+    const root = await useTempDir('histoire-ui-screenshot-setup-size-')
     const ctx = context(root, 'headless-shell')
-    const value = fixture(ctx)
+    const value = setupChannelFixture(ctx)
     try {
       await value.request('histoire:ui:screenshot-setup', { requestId: 'large', action: 'check', extra: 'x'.repeat(70_000) })
 

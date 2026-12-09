@@ -2,6 +2,7 @@ import type { Page, Route } from 'playwright'
 import { createHistoireProject } from 'histoire/node'
 import { describe, expect, it } from 'vitest'
 import { createEmbedBridgeFixture } from '../../utils/embed/bridge-fixture.js'
+import { mountPreview } from '../../utils/embed/mount-preview.js'
 
 const story = `<script setup>function initial(){ return { count: 3 } }</script>
 <template><Story id="inspection" title="Inspection"><Variant id="one" :init-state="initial"><template #default="{state}"><button data-testid="counter" @click="state.count++">Count {{state.count}}</button></template></Variant><Variant id="two" :init-state="initial"><template #default="{state}"><button>Other {{state.count}}</button></template></Variant></Story></template>`
@@ -33,7 +34,7 @@ describe('live inspection of a mounted runtime', () => {
         const page = await fixture.browser.newPage()
         try {
           await page.goto(`${origin}/host.html`)
-          await page.evaluate(`(async()=>{const {createHistoireSession}=await import('/sdk.js');window.session=createHistoireSession({url:${JSON.stringify(fixture.bookUrl)}});await session.connect();await session.selection.select({storyId:'inspection',variantId:'one'});window.primary=session.mount(document.querySelector('#mount'),{surface:'preview'});await primary.ready})()`)
+          await mountPreview(page, { url: fixture.bookUrl, storyId: 'inspection', variantId: 'one' })
           const frame = page.frames().find(frame => frame.url().includes('__sandbox.html'))!
           await frame.getByTestId('counter').click()
           const state = await page.evaluate('session.inspect.variant()')

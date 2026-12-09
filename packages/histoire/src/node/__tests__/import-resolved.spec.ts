@@ -1,11 +1,11 @@
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
-import os from 'node:os'
 import { join } from 'pathe'
 import { createSourceFile, forEachChild, isAwaitExpression, isCallExpression, isStringLiteralLike, ScriptTarget, SyntaxKind } from 'typescript'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { importResolvedModule } from '../util/import-resolved.js'
 import { listNodeSourceFiles, readNodeSource, readNodeSources } from './utils/node-source.js'
+import { useTempDirSync } from './utils/with-temp-dir.js'
 
 const require = createRequire(import.meta.url)
 
@@ -27,20 +27,13 @@ function hasRawAwaitedImport(file: string): boolean {
 }
 
 describe('importResolvedModule', () => {
-  const tempDirs: string[] = []
-
   afterEach(() => {
     vi.doUnmock('../util/resolve-vitest-package.js')
     vi.resetModules()
-
-    for (const dir of tempDirs.splice(0)) {
-      fs.rmSync(dir, { recursive: true, force: true })
-    }
   })
 
   it('imports a module from a require.resolve-style absolute path', async () => {
-    const dir = fs.mkdtempSync(join(os.tmpdir(), 'histoire-import-'))
-    tempDirs.push(dir)
+    const dir = useTempDirSync('histoire-import-')
     const filePath = join(dir, 'module.mjs')
     fs.writeFileSync(filePath, 'export const value = 42\n')
 
@@ -52,9 +45,9 @@ describe('importResolvedModule', () => {
   it('imports a real resolved package path', async () => {
     const resolved = require.resolve('pathe')
 
-    const mod = await importResolvedModule(resolved)
+    const mod = await importResolvedModule<typeof import('pathe')>(resolved)
 
-    expect(mod).toBeTruthy()
+    expect(mod.join('a', 'b')).toBe('a/b')
   })
 
   it('is used for every dynamic import of a resolver result in the node code', () => {

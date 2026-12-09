@@ -1,9 +1,9 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { embedSourceModule } from '../virtual/embed/virtual.js'
+import { useTempDir } from './utils/with-temp-dir.js'
 
 /**
  * The dev workbench reads its catalog descriptor once at startup. That request
@@ -12,18 +12,14 @@ import { embedSourceModule } from '../virtual/embed/virtual.js'
  * workbench without any story.
  */
 
-let dir: string | undefined
-
-afterEach(async () => {
+afterEach(() => {
   vi.unstubAllGlobals()
   vi.useRealTimers()
-  if (dir) await rm(dir, { recursive: true, force: true })
-  dir = undefined
 })
 
 /** Evaluates the generated module like Vite would serve it, without HMR. */
 async function importSourceModule(command: 'serve' | 'build') {
-  dir = await mkdtemp(join(tmpdir(), 'histoire-local-source-'))
+  const dir = await useTempDir('histoire-local-source-')
   const file = join(dir, `source-${command}.mjs`)
   await writeFile(file, embedSourceModule('local', command).replaceAll('import.meta.env.BASE_URL', '"/"').replaceAll('import.meta.hot', 'undefined'))
   return import(pathToFileURL(file).href) as Promise<{ loadDescriptor: () => Promise<unknown> }>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { boxModelLayers, cornerRadius } from '../../../../histoire-app/src/app/components/canvas/measure-box-model.js'
+import { spacing } from './utils/measurement.js'
 
-const spacing = (top: number, right = top, bottom = top, left = right) => ({ top, right, bottom, left })
 const box = { left: 100, top: 50, width: 80, height: 40 }
 
 describe('measure box model layers', () => {

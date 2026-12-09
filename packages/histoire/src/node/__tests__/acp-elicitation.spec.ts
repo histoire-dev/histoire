@@ -1,8 +1,8 @@
 import type { CreateElicitationRequest } from '@agentclientprotocol/sdk'
-import type { UiAgentElicitation, UiAgentElicitationResolved } from '@histoire/shared'
+import type { UiAgentElicitation } from '@histoire/shared'
 import { afterEach, describe, expect, it } from 'vitest'
 import { projectElicitation } from '../acp/elicitation-schema.js'
-import { createElicitationBroker } from '../acp/elicitations.js'
+import { collectingElicitationBroker as broker } from './utils/acp-brokers.js'
 import { disposeAgentManagers, fakeManager } from './utils/acp.js'
 import { disposeConfigProjects } from './utils/config-codemod.js'
 
@@ -21,14 +21,6 @@ const askUserQuestion = {
     question_0_custom: { type: 'string', title: 'Other', description: 'Type your own answer' },
   } },
 } as CreateElicitationRequest
-
-/** Broker collecting emitted cards and resolutions. */
-function broker(timeoutMs?: number) {
-  const cards: UiAgentElicitation[] = []
-  const resolved: UiAgentElicitationResolved[] = []
-  const value = createElicitationBroker({ sanitize: text => text.replace('hunter2', '[redacted]'), emit: card => cards.push(card), resolved: item => resolved.push(item), threadOf: (_, sessionId) => sessionId === 'session' ? 'thread' : undefined, timeoutMs })
-  return { broker: value, cards, resolved }
-}
 
 describe('elicitation schema projection', () => {
   it('projects every supported field kind', () => {

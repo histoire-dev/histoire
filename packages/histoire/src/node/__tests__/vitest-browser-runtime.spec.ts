@@ -1,7 +1,7 @@
-import type { Context } from '../context.js'
 import { transformSync } from 'esbuild'
 import { describe, expect, it } from 'vitest'
 import { vitestBrowserRuntime } from '../virtual/vitest-browser-runtime.js'
+import { createTestContext } from './utils/test-context.js'
 
 /**
  * The app-shell mocker runtime is emitted as source text and only ever executes
@@ -10,22 +10,9 @@ import { vitestBrowserRuntime } from '../virtual/vitest-browser-runtime.js'
  * generated runtimes already have and this one lacked.
  */
 
-function createContext(): Context {
-  return {
-    root: process.cwd(),
-    config: {} as Context['config'],
-    resolvedViteConfig: {} as Context['resolvedViteConfig'],
-    mode: 'dev',
-    storyFiles: [],
-    supportPlugins: [],
-    markdownFiles: [],
-    registeredCommands: [],
-  }
-}
-
 describe('vitestBrowserRuntime', () => {
   it('emits a parseable module wiring the mocker behind import.meta.hot', () => {
-    const source = vitestBrowserRuntime(createContext())
+    const source = vitestBrowserRuntime(createTestContext({ root: process.cwd() }))
 
     // Parses as an ES module (top-level `import.meta` and imports included).
     expect(() => transformSync(source, { loader: 'js', format: 'esm' })).not.toThrow()

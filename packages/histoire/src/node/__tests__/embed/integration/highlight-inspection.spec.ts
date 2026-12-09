@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createEmbedBridgeFixture } from '../../utils/embed/bridge-fixture.js'
+import { mountPreview } from '../../utils/embed/mount-preview.js'
 
 const story = `<script setup>function initial(){ return { clicks:0 } }</script>
 <template><Story id="highlight-story" title="Highlight"><Variant id="one" :init-state="initial"><template #default="{state}"><button data-testid="first" @click="state.clicks++">First {{state.clicks}}</button><button data-testid="second">Second</button></template></Variant></Story></template>`
@@ -10,7 +11,7 @@ describe('highlight ownership', () => {
     const page = await fixture.browser.newPage()
     try {
       await page.goto(`${fixture.hostOrigin}/host.html`)
-      await page.evaluate(`(async()=>{const {createHistoireSession}=await import('/sdk.js');window.session=createHistoireSession({url:${JSON.stringify(fixture.bookUrl)}});await session.connect();await session.selection.select({storyId:'highlight-story',variantId:'one'});window.primary=session.mount(document.querySelector('#mount'),{surface:'preview'});await primary.ready})()`)
+      await mountPreview(page, { url: fixture.bookUrl, storyId: 'highlight-story', variantId: 'one' })
       const frame = page.frames().find(frame => frame.url().includes('__sandbox.html'))!
       await frame.getByTestId('first').focus()
       await page.evaluate('session.inspect.highlight({selector:"[data-testid=first]",durationMs:300})')
@@ -37,7 +38,7 @@ describe('highlight ownership', () => {
     const page = await fixture.browser.newPage()
     try {
       await page.goto(`${fixture.hostOrigin}/host.html`)
-      await page.evaluate(`(async()=>{const {createHistoireSession}=await import('/sdk.js');window.session=createHistoireSession({url:${JSON.stringify(fixture.bookUrl)}});await session.connect();await session.selection.select({storyId:'highlight-story',variantId:'one'});window.primary=session.mount(document.querySelector('#mount'),{surface:'preview'});await primary.ready})()`)
+      await mountPreview(page, { url: fixture.bookUrl, storyId: 'highlight-story', variantId: 'one' })
       const frame = page.frames().find(frame => frame.url().includes('__sandbox.html'))!
       const point = await frame.getByTestId('first').evaluate((element) => {
         const bounds = element.getBoundingClientRect()
@@ -78,7 +79,7 @@ describe('highlight ownership', () => {
     const release = Promise.withResolvers<void>()
     try {
       await page.goto(`${fixture.hostOrigin}/host.html`)
-      await page.evaluate(`(async()=>{const {createHistoireSession}=await import('/sdk.js');window.session=createHistoireSession({url:${JSON.stringify(fixture.bookUrl)}});await session.connect();await session.selection.select({storyId:'highlight-story',variantId:'one'});window.primary=session.mount(document.querySelector('#mount'),{surface:'preview'});await primary.ready})()`)
+      await mountPreview(page, { url: fixture.bookUrl, storyId: 'highlight-story', variantId: 'one' })
       const frame = page.frames().find(frame => frame.url().includes('__sandbox.html'))!
       let reads = 0
       await page.route('**/histoire-embed-origins.json', async (route) => {

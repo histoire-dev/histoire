@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createEmbedBridgeFixture } from '../../utils/embed/bridge-fixture.js'
+import { mountPreview } from '../../utils/embed/mount-preview.js'
 
 const story = `<script lang="ts">
 import {onTest} from 'histoire/client'
@@ -16,7 +17,7 @@ describe('explicit embedded test execution', () => {
     const page = await fixture.browser.newPage()
     try {
       await page.goto(`${fixture.hostOrigin}/host.html`)
-      await page.evaluate(`(async()=>{ const {createHistoireSession}=await import('/sdk.js'); window.session=createHistoireSession({url:${JSON.stringify(fixture.bookUrl)}}); await session.connect(); await session.selection.select({storyId:'tests',variantId:'pass'}); window.primary=session.mount(document.querySelector('#mount'),{surface:'preview'}); await primary.ready })()`)
+      await mountPreview(page, { url: fixture.bookUrl, storyId: 'tests', variantId: 'pass' })
       const definitions = await page.evaluate('session.tests.collect()')
       expect(definitions.definitions).toHaveLength(2)
       const pass = await page.evaluate('session.tests.run({mode:"preview"})')

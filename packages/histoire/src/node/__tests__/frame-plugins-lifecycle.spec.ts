@@ -3,6 +3,7 @@ import type { FramePluginContext } from '../../../../histoire-plugin-kit/src/typ
 import type { FramePluginManifestEntry } from './utils/preview-runtime-app.js'
 import { VARIANT_READY } from '@histoire/protocol'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { settleTimers } from './utils/flush.js'
 import { createPreviewRuntimeApp } from './utils/preview-runtime-app.js'
 
 type Runtime = ReturnType<typeof createPreviewRuntimeApp>
@@ -25,7 +26,7 @@ function createRuntime(options: Parameters<typeof createPreviewRuntimeApp>[0] = 
 /** Lets readiness frames, the manifest import and async attach hooks settle. */
 async function settle(runtime: Runtime) {
   await runtime.frames()
-  await new Promise(resolve => setTimeout(resolve))
+  await settleTimers()
 }
 
 /**

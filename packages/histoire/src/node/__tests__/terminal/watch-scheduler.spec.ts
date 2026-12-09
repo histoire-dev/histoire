@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { flushMicrotasks } from '../utils/flush.js'
+import { flushMicrotasks, settleTimers } from '../utils/flush.js'
 import { deferred } from '../utils/mcp/deferred.js'
 import { storySummary } from './tests-harness.js'
-import { createWatchHarness } from './watch-harness.js'
+import { createWatchHarness, QUIET_MS } from './watch-harness.js'
 
 // Boundary: real execution lane, terminal-scoped owner, test service, affected selection and watch
 // scheduler; only the browser story bodies, the file-event classifier output and collection
@@ -22,7 +22,7 @@ describe('watch scheduling', () => {
     const h = createWatchHarness()
     await h.collectionStarted()
     h.scheduler.set({ enabled: true, scope: { scope: 'all' } })
-    await new Promise(done => setTimeout(done, 40))
+    await settleTimers(QUIET_MS)
     expect(h.log).toEqual([])
     expect(h.states.at(-1)).toMatchObject({ phase: 'waiting', reason: 'Waiting for stories to finish collecting' })
 
@@ -34,7 +34,7 @@ describe('watch scheduling', () => {
     expect(h.targets()).toEqual([{ scope: 'all' }])
     // Repeating the same request neither reruns nor re-analyzes.
     h.scheduler.set({ enabled: true, scope: { scope: 'all' } })
-    await new Promise(done => setTimeout(done, 40))
+    await settleTimers(QUIET_MS)
     expect(h.log.filter(line => line.startsWith('run:'))).toHaveLength(1)
   })
 
@@ -49,7 +49,7 @@ describe('watch scheduling', () => {
     // B is edited while A's body is held; A is not edited again, so only the carried target keeps it owed.
     h.edit(['B'])
     await expect.poll(() => h.states.at(-1)?.reason).toMatch(/stale run/)
-    await new Promise(done => setTimeout(done, 60))
+    await settleTimers(QUIET_MS)
     // Cleanup is held: the lane is occupied and no successor was admitted.
     expect(h.log).not.toContain('run:B')
     expect(h.targets()).toHaveLength(2)
@@ -103,7 +103,7 @@ describe('watch scheduling', () => {
     h.log.length = 0
     h.edit(['B'])
     h.edit([], { reason: 'independent' })
-    await new Promise(done => setTimeout(done, 40))
+    await settleTimers(QUIET_MS)
     expect(h.log).toEqual([])
     h.edit(['A'])
     await expect.poll(() => h.log).toContain('done:A')
@@ -123,7 +123,7 @@ describe('watch scheduling', () => {
     // The late completion must not reschedule A and B.
     hold.cleanupGate!.resolve()
     await expect.poll(() => h.log).toContain('cleanup:A')
-    await new Promise(done => setTimeout(done, 80))
+    await settleTimers(QUIET_MS)
     expect(h.targets()).toHaveLength(2)
     expect(h.phase()).toBe('off')
 
@@ -142,7 +142,7 @@ describe('watch scheduling', () => {
     await expect.poll(() => h.log).toContain('run:A')
     h.scheduler.set({ enabled: false })
     h.scheduler.set({ enabled: true, scope: { scope: 'all' } })
-    await new Promise(done => setTimeout(done, 40))
+    await settleTimers(QUIET_MS)
     expect(h.targets()).toHaveLength(2)
     h.behaviors.delete('A')
     hold.cleanupGate!.resolve()
@@ -178,7 +178,7 @@ describe('watch scheduling', () => {
     await h.collectionDone()
     await expect.poll(() => h.phase()).toBe('paused')
     expect(h.states.at(-1)?.reason).toMatch(/no longer in the catalog/)
-    await new Promise(done => setTimeout(done, 40))
+    await settleTimers(QUIET_MS)
     expect(h.log).toEqual([])
     expect(h.targets()).toHaveLength(1)
   })
@@ -191,7 +191,7 @@ describe('watch scheduling', () => {
     h.edit(['A'])
     await h.collectionFailed(new Error('syntax error in A'))
     await expect.poll(() => h.states.at(-1)?.reason).toMatch(/Collection failed: syntax error in A/)
-    await new Promise(done => setTimeout(done, 40))
+    await settleTimers(QUIET_MS)
     expect(h.log).toEqual([])
     await h.collectionStarted()
     await h.collectionDone()
@@ -207,7 +207,7 @@ describe('watch scheduling', () => {
     await h.collectionDone({ revalidate: true })
     await h.collectionStarted()
     await h.collectionDone()
-    await new Promise(done => setTimeout(done, 60))
+    await settleTimers(QUIET_MS)
     expect(h.targets()).toHaveLength(count)
     expect(h.phase()).toBe('idle')
   })
@@ -219,7 +219,7 @@ describe('watch scheduling', () => {
     h.edit(['A', 'B'])
     await expect.poll(() => h.phase()).toBe('paused')
     expect(h.states.at(-1)?.reason).toMatch(/Run failed: browser crashed/)
-    await new Promise(done => setTimeout(done, 60))
+    await settleTimers(QUIET_MS)
     // A failed before B started, both are still owed and nothing was retried.
     expect(h.log.filter(line => line === 'run:A')).toHaveLength(1)
     h.behaviors.delete('A')
@@ -269,7 +269,7 @@ describe('watch scheduling', () => {
     h.edit(['A'])
     await expect.poll(() => h.states.at(-1)?.reason).toMatch(/queue is full/)
     h.edit(['B'])
-    await new Promise(done => setTimeout(done, 80))
+    await settleTimers(QUIET_MS)
     expect(h.phase()).toBe('waiting')
     expect(h.targets()).toHaveLength(1)
 
@@ -287,7 +287,7 @@ describe('watch scheduling', () => {
     h.edit(['A'])
     await h.collectionStarted()
     await h.collectionDone()
-    await new Promise(done => setTimeout(done, 40))
+    await settleTimers(QUIET_MS)
     expect(h.targets()).toHaveLength(1)
     expect(h.states).toHaveLength(count)
   })

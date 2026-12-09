@@ -27,7 +27,7 @@ describe('mcp SDK read tools', () => {
     expect(tools.map(tool => tool.name).sort()).toEqual([...MCP_READ_TOOLS].sort())
     for (const tool of tools) {
       expect(tool.inputSchema.additionalProperties).toBe(false)
-      expect(tool.outputSchema).toBeDefined()
+      expect(tool.outputSchema).toMatchObject({ type: 'object' })
       expect(tool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false })
     }
     expect(client.getServerVersion()).toEqual({ name: 'histoire', version: 'test-version' })

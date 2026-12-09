@@ -1,6 +1,7 @@
 import { writeFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
 import { createEmbedBridgeFixture } from '../../utils/embed/bridge-fixture.js'
+import { mountPreview } from '../../utils/embed/mount-preview.js'
 
 const story = '<template><Story id="diagnostics" title="Diagnostics"><Variant id="one"><button>Ready</button></Variant></Story></template>'
 
@@ -10,7 +11,7 @@ describe('opt-in live diagnostics', () => {
     const page = await fixture.browser.newPage()
     try {
       await page.goto(`${fixture.hostOrigin}/host.html`)
-      await page.evaluate(`(async()=>{const {createHistoireSession}=await import('/sdk.js');window.session=createHistoireSession({url:${JSON.stringify(fixture.bookUrl)}});await session.connect();await session.selection.select({storyId:'diagnostics',variantId:'one'});await session.mount(document.querySelector('#mount'),{surface:'preview'}).ready})()`)
+      await mountPreview(page, { url: fixture.bookUrl, storyId: 'diagnostics', variantId: 'one', exposePrimary: false })
       const frame = page.frames().find(item => item.url().includes('__sandbox.html'))!
       await frame.evaluate('window.originalLog = console.log; window.originalDebug = console.debug')
       const beforeMs = await frame.evaluate('(()=>{const start=performance.now();for(let index=0;index<300;index++)console.debug("diagnostic overhead sample");return performance.now()-start})()')
@@ -75,7 +76,7 @@ describe('opt-in live diagnostics', () => {
     const page = await fixture.browser.newPage()
     try {
       await page.goto(`${fixture.hostOrigin}/host.html`)
-      await page.evaluate(`(async()=>{const {createHistoireSession}=await import('/sdk.js');window.session=createHistoireSession({url:${JSON.stringify(fixture.bookUrl)}});await session.connect();await session.selection.select({storyId:'diagnostics',variantId:'one'});await session.mount(document.querySelector('#mount'),{surface:'preview'}).ready})()`)
+      await mountPreview(page, { url: fixture.bookUrl, storyId: 'diagnostics', variantId: 'one', exposePrimary: false })
       const frame = page.frames().find(item => item.url().includes('__sandbox.html'))!
       await frame.evaluate('window.originalLog = console.log')
       await page.evaluate('(async()=>{window.observer=session.debug.subscribe(()=>{});window.lost=observer.closed.catch(error=>error.code);await observer.ready})()')

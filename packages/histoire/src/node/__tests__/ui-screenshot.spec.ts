@@ -1,20 +1,18 @@
 import type { UiScreenshotRequest } from '@histoire/shared'
-import { mkdtemp, readFile, rm, symlink } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { readFile, rm, symlink } from 'node:fs/promises'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { PreviewError } from '../runtime/browser/errors.js'
 import { createExecutionService } from '../runtime/execution-service.js'
 import { listScreenshotFiles, readScreenshotFile, saveScreenshotFile } from '../server/ui-channel/files.js'
 import { createUiScreenshotService } from '../server/ui-channel/screenshot-service.js'
 import { deferred } from './utils/mcp/deferred.js'
 import { createPreviewBrowserFixture, PREVIEW_PNG } from './utils/mcp/preview-browser.js'
+import { useTempDir } from './utils/with-temp-dir.js'
 
-const roots: string[] = []
 /** Reuse project-local screenshot fixtures without invoking a real browser. */
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'histoire-ui-screenshot-'))
-  roots.push(root)
+  const root = await useTempDir('histoire-ui-screenshot-')
   const browser = createPreviewBrowserFixture()
   const execution = createExecutionService()
   const resolve = vi.fn(() => browser.session)
@@ -25,9 +23,6 @@ async function fixture() {
 function request(): UiScreenshotRequest {
   return { requestId: 'capture', targets: [{ storyId: 'story', variantId: 'variant' }, { storyId: 'story', variantId: 'second' }], viewport: { width: 480, height: 320 }, scale: 2, format: 'png', background: '$checkerboard' }
 }
-afterEach(async () => {
-  await Promise.all(roots.splice(0).map(root => rm(root, { recursive: true, force: true })))
-})
 
 describe('ui screenshot lane', () => {
   it('enqueues every target and persists one correlated result with recent inventory', async () => {
@@ -157,8 +152,7 @@ describe('ui screenshot lane', () => {
     expect(file.path).toMatch(/^\.histoire\/screenshots\/story--variant--[^/]+\.png$/)
     expect((await readScreenshotFile(value.root, file.path.split('/').pop()!))?.bytes).toEqual(PREVIEW_PNG)
     expect(await readScreenshotFile(value.root, '../secret.png')).toBeUndefined()
-    const outside = await mkdtemp(join(tmpdir(), 'histoire-outside-'))
-    roots.push(outside)
+    const outside = await useTempDir('histoire-outside-')
     await rm(join(value.root, '.histoire'), { recursive: true })
     await symlink(outside, join(value.root, '.histoire'))
     await expect(saveScreenshotFile(value.root, { storyId: 'story', variantId: 'variant' }, 'png', PREVIEW_PNG)).rejects.toThrow('symlink')

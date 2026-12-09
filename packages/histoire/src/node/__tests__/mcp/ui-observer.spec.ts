@@ -20,7 +20,7 @@ describe('mCP UI operation observers', () => {
     expect(events.map(event => event.state)).toEqual(['queued', 'running', 'done'])
     expect(events.map(event => event.cancellable)).toEqual([true, true, false])
     expect(events[2]).toMatchObject({ id: admitted.operationId, tool: 'histoire_run_tests', target: { storyId: 'story', variantId: 'variant' }, progress: { done: 1, total: 1 } })
-    expect(events[2].endedAt).toBeDefined()
+    expect(Number.isNaN(Date.parse(events[2].endedAt))).toBe(false)
     const serialized = JSON.stringify(events)
     expect(serialized).not.toContain('secret-principal')
     expect(serialized).not.toContain('private-request-key')

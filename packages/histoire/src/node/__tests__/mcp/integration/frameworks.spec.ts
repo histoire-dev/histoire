@@ -30,7 +30,7 @@ describe('real framework example conformance', () => {
     if (name !== 'sveltekit') expect(status.data.base).toBe('/book/')
     const catalog = await callMcp(client, 'histoire_list_stories')
     const story = catalog.data.items.find((story: any) => name === 'svelte4' ? story.title === 'BaseButton' : !story.docsOnly && story.variants.length)
-    expect(story).toBeDefined()
+    expect(story).toMatchObject({ id: expect.any(String) })
     expect((await callMcp(client, 'histoire_get_story', { storyId: story.id })).ok).toBe(true)
     const source = await callMcp(client, 'histoire_get_source', { storyId: story.id })
     expect(source.ok).toBe(true)

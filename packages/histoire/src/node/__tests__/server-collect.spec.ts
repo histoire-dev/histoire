@@ -1,11 +1,12 @@
-import type { Context } from '../context.js'
 import { STORY_CHANGED_EVENT } from '@histoire/shared'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createStoryCollector } from '../server/collect.js'
 import { createModuleInvalidators } from '../server/invalidate.js'
 import { notifyStoryChange, notifyStoryListChange } from '../stories.js'
 import * as VirtualFiles from '../virtual/index.js'
+import { createFakeDevServer } from './utils/fake-dev-server.js'
 import { flushMicrotasks } from './utils/flush.js'
+import { createTestContext } from './utils/test-context.js'
 
 /**
  * Behavior of the dev-server collection loop and of the module invalidators it
@@ -13,44 +14,9 @@ import { flushMicrotasks } from './utils/flush.js'
  * against a fake one.
  */
 
-/** Fake Vite dev server recording the messages the collector pushes. */
-function createServer() {
-  const modules = new Map<string, any>()
-  const sent: any[] = []
-
-  return {
-    modules,
-    sent,
-    moduleGraph: {
-      getModuleById: (id: string) => modules.get(id),
-      invalidateModule: vi.fn((mod: any) => {
-        mod.invalidated = true
-      }),
-    },
-    ws: {
-      send: (...args: any[]) => {
-        sent.push(args.length === 1 ? args[0] : { event: args[0], payload: args[1] })
-      },
-    },
-  }
-}
-
-function createContext(storyFiles: any[]): Context {
-  return {
-    root: '/project',
-    config: {} as Context['config'],
-    resolvedViteConfig: {} as Context['resolvedViteConfig'],
-    mode: 'dev',
-    storyFiles,
-    supportPlugins: [],
-    markdownFiles: [],
-    registeredCommands: [],
-  }
-}
-
 describe('createModuleInvalidators', () => {
   it('pushes a hot update only for the non-silent invalidation', () => {
-    const server = createServer()
+    const server = createFakeDevServer()
     server.modules.set('/mod-a', { url: '/mod-a' })
     server.modules.set('/mod-b', { url: '/mod-b' })
     const { invalidateModule, invalidateModuleSilently } = createModuleInvalidators(server as any)
@@ -73,16 +39,16 @@ describe('createModuleInvalidators', () => {
 })
 
 describe('createStoryCollector', () => {
-  let server: ReturnType<typeof createServer>
+  let server: ReturnType<typeof createFakeDevServer>
 
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {})
-    server = createServer()
+    server = createFakeDevServer()
   })
 
   /** Wires a collector over the fake server, with one story file. */
   function createCollector(storyFile: any) {
-    const ctx = createContext([storyFile])
+    const ctx = createTestContext({ storyFiles: [storyFile] })
     const invalidated: string[] = []
     const collector = createStoryCollector({
       ctx,
@@ -145,7 +111,7 @@ describe('createStoryCollector', () => {
     const published = vi.fn()
     const executeStoryFile = vi.fn(() => execution)
     const collector = createStoryCollector({
-      ctx: createContext([{ fileName: 'pending' }]),
+      ctx: createTestContext({ storyFiles: [{ fileName: 'pending' }] }),
       server: server as any,
       collectStories: { clearCache: vi.fn(), executeStoryFile } as any,
       invalidateModule: invalidated,
@@ -170,7 +136,7 @@ describe('createStoryCollector', () => {
     const invalidated = vi.fn()
     const executeStoryFile = vi.fn().mockRejectedValueOnce(new Error('batch failed')).mockResolvedValue(undefined)
     const collector = createStoryCollector({
-      ctx: createContext([{ fileName: 'retry' }]),
+      ctx: createTestContext({ storyFiles: [{ fileName: 'retry' }] }),
       server: server as any,
       collectStories: { clearCache: vi.fn(), executeStoryFile } as any,
       invalidateModule: invalidated,
@@ -189,7 +155,7 @@ describe('createStoryCollector', () => {
 
   it('awaits completed publication before executing the next changed batch', async () => {
     const file = { fileName: 'a', path: '/project/a.js', relativePath: 'a.js', virtual: true, moduleCode: '', story: { id: 'a' } }
-    const ctx = createContext([file])
+    const ctx = createTestContext({ storyFiles: [file] })
     let release: () => void
     let entered: () => void
     const gate = new Promise<void>((resolve) => {
@@ -224,7 +190,7 @@ describe('createStoryCollector', () => {
 
   it('publishes unlinked membership after invalidation and never executes removed files', async () => {
     const file = { fileName: 'a', path: '/project/a.js', relativePath: 'a.js', story: { id: 'a' } }
-    const ctx = createContext([file])
+    const ctx = createTestContext({ storyFiles: [file] })
     const execute = vi.fn(async () => ({ status: 'collected' as const }))
     const invalidated: string[] = []
     const collector = createStoryCollector({ ctx, server: server as any, collectStories: { clearCache: vi.fn(), executeStoryFile: execute }, invalidateModule: id => invalidated.push(id), invalidateModuleSilently: id => invalidated.push(id) })

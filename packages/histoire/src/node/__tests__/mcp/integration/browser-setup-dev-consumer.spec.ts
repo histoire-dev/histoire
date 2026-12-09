@@ -1,13 +1,13 @@
 import { Buffer } from 'node:buffer'
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
-import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { PNG } from 'pngjs'
 import { expect, it } from 'vitest'
 import { createBrowserSetupConsumer, createIsolatedBrowserCache, getCachedChromiumExecutable } from '../../utils/mcp/browser-setup-consumer.js'
 import { callMcp, closeMcpFixtures, connectMcpHttp, startMcpProcess, waitMcp } from '../../utils/mcp/process.js'
+import { useTempDir } from '../../utils/with-temp-dir.js'
 
 /** Complete a public MCP operation and require its terminal user result. */
 async function completeMcpOperation(client: Awaited<ReturnType<typeof connectMcpHttp>>, name: string, arguments_: Record<string, unknown>) {
@@ -32,7 +32,7 @@ async function openToolbarControl(page: any, label: string) {
 }
 
 it.runIf(process.env.HISTOIRE_BROWSER_SETUP_CONSUMER === '1')('proves packed dev MCP, public SDK capture, and toolbar setup/capture with core only', async () => {
-  const directory = await mkdtemp(resolve(tmpdir(), 'histoire browser setup dev consumer '))
+  const directory = await useTempDir('histoire browser setup dev consumer ')
   let dev: ReturnType<typeof startMcpProcess> | undefined
   let client: Awaited<ReturnType<typeof connectMcpHttp>> | undefined
   let browser: any
@@ -148,7 +148,6 @@ it.runIf(process.env.HISTOIRE_BROWSER_SETUP_CONSUMER === '1')('proves packed dev
   finally {
     try {
       await closeMcpFixtures([
-        async () => await rm(directory, { recursive: true, force: true }),
         async () => await sdkProject?.close(),
         async () => await dev?.close(),
         async () => await client?.close(),

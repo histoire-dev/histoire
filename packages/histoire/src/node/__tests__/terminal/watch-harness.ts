@@ -8,6 +8,13 @@ import { createWatchScheduler } from '../../runtime/terminal/watch/scheduler.js'
 import { createTestsHarness } from './tests-harness.js'
 
 /**
+ * Real-time window proving "nothing happens": longer than twice the harness
+ * scheduler's maximum queue-full backoff (40ms) plus its settle delay (5ms), so
+ * any pending evaluation would already have fired.
+ */
+export const QUIET_MS = 90
+
+/**
  * Real lane, owner, test service and watch scheduler; the browser body, the
  * affected classifier output and collection events are driven by the test. The
  * pure selection (`selectAffected`) is the real one.

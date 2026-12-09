@@ -5,7 +5,7 @@ import { createPreviewSession } from '../runtime/browser/session.js'
 import { createBrowserSetupCandidate, createBrowserSetupOwnerFixture } from './utils/browser-setup.js'
 import { deferred } from './utils/mcp/deferred.js'
 
-const mocked = vi.hoisted(() => ({ resolveDriver: vi.fn(), discoverCandidates: vi.fn() }))
+const mocked = await vi.hoisted(async () => (await import('./utils/browser-setup-mocks.js')).createBrowserSetupMocks())
 
 vi.mock('../runtime/browser/setup/driver.js', () => ({ resolveBrowserSetupDriver: mocked.resolveDriver }))
 vi.mock('../runtime/browser/setup/candidates.js', async importOriginal => ({ ...(await importOriginal() as object), discoverBrowserCandidates: mocked.discoverCandidates }))
@@ -42,20 +42,6 @@ function createHeldSession(timeoutMs: number) {
   return { heldDriver, driver, host, launch, owner, session }
 }
 
-/** Resolves whether session authority stopped before its pending dependency. */
-async function settlesWithin(promise: Promise<unknown>, timeoutMs = 300): Promise<boolean> {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  try {
-    return await Promise.race([
-      promise.then(() => true, () => true),
-      new Promise<boolean>((resolve) => { timer = setTimeout(() => resolve(false), timeoutMs) }),
-    ])
-  }
-  finally {
-    clearTimeout(timer)
-  }
-}
-
 describe('preview session browser setup acquisition', () => {
   it('returns cancellation while driver discovery remains pending', async () => {
     const setup = createHeldSession(5_000)
@@ -69,7 +55,7 @@ describe('preview session browser setup acquisition', () => {
 
     controller.abort()
     try {
-      expect(await settlesWithin(outcome)).toBe(true)
+      // Stays pending forever (until the test timeout) if the held dependency was awaited.
       await expect(outcome).resolves.toMatchObject({ state: 'rejected', error: { code: 'CANCELLED' } })
       expect(setup.owner.getSnapshot().state).toBe('unverified')
       setup.heldDriver.resolve({ status: 'available', driver: setup.driver })
@@ -94,7 +80,7 @@ describe('preview session browser setup acquisition', () => {
     await vi.waitFor(() => expect(mocked.resolveDriver).toHaveBeenCalledOnce())
 
     try {
-      expect(await settlesWithin(outcome)).toBe(true)
+      // Stays pending forever (until the test timeout) if the held dependency was awaited.
       await expect(outcome).resolves.toMatchObject({ state: 'rejected', error: { code: 'TIMEOUT' } })
       expect(setup.owner.getSnapshot().state).toBe('unverified')
       setup.heldDriver.resolve({ status: 'available', driver: setup.driver })

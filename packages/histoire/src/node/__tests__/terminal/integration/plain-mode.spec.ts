@@ -8,6 +8,7 @@ import { MCP_BUILT_CLI } from '../../utils/mcp/cli-project.js'
 import { createPackageProcessEnvironment } from '../../utils/process-environment.js'
 import { createTerminalProject, TERMINAL_DEV_ARGS } from '../../utils/terminal/project.js'
 import { startPty } from '../../utils/terminal/pty.js'
+import { waitForOutput } from '../../utils/terminal/wait-for-output.js'
 
 /** Cleanup registered by each test; always joined, even after a failed assertion. */
 const cleanup: (() => Promise<unknown>)[] = []
@@ -76,18 +77,14 @@ it('writes only plain text to pipes and installs no stdin reader', async () => {
     if (child.exitCode === null) child.kill('SIGKILL')
     await closed
   })
-  const waitFor = async (pattern: RegExp) => {
-    const deadline = Date.now() + 60_000
-    while (!pattern.test(output)) {
-      if (Date.now() > deadline || child.exitCode !== null) throw new Error(`Missing ${pattern}:\n${output.slice(0, 2000)}`)
-      await new Promise(resolve => setTimeout(resolve, 50))
-    }
-  }
+  const waitFor = (pattern: RegExp) => waitForOutput(() => output, pattern, { hasExited: () => child.exitCode !== null })
   await waitFor(/Local: http:\/\/127\.0\.0\.1:\d+\//)
   await waitFor(/Ready in/)
   child.stdin.write('restart\nquit\n')
   child.stdin.end()
-  await new Promise(resolve => setTimeout(resolve, 1000))
+  // The server must keep serving: stdin is not read, so neither command did anything.
+  const local = /Local: (http:\/\/127\.0\.0\.1:\d+\/)/.exec(output)![1]
+  expect((await fetch(local)).status).toBe(200)
   expect(child.exitCode).toBeNull()
   expect(output).not.toMatch(/Restarting|Unknown command/)
   expect(output).not.toMatch(TUI_CONTROLS)

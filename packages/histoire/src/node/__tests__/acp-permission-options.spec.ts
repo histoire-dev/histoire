@@ -1,7 +1,7 @@
 import type { RequestPermissionRequest } from '@agentclientprotocol/sdk'
 import type { UiAgentPermission } from '@histoire/shared'
 import { afterEach, describe, expect, it } from 'vitest'
-import { createPermissionBroker } from '../acp/permissions.js'
+import { collectingPermissionBroker as broker } from './utils/acp-brokers.js'
 import { disposeAgentManagers, fakeManager } from './utils/acp.js'
 import { disposeConfigProjects } from './utils/config-codemod.js'
 
@@ -21,14 +21,6 @@ const planExit: RequestPermissionRequest = {
     { optionId: 'exit-plan-default', name: 'Yes, manually approve edits', kind: 'allow_once' },
     { optionId: 'reject', name: 'No, keep planning', kind: 'reject_once' },
   ],
-}
-
-/** Broker under a given policy, collecting emitted cards and resolutions. */
-function broker() {
-  const cards: UiAgentPermission[] = []
-  const resolved: string[] = []
-  const value = createPermissionBroker({ root: '/project', policy: () => ({ fileEdits: 'ask', terminal: 'ask' }), emit: card => cards.push(card), resolved: id => resolved.push(id), sanitize: text => text.replace('hunter2', '[redacted]'), threadOf: () => 'thread' })
-  return { broker: value, cards, resolved }
 }
 
 describe('plan mode exit approval', () => {

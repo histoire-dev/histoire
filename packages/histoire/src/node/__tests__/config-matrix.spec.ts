@@ -1,6 +1,7 @@
 import type { Context } from '../context.js'
 import { describe, expect, it } from 'vitest'
 import { getDefaultConfig } from '../config/defaults.js'
+import { mergeConfig } from '../config/merge.js'
 import { processConfig } from '../config/process.js'
 
 describe('matrix numeric configuration', () => {
@@ -18,5 +19,23 @@ describe('matrix numeric configuration', () => {
       config.ui.matrix = { numericValues }
       await expect(processConfig({ config, root: '/tmp' } as Context)).rejects.toThrow('ui.matrix.numericValues')
     }
+  })
+})
+
+describe('mergeConfig', () => {
+  it('accumulates viteNodeInlineDeps from plugins and user config', () => {
+    const fromVuePlugin = { viteNodeInlineDeps: [/vuetify/] }
+    const fromQuasarPlugin = { viteNodeInlineDeps: [/extras/] }
+    const user = { viteNodeInlineDeps: ['my-lib'] }
+    const merged = mergeConfig(user, mergeConfig(fromQuasarPlugin, fromVuePlugin) as any)
+    expect(merged.viteNodeInlineDeps).toEqual(expect.arrayContaining([/vuetify/, /extras/, 'my-lib']))
+    expect(merged.viteNodeInlineDeps).toHaveLength(3)
+  })
+
+  it('preserves user Node build target and source exclusion over defaults', () => {
+    const result = mergeConfig({ build: { target: 'node', node: { includeSource: false }, excludeFromVendorsChunk: ['custom'] } }, { build: { target: 'static', node: { includeSource: true }, excludeFromVendorsChunk: ['default'] } })
+    expect(result.build.target).toBe('node')
+    expect(result.build.node.includeSource).toBe(false)
+    expect(result.build.excludeFromVendorsChunk).toEqual(expect.arrayContaining(['custom', 'default']))
   })
 })

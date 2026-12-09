@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'pathe'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createAgentDiscovery } from '../acp/discovery.js'
-import { disposeAgentManagers, fakeAgentFile, fakeManager, testAgentManager } from './utils/acp.js'
+import { disposeAgentManagers, fakeAgentFile, fakeManager, running, testAgentManager } from './utils/acp.js'
 import { configTestProject, disposeConfigProjects } from './utils/config-codemod.js'
 
 afterEach(async () => {
@@ -112,7 +112,7 @@ describe('agent model and effort defaults', () => {
     await expect(first).resolves.toEqual(await duplicate)
     await Promise.all([second, third])
     expect(await launches()).toHaveLength(3)
-    for (const pid of await launches()) expect(() => process.kill(pid, 0)).toThrow()
+    for (const pid of await launches()) await expect.poll(() => running(pid), { timeout: 10_000 }).toBe(false)
   })
 
   it('retires held discovery on environment rotation and manager teardown', async () => {
@@ -125,6 +125,6 @@ describe('agent model and effort defaults', () => {
     await expect.poll(async () => (await readFile(join(root, 'launches.txt'), 'utf8')).trim().split('\n').length).toBe(2)
     await manager.close()
     expect(await next).toBeInstanceOf(Error)
-    for (const pid of (await readFile(join(root, 'launches.txt'), 'utf8')).trim().split('\n').map(Number)) expect(() => process.kill(pid, 0)).toThrow()
+    for (const pid of (await readFile(join(root, 'launches.txt'), 'utf8')).trim().split('\n').map(Number)) await expect.poll(() => running(pid), { timeout: 10_000 }).toBe(false)
   })
 })
