@@ -35,7 +35,7 @@ it('serves packed Node 22 consumers and copied artifacts with optional peers iso
 
     // Parse the documented client object, substituting only installation paths.
     const guide = await readFile(resolve(MCP_REPOSITORY_ROOT, 'docs/guide/mcp.md'), 'utf8')
-    const example = JSON.parse(guide.match(/```json\n([\s\S]*?)\n```/)![1]).mcpServers.histoire
+    const example = JSON.parse(guide.match(/```json(?: \[mcp\.json\])?\n([\s\S]*?)\n```/)![1]).mcpServers.histoire
     const args = example.args.map((argument: string) => argument.replace('/absolute/path/to/project/node_modules/histoire/bin.mjs', consumer.cli).replace('/absolute/path/to/project', consumer.root))
     const transport = new StdioClientTransport({ command: process.env.HISTOIRE_MCP_TEST_NODE || process.execPath, args, cwd: tmpdir(), stderr: 'pipe', env: createMcpProcessEnvironment() as Record<string, string> })
     transport.stderr.on('data', () => {})
