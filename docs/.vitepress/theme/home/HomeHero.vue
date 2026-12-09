@@ -122,7 +122,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.hero { position: relative; max-width: 1400px; margin: 0 auto; padding: 72px 24px 0; text-align: center; }
+.hero { position: relative; max-width: 1400px; margin: 0 auto; padding: 96px 24px 0; text-align: center; }
 /* Dotted canvas behind the title, fading out before the demo window. */
 .hero::before { content: ''; position: absolute; inset: 0 0 auto; height: 640px; background-image: radial-gradient(var(--h-border) 1px, transparent 1px); background-size: 22px 22px; -webkit-mask-image: radial-gradient(70% 90% at 50% 30%, #000, transparent); mask-image: radial-gradient(70% 90% at 50% 30%, #000, transparent); pointer-events: none; }
 .hero > :not(.floaters) { position: relative; z-index: 1; }
@@ -130,7 +130,7 @@ onBeforeUnmount(() => {
 .hero > .floaters { z-index: 4; }
 /* The headline controls open dropdowns over the text rows below them, so it stacks above its later siblings. */
 .hero > .headline { z-index: 3; }
-.logo { display: block; width: 72px; height: 72px; margin: 0 auto 20px; }
+.logo { display: block; width: 72px; height: 72px; margin: 0 auto 36px; }
 .latest { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: 96px auto 0; padding: 24px 28px; border: 1px solid var(--h-border); border-radius: var(--h-radius-panel); background: var(--h-surface); text-align: left; text-decoration: none; transition: border-color .2s; }
 .latest:hover { border-color: var(--h-accent); text-decoration: none; }
 .latest .text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -140,12 +140,12 @@ onBeforeUnmount(() => {
 .latest .read { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border: 1px solid var(--h-border); border-radius: var(--h-radius-button); background: var(--h-chip); color: var(--h-text); font: 600 14px var(--h-sans); }
 .latest:hover .read { background: var(--h-accent); border-color: var(--h-accent); color: var(--h-on-accent); }
 @media (max-width: 640px) { .latest { flex-direction: column; align-items: flex-start; } }
-.lead { max-width: 680px; margin: 22px auto 0; font-size: 18px; line-height: 1.6; color: var(--h-muted); }
-.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
+.lead { max-width: 680px; margin: 44px auto 0; font-size: 18px; line-height: 1.6; color: var(--h-muted); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 20px; }
 /* Keycap hint inside the buttons; the shortcut itself is handled on the window. */
 .actions kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; background: rgb(0 0 0 / .18); font: 700 11px var(--h-mono); opacity: .9; }
 .cta-alt kbd { background: var(--h-chip); color: var(--h-muted); }
-.stage { position: relative; margin: 56px auto 0; }
+.stage { position: relative; margin: 120px auto 0; }
 .stage::before { content: ''; position: absolute; inset: -40px 5% auto; height: 70%; z-index: 0; pointer-events: none; background: radial-gradient(50% 60% at 50% 40%, var(--h-accent-soft), transparent 75%); filter: blur(30px); }
 .window { position: relative; z-index: 1; overflow: hidden; border: 1px solid var(--h-border); border-radius: 28px; background: var(--h-surface); box-shadow: var(--h-shadow-panel), 0 40px 120px -40px rgb(16 185 129 / .35); }
 .bar { display: flex; align-items: center; gap: 6px; padding: 0 14px; height: 38px; border-bottom: 1px solid var(--h-border); background: var(--h-chip); }

@@ -84,7 +84,7 @@ onBeforeUnmount(() => observer?.disconnect())
 </template>
 
 <style scoped>
-.headline { display: grid; justify-items: center; gap: 36px; }
+.headline { display: grid; justify-items: center; gap: 56px; }
 /* Dashed outline and size tag copy the workbench measure tool. */
 .measure { position: relative; max-width: 1000px; padding: 4px 12px; border: 1px dashed rgb(249 115 22 / .7); border-radius: 4px; background: rgb(249 115 22 / .06); }
 .measure h1 { margin: 0; border: 0; padding: 0; line-height: 1.06; letter-spacing: -.035em; transition: color .2s; }

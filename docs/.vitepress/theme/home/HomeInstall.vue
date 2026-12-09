@@ -52,7 +52,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 </template>
 
 <style scoped>
-.install { display: flex; align-items: center; gap: 14px; width: min(100%, 760px); min-height: 64px; margin: 30px auto 0; padding: 0 14px 0 22px; border: 1px solid var(--h-border); border-radius: 14px; background: var(--h-surface); text-align: left; }
+.install { display: flex; align-items: center; gap: 14px; width: min(100%, 760px); min-height: 64px; margin: 88px auto 0; padding: 0 14px 0 22px; border: 1px solid var(--h-border); border-radius: 14px; background: var(--h-surface); text-align: left; }
 .prompt { color: var(--h-accent-text); font: 700 18px var(--h-mono); }
 code { flex: 1; min-width: 0; padding: 0; background: none; color: var(--h-text); font: 500 16px var(--h-mono); overflow-wrap: anywhere; }
 /* Blinking block caret after the command, still when motion is reduced. */
