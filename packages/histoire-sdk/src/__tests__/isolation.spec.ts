@@ -1,7 +1,7 @@
 import type { HistoireSessionNotification } from '../adapters/types.js'
 import { describe, expect, it, vi } from 'vitest'
 import { createHistoireSessionWithAdapters } from '../internal.js'
-import { deferred, sourceFixture } from './fixtures/session.js'
+import { deferred, flush, sourceFixture } from './fixtures/session.js'
 
 /** Fixture transport owns all DOM work; controller never dereferences this box. */
 const container = {} as HTMLElement
@@ -63,7 +63,7 @@ describe('immutable projections and captured owners', () => {
     await vi.waitFor(() => expect(fixture.request).toHaveBeenCalled())
     await session.dispose()
     response.reject(new Error('Late abandoned content failure'))
-    await new Promise(resolve => setTimeout(resolve, 0))
+    await flush()
     expect(session.getSnapshot().status).toBe('disposed')
   })
 

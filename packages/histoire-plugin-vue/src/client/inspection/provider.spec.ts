@@ -2,12 +2,13 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { createApp, defineAsyncComponent, defineComponent, Fragment, h, KeepAlive, nextTick, ref, Suspense, Teleport } from 'vue'
 import { createVueInspectionProvider } from './provider.js'
+import { resetDocumentBody } from './test-dom.js'
 
 const cleanup: Array<() => void> = []
 
 afterEach(() => {
   cleanup.splice(0).reverse().forEach(dispose => dispose())
-  document.body.innerHTML = ''
+  resetDocumentBody()
 })
 
 /** Mount an actual Vue app, retaining its provider through its real lifetime. */

@@ -6,7 +6,7 @@ import { reactView } from '../react/index.js'
 import { svelte4View } from '../svelte4/index.js'
 import { svelte5View } from '../svelte5/index.js'
 import { vueView } from '../vue/mount.js'
-import { createTestHost, plugin } from './fixtures/host.js'
+import { createTestHost, plugin, settle as settleHost } from './fixtures/host.js'
 import { probe } from './fixtures/views/probe.js'
 import Svelte4View from './fixtures/views/View.v4.svelte'
 import Svelte5View from './fixtures/views/View.v5.svelte'
@@ -14,7 +14,7 @@ import { ReactView, VueView } from './fixtures/views/views.js'
 
 /** Lets framework schedulers (Vue, Svelte 5 effects) flush. */
 async function settle() {
-  await new Promise(resolve => setTimeout(resolve))
+  await settleHost()
   flushSvelte()
 }
 

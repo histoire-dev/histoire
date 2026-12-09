@@ -23,15 +23,15 @@ describe('plugin channel payloads', () => {
     const attributed = { ...message, target: { storyId: 's', variantId: 'v' }, runtimeId: 'doc' }
     expect(() => validatePluginChannelPayload({ ...attributed, type: 'histoire:attached', data: null }, true)).not.toThrow()
     expect(() => validatePluginChannelPayload({ ...attributed, type: 'histoire:error', data: { phase: 'attach', message: 'boom' } }, true)).not.toThrow()
-    expect(() => validatePluginChannelPayload({ ...attributed, type: 'histoire:attached', data: { forged: true } }, true)).toThrow()
-    expect(() => validatePluginChannelPayload({ ...attributed, type: 'histoire:other', data: null }, true)).toThrow()
-    expect(() => validatePluginChannelPayload({ ...attributed, target: { storyId: 's', variantId: null } }, true)).toThrow()
+    expect(() => validatePluginChannelPayload({ ...attributed, type: 'histoire:attached', data: { forged: true } }, true)).toThrow('Plugin notice carries no data')
+    expect(() => validatePluginChannelPayload({ ...attributed, type: 'histoire:other', data: null }, true)).toThrow('Unknown plugin notice')
+    expect(() => validatePluginChannelPayload({ ...attributed, target: { storyId: 's', variantId: null } }, true)).toThrow('Plugin channel needs a variant')
   })
 
   it('keeps plugin traffic and named host channels apart on the bridge', () => {
     expect(() => validateBridgePayload('plugin.post', message)).not.toThrow()
-    expect(() => validateBridgePayload('channel.post', { ...message, name: 'factory' })).toThrow()
-    expect(() => validateBridgeEventPayload('channel.message', { ...message, target: { storyId: 's', variantId: 'v' }, runtimeId: 'doc' })).toThrow()
+    expect(() => validateBridgePayload('channel.post', { ...message, name: 'factory' })).toThrow('Unknown command argument')
+    expect(() => validateBridgeEventPayload('channel.message', { ...message, target: { storyId: 's', variantId: 'v' }, runtimeId: 'doc' })).toThrow('Invalid host channel payload')
     const request = { ...owner, kind: 'request', requestId: '1', command: 'plugin.post', payload: message }
     expect(() => validateBridgeEnvelope(request, owner, 'data')).toThrow('Data port cannot execute runtime commands')
     expect(() => validateBridgeEnvelope(request, owner, 'primary')).not.toThrow()
@@ -41,9 +41,9 @@ describe('plugin channel payloads', () => {
     const payload = { ...message, target: { storyId: 's', variantId: 'v' }, runtimeId: 'doc' }
     const event = { ...owner, runtimeId: 'doc', target: { storyId: 's', variantId: 'other' }, kind: 'event', event: 'plugin.message', sequence: 1, payload }
     expect(() => validateBridgeEnvelope(event, owner, 'primary', undefined, 'child-to-parent')).not.toThrow()
-    expect(() => validateBridgeEnvelope({ ...event, runtimeId: 'forged' }, owner, 'primary', undefined, 'child-to-parent')).toThrow()
-    expect(() => validateBridgeEnvelope({ ...event, target: { storyId: 'other', variantId: 'v' } }, owner, 'primary', undefined, 'child-to-parent')).toThrow()
-    expect(() => validateBridgeEnvelope(event, owner, 'controls', undefined, 'child-to-parent')).toThrow()
+    expect(() => validateBridgeEnvelope({ ...event, runtimeId: 'forged' }, owner, 'primary', undefined, 'child-to-parent')).toThrow('Application channel event requires exact primary document and story')
+    expect(() => validateBridgeEnvelope({ ...event, target: { storyId: 'other', variantId: 'v' } }, owner, 'primary', undefined, 'child-to-parent')).toThrow('Application channel event requires exact primary document and story')
+    expect(() => validateBridgeEnvelope(event, owner, 'controls', undefined, 'child-to-parent')).toThrow('Application channel event requires exact primary document and story')
   })
 })
 
@@ -71,7 +71,7 @@ describe('frame plugin inventory in source descriptors', () => {
     // Books without frame plugins keep the legacy shape.
     expect(() => validateHistoireSourceDescriptor(descriptor)).not.toThrow()
     for (const framePlugins of [[{ id: 'Probe', apiVersion: 1 }], [{ id: 'probe', apiVersion: 1, client: '/abs/path.js' }], [{ id: 'probe', apiVersion: 1 }, { id: 'probe', apiVersion: 1 }], [{ id: 'probe', apiVersion: 1.5 }], {}]) {
-      expect(() => validateHistoireSourceDescriptor({ ...advertised, framePlugins })).toThrow()
+      expect(() => validateHistoireSourceDescriptor({ ...advertised, framePlugins })).toThrow(expect.objectContaining({ code: 'INVALID_ARGUMENT' }))
     }
   })
 })

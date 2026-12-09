@@ -148,3 +148,8 @@ export function createTestHost(plugins: ExtensionHostPlugin[], services: Partial
 export function ids(host: ExtensionHost, kind: 'command' | 'inspector.tab' = 'command'): string[] {
   return host.contributions(kind).map(entry => entry.id)
 }
+
+/** Lets queued promise reactions and timers of async mounts/setups run. */
+export function settle(): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve))
+}

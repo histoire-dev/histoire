@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createHistoireSessionWithAdapters } from '../internal.js'
-import { deferred, sourceFixture } from './fixtures/session.js'
+import { deferred, flush, sourceFixture } from './fixtures/session.js'
 
 describe('source operation ownership and persistence', () => {
   it('rejects disposal during connection immediately and closes late acquired source once', async () => {
@@ -10,7 +10,7 @@ describe('source operation ownership and persistence', () => {
     const session = createHistoireSessionWithAdapters({ url: 'https://book.test/' }, fixture.adapters)
     const connect = session.connect()
     await vi.waitFor(() => expect(session.getSnapshot().status).toBe('connecting'))
-    await new Promise(resolve => setTimeout(resolve, 0))
+    await flush()
     const closing = session.dispose()
     await expect(connect).rejects.toMatchObject({ code: 'DISPOSED' })
     acquisition.resolve(fixture.connection)

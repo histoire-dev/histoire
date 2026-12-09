@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createLiveBroker } from '../node/broker.js'
 
 interface TestPeer { principal: string, call: (name: string, input: unknown, signal: AbortSignal) => Promise<{ value: string }> }
@@ -28,6 +28,8 @@ async function pair(broker: ReturnType<typeof createLiveBroker>, peer: TestPeer,
   const grant = broker.createGrant({ principal, sourceUrl: source, scopes: ['inspection'] })
   return broker.attach(peer, { grant: grant.token, sourceUrl: source, identity, scopes: ['inspection'] })
 }
+
+afterEach(() => vi.useRealTimers())
 
 describe('live broker authority', () => {
   it('isolates principals and consumes each grant once', async () => {
@@ -357,10 +359,12 @@ describe('live broker authority', () => {
   })
 
   it('expires an inactive attachment without later broker traffic', async () => {
+    vi.useFakeTimers()
     const { broker, peer } = fixture()
     try {
       const attachment = await pair(broker, peer)
-      await new Promise(resolve => setTimeout(resolve, 550))
+      // Lease is 500ms: expiry must come from the broker's own timer, not later traffic.
+      await vi.advanceTimersByTimeAsync(550)
       await expect(broker.heartbeat(peer, attachment.attachmentId)).rejects.toThrow('Session unavailable')
       expect(await broker.list('alice')).toEqual([])
     }

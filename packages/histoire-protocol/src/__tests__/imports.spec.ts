@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
-import { readdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { assertPortableDist } from './fixtures/portable-dist.js'
 
 /** Portable built package directory; test/development imports are excluded. */
 const packageRoot = fileURLToPath(new URL('../../', import.meta.url))
@@ -18,24 +18,8 @@ describe('published portable graph', () => {
   })
 
   it('ships JavaScript/declarations with only relative portable imports', async () => {
-    const queue = [`${packageRoot}/dist`]
-    let declarations = 0
-    while (queue.length) {
-      const path = queue.pop()!
-      for (const entry of await readdir(path, { withFileTypes: true })) {
-        const file = `${path}/${entry.name}`
-        if (entry.isDirectory()) {
-          queue.push(file)
-          continue
-        }
-        if (!/\.(?:js|d\.ts)$/.test(entry.name)) continue
-        const source = await readFile(file, 'utf8')
-        if (entry.name.endsWith('.d.ts')) declarations++
-        const imports = source.matchAll(/(?:from\s*|import\s*\()(['"])([^'"]+)\1/g)
-        for (const match of imports) expect(match[2].startsWith('.'), `${file} imports ${match[2]}`).toBe(true)
-        expect(source).not.toMatch(/\b(?:HTMLElement|HistoireTestHandler|HistoireTestContext)\b/)
-      }
-    }
+    const { declarations, sources } = await assertPortableDist(`${packageRoot}/dist`)
     expect(declarations).toBeGreaterThan(0)
+    for (const source of sources) expect(source).not.toMatch(/\b(?:HTMLElement|HistoireTestHandler|HistoireTestContext)\b/)
   })
 })

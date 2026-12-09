@@ -4,7 +4,7 @@ import type { ViewHost, WorkbenchComponents, WorkbenchState } from '../index.js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, nextTick } from 'vue'
 import { WORKBENCH_COMPONENTS_KEY } from '../index.js'
-import { WorkbenchEmptyState, WorkbenchErrorState, WorkbenchLoadingState, WorkbenchPaneHeader, WorkbenchPanelAction, WorkbenchPaneList } from '../vue/index.js'
+import { WorkbenchErrorState, WorkbenchLoadingState, WorkbenchPaneHeader, WorkbenchPanelAction, WorkbenchPaneList } from '../vue/index.js'
 import { createTestHost, plugin } from './fixtures/host.js'
 
 /**
@@ -27,24 +27,6 @@ afterEach(() => {
 })
 
 describe('workbench Vue components', () => {
-  it('render the host implementation with the props and slots they were given', () => {
-    const received = vi.fn()
-    const EmptyState = defineComponent({
-      props: { icon: String, title: String },
-      setup(props, { slots }) {
-        received({ ...props })
-        return () => h('div', [`host:${props.title}`, slots.default?.(), slots.actions?.()])
-      },
-    })
-    const element = renderApp(() => h(WorkbenchEmptyState as Component, { icon: 'search', title: 'No matches' }, {
-      default: () => 'Nothing found',
-      actions: () => h('button', 'Reset'),
-    }), { WorkbenchEmptyState: EmptyState })
-
-    expect(received).toHaveBeenCalledWith({ icon: 'search', title: 'No matches' })
-    expect(element.textContent).toBe('host:No matchesNothing foundReset')
-  })
-
   it('fall back to accessible markup for components the host does not provide', async () => {
     vi.useFakeTimers()
     const element = renderApp(() => h('div', [

@@ -15,7 +15,7 @@ describe('runInQuasarScope', () => {
     const cwdFunction = process.cwd
     const [result, outside] = await Promise.all([
       runInQuasarScope(root, async () => {
-        await new Promise(resolve => setTimeout(resolve))
+        await Promise.resolve()
         return [process.cwd(), resolve('src')]
       }),
       // Other in-process work during the load keeps the real cwd.
@@ -52,13 +52,15 @@ describe('runInQuasarScope', () => {
   it('isolates overlapping loads and restores globals once both finished', async () => {
     const cwdFunction = process.cwd
     const otherRoot = resolve('/other-project')
-    const [a, b] = await Promise.all([
-      runInQuasarScope(root, async () => {
-        await new Promise(resolve => setTimeout(resolve, 10))
-        return process.cwd()
-      }),
-      runInQuasarScope(otherRoot, async () => process.cwd()),
-    ])
+    // The first load stays pending until the second one has finished, so both overlap.
+    const gate = Promise.withResolvers<void>()
+    const first = runInQuasarScope(root, async () => {
+      await gate.promise
+      return process.cwd()
+    })
+    const b = await runInQuasarScope(otherRoot, async () => process.cwd())
+    gate.resolve()
+    const a = await first
     expect([a, b]).toEqual([root, otherRoot])
     expect(process.cwd).toBe(cwdFunction)
   })
@@ -69,10 +71,10 @@ describe('runInQuasarScope', () => {
     let leaked: Promise<string> | undefined
     await runInQuasarScope(root, async () => {
       // e.g. a watcher started by a Vite plugin factory or the user config.
-      leaked = new Promise(resolve => setTimeout(() => {
+      leaked = new Promise(resolve => setImmediate(() => {
         console.log('watcher tick')
         resolve(process.cwd())
-      }, 20))
+      }))
     })
     await runInQuasarScope(resolve('/other-project'), async () => {
       expect(await leaked).toBe(realCwd)

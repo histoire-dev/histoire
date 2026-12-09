@@ -2,6 +2,7 @@ import type { DecodedLine } from '../terminal/output/decoder.js'
 import { Buffer } from 'node:buffer'
 import { describe, expect, it } from 'vitest'
 import { createLineDecoder } from '../terminal/output/decoder.js'
+import { sanitizeText } from '../terminal/output/sanitize.js'
 
 /** Decodes chunks and returns every emitted line. */
 function decode(chunks: Array<string | Uint8Array>, secrets: string[] = [], max?: number): DecodedLine[] {
@@ -45,5 +46,12 @@ describe('line decoder', () => {
   it('bounds oversized lines with an explicit count and keeps draining following lines', () => {
     const lines = decode([`${'a'.repeat(100)}`, 'b'.repeat(100), '\nafter\n'], [], 64)
     expect(lines).toEqual([{ text: 'a'.repeat(64), truncated: 136 }, { text: 'after', truncated: 0 }])
+  })
+})
+
+describe('text sanitizer', () => {
+  it('drops carriage returns and bidi controls but keeps newlines', () => {
+    expect(sanitizeText('safe\rEVIL\nnext')).toBe('safeEVIL\nnext')
+    expect(sanitizeText('a‮b⁦c⁩d‏e')).toBe('abcde')
   })
 })

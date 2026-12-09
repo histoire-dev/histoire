@@ -55,6 +55,16 @@ function createApi(initial: HistoireCatalogStory | undefined) {
   return { api, publish, values }
 }
 
+/**
+ * Waits until every catalog fetch started so far has resolved and the model consumed its result,
+ * so "nothing was notified" assertions do not race the model's async continuation.
+ * @param getStory Catalog fetch spy of the API double (its recorded `mock.results`).
+ */
+async function fetchesSettled(getStory: ReturnType<typeof vi.fn>) {
+  await Promise.all(getStory.mock.results.map(result => result.value))
+  for (let turn = 0; turn < 5; turn++) await Promise.resolve()
+}
+
 const options = { embedHost: 'histoire', baseUrl: 'https://book.test/' }
 const target = { storyId: 'button', variantId: 'a' }
 const twoLinks = [{ type: 'link', url: 'https://one.test' }, { type: 'link', url: 'https://two.test' }]
@@ -104,11 +114,11 @@ describe('design model', () => {
     model.subscribe(listener)
     publish(story(twoLinks))
     await vi.waitFor(() => expect(api.context.catalog.getStory).toHaveBeenCalledTimes(2))
-    await new Promise(resolve => setTimeout(resolve))
+    await fetchesSettled(api.context.catalog.getStory)
     expect(listener).not.toHaveBeenCalled()
     publish(story([twoLinks[1]]))
     await vi.waitFor(() => expect(model.get(target)?.designs).toHaveLength(1))
-    await new Promise(resolve => setTimeout(resolve))
+    await fetchesSettled(api.context.catalog.getStory)
     expect(listener).toHaveBeenCalledTimes(1)
   })
 
@@ -131,9 +141,9 @@ describe('design model', () => {
     await vi.waitFor(() => expect(model.has({ storyId: 'story-39', variantId: 'a' })).toBe(true))
     api.context.catalog.getStory.mockClear()
     publish(story(twoLinks))
-    await new Promise(resolve => setTimeout(resolve))
+    await vi.waitFor(() => expect(api.context.catalog.getStory).toHaveBeenCalledWith('story-39'))
+    await fetchesSettled(api.context.catalog.getStory)
     expect(api.context.catalog.getStory.mock.calls.length).toBeLessThan(40)
-    expect(api.context.catalog.getStory).toHaveBeenCalledWith('story-39')
   })
 
   it('remembers the selected design by entry index and falls back to the first valid one', async () => {

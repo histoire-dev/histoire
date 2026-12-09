@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createEmbedCyclicState, createEmbedSparseArray } from '../../../histoire/src/node/__tests__/utils/embed/state.js'
+import { countWireString } from '../bridge/string-size.js'
 import { HistoireSdkError, measureWireValue, validateWireValue } from '../index.js'
 
 describe('bounded wire accounting', () => {
@@ -68,8 +69,8 @@ describe('bounded wire accounting', () => {
     for (const value of inputs) {
       expect(() => measureWireValue(value, { mode: 'state', maxBytes: 64 })).toThrow(expect.objectContaining({ code: 'RESULT_TOO_LARGE' }))
     }
-    expect(() => measureWireValue({ a: {}, b: {} }, { maxContainers: 2 })).toThrow()
-    expect(() => measureWireValue({ a: 1, b: 2 }, { maxEdges: 1 })).toThrow()
+    expect(() => measureWireValue({ a: {}, b: {} }, { maxContainers: 2 })).toThrow(expect.objectContaining({ code: 'RESULT_TOO_LARGE' }))
+    expect(() => measureWireValue({ a: 1, b: 2 }, { maxEdges: 1 })).toThrow(expect.objectContaining({ code: 'RESULT_TOO_LARGE' }))
   })
 
   it('uses catalog limit instead of generic response limit and state event override', () => {
@@ -77,8 +78,8 @@ describe('bounded wire accounting', () => {
     expect(() => validateWireValue(large, { kind: 'response', name: 'catalog.list' })).not.toThrow()
     expect(() => validateWireValue(large, { kind: 'response', name: 'docs.get' })).toThrow(expect.objectContaining({ code: 'RESULT_TOO_LARGE' }))
     expect(() => validateWireValue({ text: 'x'.repeat(70_000) }, { kind: 'event', name: 'state.changed' })).not.toThrow()
-    expect(() => validateWireValue({ text: 'x'.repeat(70_000) }, { kind: 'event', name: 'events.appended' })).toThrow()
-    expect(() => validateWireValue({ message: 'x'.repeat(16_384) }, { kind: 'error', name: 'docs.get' })).toThrow()
+    expect(() => validateWireValue({ text: 'x'.repeat(70_000) }, { kind: 'event', name: 'events.appended' })).toThrow(expect.objectContaining({ code: 'RESULT_TOO_LARGE' }))
+    expect(() => validateWireValue({ message: 'x'.repeat(16_384) }, { kind: 'error', name: 'docs.get' })).toThrow(expect.objectContaining({ code: 'RESULT_TOO_LARGE' }))
   })
 
   it('charges enumerable extra array fields in state mode and rejects them, holes and symbols in JSON', () => {
@@ -92,5 +93,40 @@ describe('bounded wire accounting', () => {
     expect(() => measureWireValue(createEmbedSparseArray(2))).toThrow(expect.objectContaining({ code: 'INVALID_ARGUMENT' }))
     expect(() => measureWireValue({ [Symbol('key')]: 1 }, { mode: 'state' })).toThrow(expect.objectContaining({ code: 'INVALID_ARGUMENT' }))
     expect(() => measureWireValue(Object.defineProperty([], '0', { get: () => 1, enumerable: true }))).toThrow(expect.objectContaining({ code: 'INVALID_ARGUMENT' }))
+  })
+})
+
+/** Strings covering escapes, controls, multibyte, paired and lone surrogates at every boundary. */
+const samples = ['', 'plain', '"\\\b\f\n\r\t', '\u0000\u001F\u007F', '\u00E9\u07FF\u0800', '\u2028\u2029', '\uD83D\uDE00', 'a\uD83D\uDE00b', '\uD800', '\uDC00', 'x\uD800', '\uDBFF\uDBFF\uDFFF', '\uDC00\uD800', '\uD83D\uDE00\uD83D', '\uFFFF']
+
+/**
+ * Counts one string without a budget.
+ * @param value String to count.
+ * @param json Whether JSON escaping applies.
+ * @returns Exact byte total.
+ */
+function count(value: string, json: boolean): number {
+  return countWireString(value, json, Number.POSITIVE_INFINITY)
+}
+
+describe('wire string accounting', () => {
+  it('matches JSON and UTF-8 encoders on escape and surrogate edges', () => {
+    const encoder = new TextEncoder()
+    for (const value of samples) {
+      expect(count(value, true)).toBe(encoder.encode(JSON.stringify(value)).length)
+      expect(count(value, false)).toBe(encoder.encode(value).length)
+    }
+  })
+
+  it('matches JSON encoding for nested keys and values', () => {
+    const value = { [samples.join('')]: [samples, { '\uD800key': samples.slice().reverse() }], nested: [[[{ '': '' }]]] }
+    expect(measureWireValue(value)).toBe(new TextEncoder().encode(JSON.stringify(value)).length)
+  })
+
+  it('stops counting once string exceeds byte budget', () => {
+    expect(countWireString('x'.repeat(1000), false, 10)).toBe(11)
+    expect(countWireString('\u00E9', true, 0)).toBe(2)
+    expect(() => measureWireValue('\uD83D\uDE00'.repeat(10), { maxBytes: 41 })).toThrow(expect.objectContaining({ code: 'RESULT_TOO_LARGE' }))
+    expect(measureWireValue('\uD83D\uDE00'.repeat(10), { maxBytes: 42 })).toBe(42)
   })
 })

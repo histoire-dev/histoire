@@ -6,7 +6,7 @@ import { createEmbedPortPair } from '../../../histoire/src/node/__tests__/utils/
 import { createHistoireSessionWithAdapters } from '../session/controller.js'
 import { createBridgePort } from '../transport/port.js'
 import { markValidatedNotification } from '../transport/validated.js'
-import { sourceFixture } from './fixtures/session.js'
+import { flush, sourceFixture } from './fixtures/session.js'
 
 // Wrap protocol validators used by SDK modules so SDK-level revalidation can be counted.
 vi.mock('@histoire/protocol', async (importOriginal) => {
@@ -22,11 +22,6 @@ vi.mock('@histoire/protocol', async (importOriginal) => {
 })
 
 const owner: HistoireBridgeIdentity = { protocolVersion: 1, sessionId: 'session', connectionId: 'connection', mountId: 'mount', sourceId: 'book', epoch: 'epoch', revision: 'revision', runtimeId: 'document', target: { storyId: 'a:b', variantId: 'c' } }
-
-/** Lets queued in-memory port deliveries run. */
-function flush(): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve))
-}
 
 describe('single-pass inbound validation', () => {
   beforeEach(() => {

@@ -53,6 +53,7 @@ describe('runCli', () => {
     expect(devCommand).not.toHaveBeenCalled()
     await host.run('dev', '--no-mcp', '--', '--mcp')
     expect(devCommand).toHaveBeenCalledOnce()
+    expect(vi.mocked(devCommand).mock.calls[0][0]).toMatchObject({ mcp: false })
   })
 
   it('exits with status 2 on invalid screenshot-setup arguments without loading the command', () => {

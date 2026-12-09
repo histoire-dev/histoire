@@ -1,6 +1,6 @@
 import type { HistoireBridgeIdentity } from '@histoire/protocol'
 import { HistoireSdkError } from '@histoire/protocol'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { createEmbedPortPair } from '../../../histoire/src/node/__tests__/utils/embed/transport.js'
 import { createBridgePort } from '../transport/port.js'
 import { deferred } from './fixtures/session.js'
@@ -24,7 +24,7 @@ it('cancels the exact remote inspection when its caller aborts', async () => {
     await started.promise
     controller.abort(new HistoireSdkError('CANCELLED', 'Cancelled'))
     await expect(pending).rejects.toMatchObject({ code: 'CANCELLED' })
-    await viWaitForAbort()
+    await vi.waitFor(() => expect(remote?.aborted).toBe(true))
     expect(remote?.aborted).toBe(true)
     const sent = ports.parent.sent as any[]
     const original = sent.find(item => item.command === 'inspection.variant')
@@ -36,8 +36,5 @@ it('cancels the exact remote inspection when its caller aborts', async () => {
     held.resolve()
     parent.close()
     child.close()
-  }
-  async function viWaitForAbort() {
-    for (let attempt = 0; attempt < 20 && !remote?.aborted; attempt++) await new Promise(resolve => setTimeout(resolve, 0))
   }
 })

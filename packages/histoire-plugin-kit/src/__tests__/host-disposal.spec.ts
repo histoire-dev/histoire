@@ -1,6 +1,6 @@
 import type { WorkbenchPluginApi } from '../index.js'
 import { describe, expect, it, vi } from 'vitest'
-import { addCommand, createTestContext, createTestHost, deferred, ids, plugin } from './fixtures/host.js'
+import { addCommand, createTestContext, createTestHost, deferred, ids, plugin, settle } from './fixtures/host.js'
 
 describe('extension host disposal', () => {
   it('prevents late registration and disposes late setup results after disposal', async () => {
@@ -21,7 +21,7 @@ describe('extension host disposal', () => {
     gate.resolve()
     // Disposal does not wait for hanging setups.
     await host.ready
-    await new Promise(resolve => setTimeout(resolve))
+    await settle()
     expect(ids(host)).toEqual([])
     expect(lateDisposer).toHaveBeenCalledTimes(1)
     expect(listener).not.toHaveBeenCalled()

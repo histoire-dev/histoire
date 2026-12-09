@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { addCommand, commandPlugin, createTestHost, deferred, ids, plugin } from './fixtures/host.js'
+import { addCommand, commandPlugin, createTestHost, deferred, ids, plugin, settle } from './fixtures/host.js'
 
 describe('extension host setup', () => {
   it('commits registrations atomically and notifies once per commit', async () => {
@@ -70,7 +70,7 @@ describe('extension host setup', () => {
     const host = createTestHost([commandPlugin('fast', ['a']), plugin('slow', () => slow.promise)])
     let settled = false
     void host.ready.then(() => settled = true)
-    await new Promise(resolve => setTimeout(resolve))
+    await settle()
     expect(settled).toBe(false)
     // Fast plugins commit without waiting for slow siblings.
     expect(ids(host)).toEqual(['fast:a'])

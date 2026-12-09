@@ -4,7 +4,7 @@ import { createEmbedPortPair } from '../../../histoire/src/node/__tests__/utils/
 import { createHistoireSessionWithAdapters } from '../internal.js'
 import { waitBridgeRuntime } from '../mounts/handle.js'
 import { createBridgePort } from '../transport/port.js'
-import { sourceFixture } from './fixtures/session.js'
+import { flush, sourceFixture } from './fixtures/session.js'
 
 it.each(['epoch', 'revision'] as const)('cannot publish late mount readiness or settings after source %s changes', async (field) => {
   const fixture = sourceFixture()
@@ -42,7 +42,7 @@ it.each(['epoch', 'revision'] as const)('cannot publish late mount readiness or 
     // Data and surface ports deliver independently. SDK notification rejects this
     // old publication, but the surface readiness waiter still resolves with it.
     child!.post('readiness.changed', { runtime: oldRuntime! }, { runtimeId: oldRuntime!.runtimeId! })
-    await new Promise(resolve => setTimeout(resolve, 0))
+    await flush()
     expect(session.getSnapshot().source?.[field]).toBe('replacement-source')
     expect(session.getSnapshot().runtime.runtimeId).toBeNull()
     expect(session.getSnapshot().runtime.status).not.toBe('ready')

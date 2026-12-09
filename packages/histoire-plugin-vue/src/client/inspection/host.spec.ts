@@ -3,11 +3,12 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { getFrameworkInspection, invalidateFrameworkInspection } from '../../../../histoire-shared/src/inspection/provider-registry.js'
 import { createPreviewHost } from '../app/host.js'
+import { resetDocumentBody } from './test-dom.js'
 
 const hosts: Array<ReturnType<typeof createPreviewHost>> = []
 afterEach(() => {
   hosts.splice(0).forEach(host => host.unmount())
-  document.body.innerHTML = ''
+  resetDocumentBody()
 })
 
 /** Exercise the actual Vue story-host lifecycle and inspection opt-in. */

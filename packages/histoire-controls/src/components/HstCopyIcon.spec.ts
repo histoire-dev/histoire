@@ -191,7 +191,7 @@ describe('hstCopyIcon clipboard lifecycle', () => {
     const clipboard = installClipboard({ writeText })
     const wrapper = mount(HstCopyIcon, { props: { content: 'in-flight value' } })
     await wrapper.get('button').trigger('click')
-    await vi.waitFor(() => expect(writeText).toHaveBeenCalledOnce())
+    await vi.waitFor(() => expect(writeText).toHaveBeenCalledExactlyOnceWith('in-flight value'))
     wrapper.unmount()
     vi.useFakeTimers()
 
@@ -211,7 +211,7 @@ describe('hstCopyIcon clipboard lifecycle', () => {
     const clipboard = installClipboard({ writeText })
     const wrapper = mount(HstCopyIcon, { props: { content: 'in-flight value' } })
     await wrapper.get('button').trigger('click')
-    await vi.waitFor(() => expect(writeText).toHaveBeenCalledOnce())
+    await vi.waitFor(() => expect(writeText).toHaveBeenCalledExactlyOnceWith('in-flight value'))
     wrapper.unmount()
     vi.useFakeTimers()
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import type { ViewHandle, ViewHost, ViewMount, WorkbenchContext } from '../index.js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createTestHost, deferred, plugin } from './fixtures/host.js'
+import { createTestHost, deferred, plugin, settle } from './fixtures/host.js'
 
 /** Context snapshots are opaque to the host; tests tag them. */
 type Snapshot = WorkbenchContext & { tag: string }
@@ -27,9 +27,6 @@ async function hostWithPanes(mounts: Record<string, ViewMount<Snapshot>>) {
 function snapshot(host: { context: WorkbenchContext }, tag: string): Snapshot {
   return { ...host.context, tag }
 }
-
-/** Flushes promise reactions of async mounts. */
-const settle = () => new Promise(resolve => setTimeout(resolve))
 
 afterEach(() => {
   document.body.replaceChildren()

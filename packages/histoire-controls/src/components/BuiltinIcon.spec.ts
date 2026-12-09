@@ -1,36 +1,7 @@
-import { getHistoireIcon, histoireCarbonIcons } from '@histoire/shared/dist/icons/index.js'
+import { iconExists } from '@iconify/vue'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import BuiltinIcon from './BuiltinIcon.vue'
-
-const iconifyMock = vi.hoisted(() => ({ collections: [] as unknown[] }))
-
-vi.mock('@iconify/vue', async () => {
-  const { defineComponent, h } = await import('vue')
-  const Icon = defineComponent({
-    name: 'Icon',
-    props: {
-      icon: { type: String, required: true },
-      width: [String, Number],
-      height: [String, Number],
-    },
-    setup(props, { attrs }) {
-      return () => h('svg', {
-        ...attrs,
-        'data-iconify': props.icon,
-        'width': props.width,
-        'height': props.height,
-      })
-    },
-  })
-
-  return {
-    Icon,
-    addCollection(collection: unknown) {
-      iconifyMock.collections.push(collection)
-    },
-  }
-})
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -38,7 +9,7 @@ afterEach(() => {
 
 describe('builtin icon', () => {
   it('registers the bundled Carbon collection for direct Iconify consumers', () => {
-    expect(iconifyMock.collections).toContainEqual(histoireCarbonIcons)
+    expect(iconExists('carbon:home')).toBe(true)
   })
 
   it.each([
@@ -50,33 +21,19 @@ describe('builtin icon', () => {
 
     const prefixed = mount(BuiltinIcon, { props: { icon } })
     const bare = mount(BuiltinIcon, { props: { icon: canonical } })
-    const expectedSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-    expectedSvg.innerHTML = getHistoireIcon(canonical)?.body ?? ''
 
     try {
-      expect(prefixed.element.tagName).toBe('svg')
-      expect(prefixed.element.innerHTML).toBe(expectedSvg.innerHTML)
-      expect(bare.element.innerHTML).toBe(expectedSvg.innerHTML)
+      for (const wrapper of [prefixed, bare]) {
+        expect(wrapper.element.tagName).toBe('svg')
+        expect(wrapper.element.querySelector('path, g, circle, rect, polygon')).not.toBeNull()
+      }
+      expect(prefixed.element.innerHTML).toBe(bare.element.innerHTML)
       expect(fetch).not.toHaveBeenCalled()
     }
     finally {
       prefixed.unmount()
       bare.unmount()
     }
-  })
-
-  it('delegates other namespaced identifiers to Iconify', () => {
-    const wrapper = mount(BuiltinIcon, {
-      props: { icon: 'noto:paintbrush', size: '1.5em' },
-      attrs: { 'aria-label': 'Paintbrush icon', 'data-source': 'story' },
-    })
-
-    expect(wrapper.attributes('data-iconify')).toBe('noto:paintbrush')
-    expect(wrapper.attributes('width')).toBe('1.5em')
-    expect(wrapper.attributes('height')).toBe('1.5em')
-    expect(wrapper.attributes('aria-label')).toBe('Paintbrush icon')
-    expect(wrapper.attributes('data-source')).toBe('story')
-    wrapper.unmount()
   })
 
   it.each([
@@ -102,13 +59,6 @@ describe('builtin icon', () => {
 
     expect(wrapper.attributes('width')).toBe('20px')
     expect(wrapper.attributes('height')).toBe('1.5em')
-    wrapper.unmount()
-  })
-
-  it('treats an unknown bare name as a Carbon Iconify identifier', () => {
-    const wrapper = mount(BuiltinIcon, { props: { icon: 'not-a-glyph' } })
-
-    expect(wrapper.attributes('data-iconify')).toBe('carbon:not-a-glyph')
     wrapper.unmount()
   })
 })

@@ -6,6 +6,11 @@ import { createEmbedDescriptor } from '../../../../histoire/src/node/__tests__/u
 
 export { deferred } from '../../../../histoire/src/node/__tests__/utils/mcp/deferred.js'
 
+/** Lets queued in-memory port deliveries and microtask chains run. */
+export function flush(): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve))
+}
+
 /** One data source and optional primary runtime, without browser globals. */
 export function sourceFixture() {
   const descriptor = createEmbedDescriptor()
