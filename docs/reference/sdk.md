@@ -1,8 +1,12 @@
-# Browser and Vue SDK reference <Badge type="tip" text="1.0-beta.2+" />
+# Browser SDK reference <Badge type="tip" text="1.0-beta.2+" />
 
-See [embedding guide](../guide/embedding.md) for source configuration and deployment. Public browser imports come from `@histoire/sdk`; Vue components/composables come from `@histoire/vue`. `@histoire/protocol` owns portable DTOs and typed errors. `/internal` adapter entries are unsupported for external source/story loaders.
+:::info See also
+[Embedding guide](../guide/embedding.md) for source configuration and deployment, [Vue components](./vue.md) for `@histoire/vue`, and [Node SDK](./node-sdk.md) for server-side use.
+:::
 
-## `createHistoireSession(options)`
+Public browser imports come from `@histoire/sdk`. `@histoire/protocol` owns portable DTOs and typed errors. `/internal` adapter entries are unsupported for external source or story loaders.
+
+## `createHistoireSession(options)` {#createhistoiresession}
 
 ```ts
 import { createHistoireSession, HistoireSdkError } from '@histoire/sdk'
@@ -14,9 +18,9 @@ const session = createHistoireSession({
 await session.connect()
 ```
 
-`url` is an absolute HTTP(S) book base without credentials, query, or hash. A missing trailing `/` is appended. Construction accesses no DOM. `connect()` explicitly acquires the source bridge. Persistence is disabled unless `persistenceKey` is supplied; its namespace includes normalized source URL and caller key. Storage failures retain in-memory settings.
+`url` is an absolute HTTP(S) book base without credentials, query, or hash. A missing trailing `/` is appended. Construction accesses no DOM; `connect()` explicitly acquires the source bridge. Persistence is disabled unless `persistenceKey` is supplied. Its namespace includes the normalized source URL and the caller key, and storage failures retain in-memory settings.
 
-## Session operations
+## Session operations {#session-operations}
 
 | Operation | Result and runtime requirement |
 | --- | --- |
@@ -50,21 +54,26 @@ await session.connect()
 | `createHiddenPreview()` | Same primary lifecycle with real viewport dimensions |
 | `dispose()` | Terminal idempotent `Promise<void>` rejecting pending work and closing owned resources |
 
-An explicit unknown story/variant rejects. Omitting `variantId` restores a remembered variant or chooses the first; docs-only stories use `null`. Explicit `null` requests story-only selection. Identity always remains `{ storyId, variantId }`.
+### Selection {#selection}
 
-Repeated same-target selections share pending acknowledgment and its outcome. Initial mount/reload still waits for runtime readiness. Failed or stale same-target runtime rejects with `PREVIEW_NOT_READY`; recover through explicit unmount/remount after confirmed teardown. Ready same-target selection performs no duplicate execution.
+- An unknown story or variant rejects.
+- Omitting `variantId` restores a remembered variant or chooses the first; docs-only stories use `null`. An explicit `null` requests story-only selection. Identity always remains `{ storyId, variantId }`.
+- Repeated same-target selections share the pending acknowledgment and its outcome. A failed or stale same-target runtime rejects with `PREVIEW_NOT_READY`; recover by unmounting and remounting after confirmed teardown. A ready same-target selection runs nothing twice.
+- `selection.select()` waits for the selected runtime in the current primary, not for the final Vue presentation flush. Before acting on replacement iframe DOM or geometry, observe its current `runtimeId` with `runtime.status === 'ready'`; operations captured for a retired document reject.
 
-`selection.select()` waits for selected runtime in current primary. Before acting on replacement iframe DOM or geometry, observe its current `runtimeId` with `runtime.status === 'ready'`; operations captured for retired document reject. Selection completion does not await final Vue presentation flush.
+### State and source {#state-and-source}
 
-The host mirror does not own runtime callbacks, component instances, or omitted non-serializable values. Patches and reset preserve those runtime identities. Dynamic source reports `explicit`, `slot`, or `generated` provenance. Raw source reports physical/virtual file origin. Present empty content differs from absent content.
+The host mirror does not own runtime callbacks, component instances, or omitted non-serializable values, and patches and reset preserve those runtime identities. Dynamic source reports `explicit`, `slot`, or `generated` provenance. Raw source reports the physical or virtual file origin. Present empty content differs from absent content.
 
-Tests never retry or switch engine automatically. Server execution requires a dev source and advertised capability, including cross-origin opt-in. Assertion failures return `summary.ok === false`; transport/dependency/runtime/collection failures reject. Optional `execution` attribution captures one run/request identity, mode, exact target and source generation; preview results also identify runtime document. Cancellation suppresses publication immediately and observes cleanup. Preview cancellation retires sandbox and requires explicit primary remount.
+### Tests {#tests}
 
-## Live inspection
+Tests never retry or switch engine automatically. Server execution requires a dev source and an advertised capability, including cross-origin opt-in. Assertion failures return `summary.ok === false`; transport, dependency, runtime and collection failures reject. The optional `execution` attribution captures one run or request identity, mode, exact target and source generation. Cancellation suppresses publication immediately and observes cleanup; cancelling a preview run retires its sandbox and requires an explicit primary remount.
 
-Live inspection is disabled by default. Enable it in the source configuration, and add each authorized cross-origin host to both inspection and embedding allowlists:
+## Live inspection {#live-inspection}
 
-```ts
+Live inspection is disabled by default. Enable it in the source configuration, and add each authorized cross-origin host to both the inspection and embedding allowlists:
+
+```ts [histoire.config.ts]
 export default {
   inspection: { enabled: true, allowedOrigins: ['https://host.example.com'] },
   embed: { enabled: true, allowedOrigins: ['https://host.example.com'] },
@@ -80,19 +89,29 @@ console.log(variant.mode, variant.owner.target, variant.state)
 console.log(dom.matched, dom.nodes, dom.truncated)
 ```
 
-These reads do not select or mount a story. They capture the selected target by default; pass `target: { storyId, variantId }` for an exact mounted target. `expectedOwner` rejects a changed source, revision, runtime, or target. `signal` accepts an `AbortSignal`; `correlationId` is a trace label, not authority. Check `snapshot.inspection` for available capabilities. An unavailable target or withdrawn capability fails instead of selecting another target.
+| Method | Capability | Purpose |
+| --- | --- | --- |
+| `inspect.variant(options?)` | `variant` | Bounded variant state |
+| `inspect.dom(options?)` | `dom` | First matching subtree; `maxNodes` defaults to 200 (max 500), `maxDepth` to 8 (max 20) |
+| `inspect.pick({ x, y })` | `pick` | Hit-tests CSS client coordinates in the runtime document and returns a selector when a story element matches |
+| `inspect.highlightLease({ selector, expectedOwner })` | `highlightLease` | Returns an owned temporary overlay lease. A Vue component with a single provable story-root element can be highlighted with `componentId` instead when `highlight` and `componentHighlight` are available; ambiguous, teleported or stale targets are unavailable |
+| `inspect.clearHighlight({ target, expectedOwner, leaseId })` | `highlightLease` | Clears a lease; an old lease cannot clear a successor |
+| `inspect.accessibility()` | `accessibilityAudit` | Explicit bounded axe audit. Findings do not establish full accessibility compliance |
 
-Results are detached, bounded, read-only observations with `mode: 'live'`, ownership, timestamp, duration, and truncation metadata. Variant state omits values that cannot be safely projected. DOM inspection returns the first matching subtree and bounded descriptive attributes, text, geometry, and styles; `maxNodes` defaults to 200 (maximum 500), `maxDepth` defaults to 8 (maximum 20). These observations can contain application data, so grant inspection only to trusted hosts. For a fresh independent render, use [Node project inspection](./node-sdk.md#isolated-inspection).
+All calls share these options:
 
-When the source advertises the relevant capability, `inspect.pick({ x, y })` hit-tests CSS client coordinates in the exact runtime document and returns a selector when a story element matches. `inspect.highlightLease({ selector, expectedOwner })` returns an owned temporary overlay lease. A supported Vue component with a single provable story-root element can instead be highlighted with `componentId` when both `highlight` and `componentHighlight` are available; ambiguous, teleported or stale targets are unavailable. Clear the lease with `inspect.clearHighlight({ target: lease.owner.target, expectedOwner: lease.owner, leaseId: lease.leaseId })`; an old lease cannot clear a successor. `inspect.accessibility()` runs an explicit bounded axe audit when the source and runtime advertise `accessibilityAudit`; automated findings do not establish full accessibility compliance.
+- They do not select or mount a story. They read the selected target by default; pass `target: { storyId, variantId }` for an exact mounted target.
+- `expectedOwner` rejects a changed source, revision, runtime, or target.
+- `signal` accepts an `AbortSignal`; `correlationId` is a trace label, not authority.
+- Check `snapshot.inspection` for available capabilities. An unavailable target or withdrawn capability fails instead of selecting another target.
 
-See the [Devframe guide](../guide/devframe.md) for browser pairing and explicitly authenticated agent access, and the [adapter reference](./devframe.md) for host APIs, scopes, and recovery.
+Results are detached, bounded, read-only observations with `mode: 'live'`, ownership, timestamp, duration, and truncation metadata. Variant state omits values that cannot be safely projected. Observations can contain application data, so grant inspection only to trusted hosts. For a fresh independent render, use [Node project inspection](./node-sdk.md#isolated-inspection). For browser pairing and agent access, see the [Devframe guide](../guide/devframe.md) and [adapter reference](./devframe.md).
 
-## Snapshots and settings
+## Snapshots and settings {#snapshots-and-settings}
 
-`HistoireSnapshot` contains connection `status`, `stale`, source `{ sourceId, url, mode, epoch, revision }`, catalog, diagnostics, selection, runtime, state mirror, settings, capabilities, and bounded event history. Empty completed catalog differs from failed collection. A source epoch identifies one generation; revision identifies one completed publication.
+`HistoireSnapshot` contains connection `status`, `stale`, source `{ sourceId, url, mode, epoch, revision }`, catalog, diagnostics, selection, runtime, state mirror, settings, capabilities, and bounded event history. An empty completed catalog differs from failed collection. A source epoch identifies one generation; a revision identifies one completed publication.
 
-`runtime` exposes `status`, `mountId`, `runtimeId`, `layout`, `viewports`, and selected visible `viewport`. Each visible ready entry carries structured target, content rectangle, scale, and `visibleRect` in primary mount CSS coordinates. Source/host scrolling, resize and lazy cell changes update geometry; hidden mounts have no visible boxes. Do not use geometry from an older runtime document.
+`runtime` exposes `status`, `mountId`, `runtimeId`, `layout`, `viewports`, and the selected visible `viewport`. Each visible ready entry carries a structured target, content rectangle, scale, and `visibleRect` in primary mount CSS coordinates. Scrolling, resize and lazy cell changes update geometry; hidden mounts have no visible boxes. Do not use geometry from an older runtime document.
 
 ```ts
 const stop = session.subscribe((snapshot) => {
@@ -103,7 +122,7 @@ const stop = session.subscribe((snapshot) => {
 stop()
 ```
 
-Settings patches support:
+`settings.update()` accepts these fields:
 
 | Field | Type |
 | --- | --- |
@@ -119,21 +138,21 @@ Settings patches support:
 
 Globals updates replace that map and reach running variants reactively. Keys begin with a letter and contain up to 64 letters/digits/underscore/hyphen; strings are bounded to 1 KiB. All variants of a session share its globals. Settings do not change host document theme or browser storage unless persistence was requested.
 
-Events carry `sequence`, `timestamp`, exact `target`, `runtimeId`, and cleaned payload. Latest 1,000 events remain in `snapshot.events.items`; `droppedCount` reports retention/rate loss.
+Events carry `sequence`, `timestamp`, exact `target`, `runtimeId`, and a cleaned payload. The latest 1,000 events remain in `snapshot.events.items`; `droppedCount` reports retention or rate loss.
 
-## Application channels
+## Application channels {#application-channels}
 
-`embed.channels` opts into named application channels. Names match `^[a-z][a-z0-9-]{0,31}$`; configuration accepts at most 100 names. The source advertises allowed names through the `hostChannels` capability. Unlisted names reject with `CAPABILITY_UNAVAILABLE`.
+See [exchange application messages](../guide/embedding.md#exchange-application-messages) for a walkthrough. `embed.channels` opts into named channels. Names match `^[a-z][a-z0-9-]{0,31}$` and configuration accepts at most 100 names. The source advertises allowed names through the `hostChannels` capability; unlisted names reject with `CAPABILITY_UNAVAILABLE`.
 
-`session.channels.open(name)` returns `post(type, data): Promise<void>`, `subscribe(listener): () => void`, and `getDroppedCount(): number`. Open before an explicit primary mount is supported. Posting requires a selected ready primary. Host messages reach only its selected variant. Subscriptions receive `{ name, type, data, runtimeId, target: { storyId, variantId } }`.
+`session.channels.open(name)` returns `post(type, data): Promise<void>`, `subscribe(listener): () => void`, and `getDroppedCount(): number`. Opening before a primary mount is supported; posting requires a selected ready primary. Host messages reach only the selected variant. Subscriptions receive `{ name, type, data, runtimeId, target: { storyId, variantId } }`. The story side is [`useHostChannel`](./client.md#usehostchannel).
 
-Story code imports `useHostChannel(name)` from `histoire/client` and captures its handle during framework initialization. The handle exposes `post(type, data)`, `on(type, listener)`, and `getDroppedCount()`. Listener arguments are `(data, message)`. Captured handles remain usable after `await` and retain their exact originating variant when selection changes. Collection and custom-controls replicas create inert handles; posting there rejects with `CAPABILITY_UNAVAILABLE`.
+- Payloads are JSON only and fit a 64 KiB UTF-8 application message.
+- Each runtime admits at most 50 messages per elapsed second per direction, shared across names and handles. Excess posts reject with `RATE_LIMITED`; excess inbound messages are dropped. Callback exceptions stay isolated.
+- `getDroppedCount()` is a local, saturating loss counter that resets when the runtime retires. It is not an end-to-end delivery receipt.
+- Unmount, navigation, source disconnect, or runtime replacement retires handles and subscriptions. Open a fresh handle and subscribe again once the replacement is ready. Channels do not queue, replay, reconnect, invoke Histoire commands, or execute supplied code.
+- A successful post acknowledges admission only; use application-owned message types for replies.
 
-Payloads contain JSON only and fit a 64 KiB UTF-8 application message. Each runtime admits at most 50 messages per elapsed second per direction, shared across names and handles. Excess posts reject with `RATE_LIMITED`; inbound excess messages are dropped. Callback exceptions stay isolated. `getDroppedCount()` reports the local, saturated rate/callback loss counter, including inbound validation losses where recorded; host counters reset when the runtime retires. It is not an end-to-end delivery receipt.
-
-Unmount, navigation, source disconnect, or runtime replacement retires channel handles and subscriptions. Open a fresh handle and subscribe again after the replacement is ready. Channels do not queue, replay, reconnect, invoke Histoire commands, or execute supplied code. A successful post acknowledges admission; application replies use application-owned message types.
-
-## Surfaces and ownership
+## Surfaces and ownership {#surfaces}
 
 ```ts
 type HistoireSurface =
@@ -141,9 +160,7 @@ type HistoireSurface =
   | 'controls' | 'docs' | 'source' | 'events' | 'tests'
 ```
 
-One session permits one primary runtime mount, including the explorer canvas and hidden mounts. Competing mounts reject with `RUNTIME_IN_USE`. Await full unmount before replacement. Multiple independent data-only surfaces and multiple sessions are supported. A failed mount still belongs to caller and must be unmounted.
-
-### Scoped embed presentation
+One session permits one primary runtime mount, including the explorer canvas and hidden mounts. Competing mounts reject with `RUNTIME_IN_USE`, so await a full unmount before replacement. Multiple independent data-only surfaces and multiple sessions are supported. A failed mount still belongs to the caller and must be unmounted.
 
 ```ts
 type HistoireEmbedPanel = 'controls' | 'docs' | 'source' | 'events'
@@ -165,53 +182,17 @@ type HistoireMountOptions = (
 }
 ```
 
-Connect and select a variant before mounting scoped presentation. It captures the current source and target. Story scope allows switching only within that story; variant scope offers no switcher. Both render one primary irrespective of authored grid layout. Panels default to Controls, normalize to Controls/Docs/Source/Events order, and accept `[]` for canvas only. Unavailable Docs/Source are hidden; Source uses raw mode. Unsupported scope/panels and presentation on other surfaces reject with `INVALID_ARGUMENT`, including untyped callers. Existing explorer mounting without presentation remains unchanged.
+- **Scoped presentation.** Connect and select a variant first; it captures the current source and target. `story` scope allows switching only within that story, `variant` scope offers no switcher, and both render one primary regardless of authored grid layout.
+- **Panels** default to Controls, normalize to Controls, Docs, Source, Events order, and accept `[]` for canvas only. Unavailable Docs and Source are hidden, and Source uses raw mode.
+- **`padding`** replaces the story and project padding.
+- **`presets: false`** hides the state toolbar of a `controls` surface.
+- Unsupported scope, panels, `padding` or `presets` values, and presentation on other surfaces, reject with `INVALID_ARGUMENT`, including for untyped callers.
 
-`padding` sets the gutter in CSS pixels around the variant of a `preview` surface or scoped explorer embed, replacing story and project padding. Invalid values reject with `INVALID_ARGUMENT`.
+URL presentation hints are validated cosmetic transport hints; selection and settings remain the parent session's authority. See [copied formats and direct document URLs](../guide/embedding.md#embed-selected-variant-or-story).
 
-`presets: false` hides the state toolbar (preset menu and reset) of a `controls` surface. Other surfaces and non-boolean values reject with `INVALID_ARGUMENT`. The native Vue `HistoireControls` component offers the same switch as `:presets="false"`.
+Runtime-dependent capabilities reflect readiness, and data-only surfaces never import story modules automatically. Custom controls run in a source-origin replica frame and edit canonical variant state; generic native controls patch session state. A raw `controls` mount draws custom-control dropdowns inside its own frame, while `HistoireControls` inside `HistoireProvider` draws them in the provider so they are not clipped. See [select dropdowns in controls](../guide/embedding.md#select-dropdowns-in-controls).
 
-URL presentation hints are validated cosmetic transport hints; selection/settings remain parent session authority. No new surface, descriptor requirement, or bridge command is added. See [copied formats and direct document URLs](../guide/embedding.md#embed-selected-variant-or-story).
-
-Runtime-dependent capabilities reflect readiness. Data-only surfaces never import story modules automatically. Custom controls execute in a source-origin replica frame and edit canonical variant state. Generic native controls patch session state. A raw `controls` mount draws the dropdowns of custom controls inside its own frame. `HistoireControls` inside `HistoireProvider` draws them in the provider instead, so they are not clipped by the frame. See [select dropdowns in controls](../guide/embedding.md#select-dropdowns-in-controls).
-
-## Vue exports
-
-Import `@histoire/vue/style.css` once. Host Vue is a peer dependency; imports remain SSR-safe while mounting is client-only.
-
-| Export | Purpose |
-| --- | --- |
-| `HistoireProvider` | Required explicit `session`; local theme, size, overlay and child ownership |
-| `HistoireExplorer` | Shared composition with navigation/toolbar/preview/panels slots |
-| `HistoireEmbed` | Captured story/variant composition; required `scope`, optional `panels`, `ready`/`error` events |
-| `HistoirePreview` | Isolated single primary runtime |
-| `HistoireStoryTree` | Catalog navigation |
-| `HistoireSearch` | Metadata/docs target search |
-| `HistoireToolbar` | Session settings and capability-gated dev actions |
-| `HistoireControls` | Native generic controls plus isolated custom controls; `:presets="false"` hides the state toolbar (preset menu and reset) |
-| `HistoireDocs` | Data-only sanitized docs; optional `anchor` and `storyLinkBehavior: 'select' \| 'open'` |
-| `HistoireSource` | Explicit `mode: 'raw' | 'dynamic'`, default raw |
-| `HistoireEvents` | Session event history |
-| `HistoireExtensionOutlet` | Renders available plugin contributions of one `kind`, with optional `context` and `filter` |
-| `HistoireTests` | Explicit collection, preview/server run and cancellation actions |
-| `useHistoireSession()` | Nearest explicit session |
-| `useHistoireSnapshot()` | Read-only shallow ref of coherent snapshots |
-
-Explorer visibility props `showNavigation`, `showSearch`, `showToolbar`, and `showPanels` default to true. A custom preview slot owns its chosen primary component. Provider unmount closes child resources and observers, retaining caller session. Provider does not install host router, Pinia, global FloatingVue configuration, or app plugins.
-
-`HistoireEmbed` requires a connected provider session with an exact selected variant at mount. It captures source and target identity, uses the existing primary/panel components, measures positive canvas dimensions, and releases listeners, observers, and child mounts with provider ownership. The caller retains session disposal responsibility. Panels occupy 320px beside the canvas, or a bounded scrolling area below it under 760px. Invalid or removed captured targets produce an error instead of adopting another story.
-
-`HistoireDocs.storyLinkBehavior` defaults to `select`, preserving session navigation. `open` resolves known story links through the catalog and opens the full book in a new tab without changing session selection. Local anchors retain their existing behavior. `HistoireEmbed` uses `open`. Optional `source.config.routerMode` (`history` or `hash`, default `history`) supplies full-book link format without requiring a host router.
-
-Standalone automatically collects definitions once per ready source/selection/document and shares that controller with its badge and tests panel. It never automatically executes tests or retries failed collection. Independent embedded/native panels retain explicit collection; a nested provider with another session cannot inherit standalone test state.
-
-## Standalone client commands
-
-Existing standalone `clientAction(params, context)` receives a per-action mutable serializable projection. `context.currentVariant.state` and the selected variant under `context.currentStory` share that projection. Histoire awaits the action, then applies only explicitly edited leaf branches and complete edited arrays through `session.state.patch()`, provided the captured source, selection and runtime document still own the operation. Retired callbacks remain observed and cannot write replacement state.
-
-The command context does not expose callable runtime callbacks or instance methods. Serializable instance-field edits preserve the actual instance in the runtime. Object property deletion throws `INVALID_ARGUMENT`; array mutations remain supported. `showIf` and `getParams` use read-only mirrors. This compatibility adapter belongs to standalone Histoire; it does not add arbitrary runtime command execution to the public SDK.
-
-## Typed failures and compatibility
+## Typed failures and compatibility {#typed-failures-and-compatibility}
 
 `HistoireSdkError` exposes `code`, `message`, and optional bounded serializable `details`. Common codes:
 

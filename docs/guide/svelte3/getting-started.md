@@ -14,25 +14,11 @@ function playAudio () {
 
 > Histoire is the French word for "Story" and is pronounced `/is.twaʁ/`, like "is·twar" <button class="btn p-1 leading-none" v-on:click="playAudio"><Icon icon="carbon:volume-up-filled" class="w-4 h-4 align-middle"/></button>
 
-Use Histoire to develop and document Svelte components in a component book. Check the [Node.js and Vite requirements](../getting-started.md#overview), then set up the Svelte plugin in your project.
+Use Histoire to develop and document Svelte components in a component book. Check the [Node.js and Vite requirements](../getting-started.md), then set up the Svelte plugin in your project.
 
 [Learn what you can build with Histoire](../index.md).
 
 <DemoLinks framework="svelte3" />
-
-## Sponsors
-
-Our sponsors support Histoire's open-source development.
-
-<div class="flex justify-center mt-6 mb-12 gap-2">
-  <SponsorButton/>
-  <a
-    href="../index.html#sponsors"
-    class="px-4 py-2 btn inline-flex items-center gap-2 !font-normal"
-  >
-    See our sponsors &raquo;
-  </a>
-</div>
 
 ## Svelte 5 support <Badge type="tip" text="1.0-beta.2+" />
 
@@ -58,7 +44,7 @@ yarn add -D histoire @histoire/plugin-svelte
 
 Create an `histoire.config.js` or `histoire.config.ts` file in your project root to enable the Svelte plugin:
 
-```ts
+```ts [histoire.config.ts]
 import { HstSvelte } from '@histoire/plugin-svelte'
 import { defineConfig } from 'histoire'
 
@@ -73,7 +59,7 @@ export default defineConfig({
 
 Create `Button.story.svelte` in your project.
 
-```svelte
+```svelte [Button.story.svelte]
 <script>
   export let Hst
 </script>
@@ -87,7 +73,7 @@ Create `Button.story.svelte` in your project.
 
 Add these scripts to `package.json`.
 
-```json
+```json [package.json]
 {
   "scripts": {
     "story:dev": "histoire dev",

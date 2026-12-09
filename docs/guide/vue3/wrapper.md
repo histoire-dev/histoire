@@ -4,7 +4,7 @@ Use a wrapper to surround each rendered variant with a provider or shared layout
 
 Register wrapper components with `addWrapper` in your [setup file](./app-setup.md).
 
-```ts
+```ts [histoire.setup.ts]
 import { defineSetupVue3 } from '@histoire/plugin-vue'
 import WrapperGlobal from './histoire/GlobalWrapper.vue'
 
@@ -15,7 +15,7 @@ export const setupVue3 = defineSetupVue3(({ addWrapper }) => {
 
 Each wrapper renders its contents through the default slot. Histoire applies wrappers to rendered stories and controls. Collection and the hidden mount that registers variants run without wrappers, so install dependencies needed during story setup with `app.use()` or `app.provide()`.
 
-## Controls wrappers <Badge type="tip" text="1.0-beta.2+" />
+## Controls wrappers
 
 Wrappers also surround custom controls by default. Pass `{ controls: false }` for visual wrappers that should not add layout around inspector controls:
 
@@ -29,7 +29,7 @@ This keeps provider wrappers enabled for controls unless they opt out.
 
 Here is an example for a wrapper component:
 
-```vue
+```vue [histoire/GlobalWrapper.vue]
 <script lang="ts" setup>
 import { Story, Variant } from 'histoire'
 
@@ -56,7 +56,7 @@ function hasWrapper() {
 
 The wrapper adds padding and a border. Set `meta.wrapper` to `false` on a story or variant to remove those styles.
 
-```vue
+```vue [Wrapper.story.vue]
 <template>
   <Story>
     <Variant title="With wrapper">

@@ -1,4 +1,4 @@
-# Deploy to Node.js <Badge type="tip" text="1.0-beta.2+" />
+# Deploy to Node.js
 
 Build a Node.js artifact to serve your compiled book and MCP from one production server. The artifact runs with Node.js 22.12 or later and includes everything needed to serve the book.
 
@@ -10,7 +10,7 @@ pnpm exec histoire build --target node
 
 `histoire build` defaults to a static book. To make Node.js the project default, set `build.target`.
 
-```ts
+```ts [histoire.config.ts]
 import { defineConfig } from 'histoire'
 
 export default defineConfig({
@@ -63,7 +63,7 @@ HOST=0.0.0.0 PORT=3000 PUBLIC_ORIGIN=https://stories.example.com node server.mjs
 
 Dev `mcp.port` has no effect here. The book, MCP, and health routes use the same listener and built base. For base `/book/`:
 
-```ts
+```ts [histoire.config.ts]
 export default defineConfig({
   vite: { base: '/book/' },
   build: { target: 'node' },
@@ -89,37 +89,26 @@ SIGINT/SIGTERM stop admission, mark readiness unavailable, cancel owned jobs, an
 
 ## Optional browser execution
 
-Node alone can serve metadata, docs, source, and variant URLs. To use screenshots, rendered inspection, or compiled tests through the SDK or MCP, set up a browser on the deployment machine. The development screenshot setup panel is available only on the dev server.
+Node alone serves metadata, docs, source, and variant URLs. Screenshots, rendered inspection, and compiled tests through the SDK or MCP need a browser on the deployment machine. Without one, read tools keep working and screenshots report as unavailable. The development setup panel exists only on the dev server.
 
-The default source is `auto`. With Playwright 1.49 or newer it tries matching Chromium headless shell, matching cached full Chromium, stable Google Chrome, then stable Microsoft Edge. Older supported drivers try their default Chromium headless executable before Chrome and Edge; they do not provide separate shell/full-channel choices. A copied artifact never treats the build machine's browser path or probe result as target setup. The generated `package.json` records at most one optional driver (`playwright` or `playwright-core`) selected during the build. Install that dependency in the deployment directory:
+The build records at most one optional driver (`playwright` or `playwright-core`) in the generated `package.json`. Install it in the deployment directory, then install a browser:
 
 ```sh
 cd .histoire/dist
 npm install --omit=dev
-```
-
-An installed stable Chrome or Edge can be used without downloading another browser once a compatible driver is present. If the target has no supported browser and the selected driver is Playwright 1.49 or newer, install the matching driver's headless shell. Use its CLI name, `playwright` or `playwright-core`:
-
-```sh
 npx playwright-core install chromium --only-shell
 ```
 
-This installs only Chromium's headless shell and leaves already installed browser binaries in place. When the generated package has no optional driver, install a compatible `playwright` or `playwright-core` release explicitly before using that driver's install command. Missing drivers leave read tools available and report screenshots as unavailable; the artifact never loads dependencies from the original project.
+Use `npx playwright install chromium` instead when the selected driver is `playwright`. An installed stable Chrome or Microsoft Edge also works without another download. Drivers older than Playwright 1.49 have no headless shell: install their default Chromium without `--only-shell`.
 
-Older supported drivers do not offer a separate headless shell. Install their default Chromium with `npx playwright install chromium` or `npx playwright-core install chromium`, or upgrade the selected driver before choosing `headless-shell` or full-channel `chromium` explicitly.
-
-Set target policy in the deployment environment. For example, choose stable Chrome explicitly or select full Chromium after a confirmed shell-specific issue:
+By default, `HISTOIRE_BROWSER_SOURCE=auto` tries the matching Chromium headless shell, cached full Chromium, stable Chrome, then stable Edge. Set the variable to `headless-shell`, `chromium`, `chrome`, `msedge`, or `executable` to choose one source, and set `HISTOIRE_BROWSER_EXECUTABLE_PATH` for `executable`. An incompatible combination fails instead of falling back. Project `browser` config and build-machine paths are never copied into the artifact.
 
 ```sh
 HISTOIRE_BROWSER_SOURCE=chrome node server.mjs
 ```
 
-`HISTOIRE_BROWSER_SOURCE` accepts `auto`, `headless-shell`, `chromium`, `chrome`, `msedge`, or `executable`. For `executable`, also set `HISTOIRE_BROWSER_EXECUTABLE_PATH` to an absolute path or a path relative to the artifact directory. Incompatible source/path combinations fail instead of falling back. Project `browser` config and build-machine executable paths are not copied into deployment policy.
+On Linux, a missing-library failure is fixed with `npx playwright install-deps chromium` (or `playwright-core`).
 
-On supported Linux systems with a classified missing-library failure, install OS dependencies with `npx playwright install-deps chromium` or `npx playwright-core install-deps chromium`, matching the installed driver. Full Chromium is a targeted option for a pinned full renderer: set `HISTOIRE_BROWSER_SOURCE=chromium` and, with Playwright 1.49 or newer, run `npx playwright install chromium --no-shell` or `npx playwright-core install chromium --no-shell`, matching the installed driver. Older drivers install their default Chromium with the same command without `--no-shell`. Installing full Chromium alone does not make the default headless-shell source use it.
+Compiled tests use the `built-preview` engine and run the embedded test session in isolated browser contexts. They need neither project Vitest nor `@vitest/browser-playwright` on the server, but the build must include the embedded test runtime, or the server reports `CAPABILITY_UNAVAILABLE`. They cover selected stories and variants only. Use your project's Vitest workflow for CLI reporters, coverage, snapshot updates, and `allowOnly` policy.
 
-Tests use engine `built-preview`. They run the compiled embedded test session in isolated Chromium contexts and preserve aggregate outcomes, skips, hooks, and explicit test/hook deadlines. They need neither project Vitest nor `@vitest/browser-playwright` on the server. Build with the embedded browser test runtime to enable them; artifacts lacking it report `CAPABILITY_UNAVAILABLE`. They do not provide project-wide Vitest execution or runtime source discovery.
-
-Compiled tests are limited to selected stories and variants. Use your project's Vitest workflow for project-level features such as CLI reporters, workspace filtering, coverage, snapshot updates, and CLI `allowOnly` policy.
-
-`histoire preview` remains the command for serving a static build locally. Run `server.mjs` for Node deployment and MCP.
+`histoire preview` serves a static build locally. Run `server.mjs` for Node deployment and MCP.

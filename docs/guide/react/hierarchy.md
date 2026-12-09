@@ -1,8 +1,8 @@
-# Story hierarchy <Badge type="tip" text="1.0-beta.2+" />
+# Story hierarchy
 
 Use slashes in `title` to organize React stories into folders.
 
-```tsx
+```tsx [Button.story.tsx]
 <Story title="Components/Actions/Button">
   <Button>Hi</Button>
 </Story>

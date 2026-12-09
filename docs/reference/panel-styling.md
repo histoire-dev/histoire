@@ -1,6 +1,6 @@
 # Native panel styling <Badge type="tip" text="1.0-beta.2+" />
 
-Native `@histoire/vue` panels accept an optional typed `classes` object. Values are literal class strings appended to existing marker classes. Omitted parts retain package defaults. Root `class` and `style` attributes still fall through; use `style` for runtime CSS variables.
+Native `@histoire/vue` panels accept an optional typed `classes` object. Values are literal class strings appended to the existing marker classes. Omitted parts keep the package defaults. Root `class` and `style` attributes still fall through; use `style` for runtime CSS variables.
 
 | Component | `classes` parts |
 | --- | --- |
@@ -14,9 +14,9 @@ Native `@histoire/vue` panels accept an optional typed `classes` object. Values 
 | `HistoireSource` | `root`, `pre`, `alert` |
 | `HistoireExtensionView` (internal) | `root`, `mount` |
 
-`HistoirePartClasses<Part>` is exported for host-side types. Internal components remain available only from their existing internal module paths or `@histoire/vue/internal` exports; this styling API does not promote them to public components.
+`HistoirePartClasses<Part>` is exported for host-side types. Components marked internal stay available only from their internal module paths or `@histoire/vue/internal`; they are not public components.
 
-`loadMore` names the events panel's existing **Clear** button for compatibility with the migration's part contract; it does not load or paginate events. `list` reaches the native `ol` inside the virtual scroller. Event spacing uses the existing `--histoire-virtual-item-gap` variable on the root, so measured rows include their gap.
+`loadMore` targets the events panel's **Clear** button (the name is historical); it does not paginate events. `list` reaches the native `ol` inside the virtual scroller. Event spacing uses the existing `--histoire-virtual-item-gap` variable on the root, so measured rows include their gap.
 
 `HistoireControls` forwards `fieldset` and `legend` to generic controls, and `presets`/`presetTrigger` to preset management. Its `state` applies to loading/unavailable content. `HistoireTests.state` applies to its empty/loading slot content. These state parts add a wrapper only when supplied; omitted parts preserve existing slot DOM.
 

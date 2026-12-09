@@ -2,8 +2,7 @@
 
 Create a Svelte file ending in `.story.svelte`, export the `Hst` prop, and put `<Hst.Story>` at the root of its template.
 
-```svelte
-<!-- Meow.story.svelte -->
+```svelte [Meow.story.svelte]
 <script>
   export let Hst
 </script>
@@ -19,7 +18,7 @@ Histoire uses the `Hst` prop to supply the components appropriate for story coll
 
 Set the optional `title` prop to name the story in the workbench.
 
-```svelte
+```svelte [Meow.story.svelte]
 <script>
   export let Hst
 </script>
@@ -31,7 +30,9 @@ Set the optional `title` prop to name the story in the workbench.
 
 Import and render your components as you would in any Svelte file.
 
-```svelte{2,7}
+::: code-group
+
+```svelte{2,7} [Meow.story.svelte]
 <script>
   import Meow from './Meow.svelte'
   export let Hst
@@ -42,11 +43,17 @@ Import and render your components as you would in any Svelte file.
 </Hst.Story>
 ```
 
+```svelte [Meow.svelte]
+<span>🐱</span>
+```
+
+:::
+
 ## TypeScript
 
 To get typings for the `Hst` prop, you can import the `Hst` type from `@histoire/plugin-svelte`:
 
-```svelte
+```svelte [Meow.story.svelte]
 <script lang="ts">
   import type { Hst } from '@histoire/plugin-svelte'
   export let Hst: Hst
@@ -61,7 +68,7 @@ To get typings for the `Hst` prop, you can import the `Hst` type from `@histoire
 
 Use variants to show different states or use cases. Add each variant with the `<Hst.Variant>` tag. Give each variant a readable `title`, such as “Disabled”.
 
-```svelte{6-14}
+```svelte{6-14} [Cars.story.svelte]
 <script>
   export let Hst
 </script>
@@ -87,9 +94,7 @@ Set the story’s `layout.type` to choose how its variants appear. For stories w
 
 Use `type: "single"` to display one variant at a time. The variant runs in an iframe so CSS media queries use its own viewport.
 
-Stories always render inside an iframe. Remove the `iframe` option when migrating. The story iframe owns live state. See [state ownership during migration](../testing.md#state-ownership).
-
-```svelte{7}
+```svelte{7} [Cars.story.svelte]
 <script>
   export let Hst
 </script>
@@ -114,7 +119,7 @@ Stories always render inside an iframe. Remove the `iframe` option when migratin
 
 Use `type: "grid"` to compare variants side by side.
 
-```svelte{7}
+```svelte{7} [Cars.story.svelte]
 <script>
   export let Hst
 </script>
@@ -139,7 +144,7 @@ Use `type: "grid"` to compare variants side by side.
 
 Set [`setupFile`](../config.md#global-js-and-css) in your Histoire config to share setup across stories. Export a function named `setupSvelte3`, `setupSvelte4` or `setupSvelte5`. Use `defineSetupSvelte` to type its parameters in your editor (`defineSetupSvelte3`, `defineSetupSvelte4` and `defineSetupSvelte5` are aliases).
 
-```ts
+```ts [histoire.setup.ts]
 import { defineSetupSvelte } from '@histoire/plugin-svelte'
 import './global.css'
 

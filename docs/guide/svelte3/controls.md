@@ -6,7 +6,9 @@ Use controls to change a variant’s state while it runs on the canvas.
 
 Define the state your story and controls share. Histoire synchronizes reactive variables declared with the legacy Svelte syntax used in these examples.
 
-```svelte{6-8,13,14,17}
+::: code-group
+
+```svelte{6-8,13,14,17} [Button.story.svelte]
 <script lang="ts">
   import MyButton from './MyButton.svelte'
 
@@ -28,11 +30,23 @@ Define the state your story and controls share. Histoire synchronizes reactive v
 </Hst.Story>
 ```
 
+```svelte [MyButton.svelte]
+<script>
+  export let disabled = false
+</script>
+
+<button {disabled}>
+  <slot />
+</button>
+```
+
+:::
+
 ## Controls panel
 
 Add inputs or components to the `controls` slot on `<Hst.Variant>`. Put the slot on `<Hst.Story>` to share a default across variants.
 
-```svelte{16-19}
+```svelte{16-19} [Button.story.svelte]
 <script>
   import MyButton from './MyButton.svelte'
 
@@ -58,7 +72,7 @@ Add inputs or components to the `controls` slot on `<Hst.Variant>`. Put the slot
 
 You can also share the same default controls for all variants by putting the slot directly under the `<Hst.Story>` component:
 
-```svelte{2-5}
+```svelte{2-5} [Button.story.svelte]
 <Hst.Story>
   <svelte:fragment slot="controls">
     Content: <input type="text" bind:value={content} />
@@ -87,7 +101,7 @@ A variant can then override the slot if needed.
 
 Use built-in fields and buttons when you want controls that match the workbench.
 
-```svelte{17-18}
+```svelte{17-18} [Button.story.svelte]
 <script>
   import MyButton from './MyButton.svelte'
 

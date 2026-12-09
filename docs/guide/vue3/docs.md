@@ -6,7 +6,7 @@
 
 Add a `docs` block to a Vue story to show Markdown in its **Docs** tab.
 
-```vue{5-9}
+```vue{5-9} [BaseButton.story.vue]
 <template>
   <!-- Your story goes here -->
 </template>
@@ -28,15 +28,15 @@ Create a `.story.md` file without a matching story file to add a standalone docu
 
 Use Markdown frontmatter to set these properties.
 
-- `id` ([reference](../../reference/vue3/story.md#id))
-- `title` ([reference](../../reference/vue3/story.md#title))
-- `icon` ([reference](../../reference/vue3/story.md#icon))
-- `iconColor` ([reference](../../reference/vue3/story.md#iconcolor))
-- `group` ([reference](../../reference/vue3/story.md#group))
+- `id` ([reference](../../reference/vue3/story.md#props))
+- `title` ([reference](../../reference/vue3/story.md#props))
+- `icon` ([reference](../../reference/vue3/story.md#props))
+- `iconColor` ([reference](../../reference/vue3/story.md#props))
+- `group` ([reference](../../reference/vue3/story.md#props))
 
 Example `Introduction.story.md` file:
 
-```md
+```md [Introduction.story.md]
 ---
 group: 'top'
 icon: 'carbon:bookmark'
@@ -65,86 +65,29 @@ Link to another story by its relative file path. Add `variantId` to link to a sp
 
 Histoire can generate copyable source from a Vue variant's current state. Set the `source` prop or fill the `source` slot to supply your own text.
 
-```vue{31,55-74}
+```vue [Source.story.vue]
 <script lang="ts" setup>
-function initState () {
-  return {
-    count: 0,
-  }
-}
-
-const source = `<h1>Toto</h1>
-
-<input
-  v-model.number="count"
-  type="number"
->
-
-<p>{{ count }}</p>
-
-<template #named="{ shown, hide }">
-  <MyComponent
-    v-if="shown"
-    :item="{ foo: 'bar' }"
-    @close="hide()"
-  />
-</template>`
+const source = `<input v-model.number="count" type="number">`
 </script>
 
 <template>
   <Story title="Hand-written source">
-    <Variant
-      title="Source prop"
-      :init-state="initState"
-      :source="source"
-    >
-      <template #default="{ state }">
-        <h1>Toto</h1>
-
-        <input
-          v-model.number="state.count"
-          type="number"
-        >
-      </template>
-    </Variant>
-    <Variant
-      title="Source template"
-      :init-state="initState"
-    >
-      <template #default="{ state }">
-        <h1>Toto</h1>
-
-        <input
-          v-model.number="state.count"
-          type="number"
-        >
-      </template>
-
-      <template #source>
-        <textarea v-pre>
-          <h1>Toto</h1>
-
-          <input
-            v-model.number="count"
-            type="number"
-          >
-
-          <p>{{ count }}</p>
-
-          <template #named="{ shown, hide }">
-            <MyComponent
-              v-if="shown"
-              :item="{ foo: 'bar' }"
-              @close="hide()"
-            />
-          </template>
-        </textarea>
-      </template>
+    <Variant title="Source prop" :source="source">
+      <!-- ... -->
     </Variant>
   </Story>
 </template>
 ```
 
-:::tip
-Wrap source text in `<textarea v-pre>` inside the `source` slot so Vue leaves the template as text.
-:::
+Use the `source` slot for multi-line templates. Wrap the text in `<textarea v-pre>` so Vue leaves it as text.
+
+```vue
+<Variant title="Source slot">
+  <!-- ... -->
+  <template #source>
+    <textarea v-pre>
+      <input v-model.number="count" type="number">
+    </textarea>
+  </template>
+</Variant>
+```

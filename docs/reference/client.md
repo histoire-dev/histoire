@@ -1,8 +1,10 @@
-# Client API Reference
+# Client API
 
-You can access various APIs meant to be used inside stories from the `histoire/client` module.
+APIs for use inside stories, exported from the `histoire/client` module.
 
-## `logEvent`
+## Story state
+
+### `logEvent`
 
 Logs an event in the `Events` sidepane.
 
@@ -12,7 +14,7 @@ import { logEvent } from 'histoire/client'
 logEvent('click', { some: 'data' })
 ```
 
-## `isCollecting`
+### `isCollecting`
 
 Returns `true` if the story is executing through the NodeJS server.
 
@@ -24,7 +26,7 @@ if (!isCollecting()) {
 }
 ```
 
-## `isTesting`
+### `isTesting`
 
 Returns `true` while the story runs inside a browser test (`__HST_TEST__` is set).
 
@@ -36,7 +38,9 @@ if (isTesting()) {
 }
 ```
 
-## `isDark`
+## Dark mode
+
+### `isDark`
 
 Returns `true` if dark mode is enabled.
 
@@ -48,7 +52,7 @@ if (isDark()) {
 }
 ```
 
-## `toggleDark`
+### `toggleDark`
 
 `toggleDark(value?: boolean): boolean`
 
@@ -60,7 +64,7 @@ import { toggleDark } from 'histoire/client'
 toggleDark(true)
 ```
 
-## `onDarkChange` <Badge type="tip" text="1.0-beta.2+" />
+### `onDarkChange`
 
 `onDarkChange(listener: (dark: boolean) => void): () => void`
 
@@ -76,11 +80,13 @@ const stop = onDarkChange((dark) => {
 
 In Vue setup functions, prefer [`onDarkChange` from the setup API](../guide/vue3/app-setup.md#dark-mode): it stops automatically.
 
-## `onTest` <Badge type="tip" text="1.0-beta.2+" />
+## Tests
+
+### `onTest`
 
 Registers story-scoped Vitest cases for the current variant.
 
-```ts
+```ts [Button.story.ts]
 import { onTest } from 'histoire/client'
 import { describe, expect, it } from 'vitest'
 
@@ -95,7 +101,9 @@ onTest(({ canvas }) => {
 
 Tests execute in browser runtime and support Vitest suites, modifiers, standard lifecycle hooks, `onTestFinished`, and `onTestFailed`. See [browser tests and runtime migration](../guide/testing.md).
 
-## `useHostChannel`
+## Host integration
+
+### `useHostChannel`
 
 `useHostChannel(name: string): HistoireStoryHostChannel`
 
@@ -109,7 +117,7 @@ channel.on('theme', (data) => { /* ... */ })
 channel.post('ready', { ok: true })
 ```
 
-## `useHistoireGlobals` and `useHistoireGlobalsStore`
+### `useHistoireGlobals` and `useHistoireGlobalsStore`
 
 `useHistoireGlobals()` returns the reactive globals map supplied by the toolbar, session settings, visual profile or capture options (see [settings](./sdk.md#snapshots-and-settings)). `useHistoireGlobalsStore()` returns a `HistoireGlobalsStore` for Svelte templates (`$globals`) and vanilla code: `subscribe(listener)` calls `listener` with the current globals, then on every change, and returns an unsubscribe function.
 
@@ -120,7 +128,7 @@ const globals = useHistoireGlobals()
 const stop = useHistoireGlobalsStore().subscribe((values) => { /* ... */ })
 ```
 
-## `getControlsHost`
+### `getControlsHost`
 
 `getControlsHost(): HistoireControlsHost | undefined`
 

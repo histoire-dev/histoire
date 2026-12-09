@@ -1,8 +1,8 @@
 # Story
 
-Create a story. Render it once at the top of the default-exported story component. Import from `@histoire/plugin-react`.
+Declares a story. Render `<Story>` once at the top of the default-exported story component, and import it from `@histoire/plugin-react`.
 
-```tsx
+```tsx [Button.story.tsx]
 import { Story, Variant } from '@histoire/plugin-react'
 
 export default function ButtonStory() {
@@ -14,29 +14,33 @@ export default function ButtonStory() {
 }
 ```
 
-## `title`
+## Props {#props}
 
-Title of the story.
+| Prop | Type | Description |
+| --- | --- | --- |
+| `title` | `string` | Title of the story. Defaults to the file name. |
+| `id` | `string` | Id used in the URL. Defaults to an id generated from the file path. Set it so the URL does not change when the file moves. |
+| `group` | `string` | Id of a [group](../../guide/react/hierarchy.md) to include the story in. |
+| `icon` | `string` | [Iconify id](https://icones.js.org/) of the icon shown in the tree. |
+| `iconColor` | `string` | Color of the icon. |
+| `docsOnly` | `boolean` | Renders only a documentation page. |
+| `responsiveDisabled` | `boolean` | Disables the responsive menu and resize handles, and makes the canvas fit the available space. Applies only to stories without explicit `Variant` children; otherwise set it on each [`Variant`](./variant.md#props). |
+| `autoPropsDisabled` | `boolean` | Disables automatic detection of the props of the components in the story. Same restriction as `responsiveDisabled`. |
 
 ```tsx
-<Story title="My story">Hello world</Story>
+<Story title="Button" id="button" group="top" icon="lucide:cpu" iconColor="#8B5CF6">
+  Hello world
+</Story>
 ```
 
-## `id`
+## `layout` {#layout}
 
-Id of the story used in the URL. By default, the id is automatically generated from the file path.
+Object with the following properties:
 
-```tsx
-<Story id="my-story">Hello world</Story>
-```
-
-## `layout`
-
-Layout of the story. Object with the following properties:
-  - `type` (optional): `'single'` or `'grid'`; omitted, the story follows the default arrangement
-  - `width` (optional): variant width in pixels in Grid, List and Matrix, instead of the canvas viewport width
-  - `height` (optional): variant height in pixels in Grid, List and Matrix, instead of the canvas viewport height
-  - `padding` (optional): space in pixels around each variant in every arrangement; defaults to [`ui.framePadding`](../config.md#ui-framepadding)
+- `type` (optional): `'single'` or `'grid'`. When omitted, the story follows the default arrangement.
+- `width` (optional): variant width in pixels in Grid, List and Matrix, instead of the canvas viewport width <Badge type="tip" text="1.0-beta.3+" />
+- `height` (optional): variant height in pixels in Grid, List and Matrix, instead of the canvas viewport height <Badge type="tip" text="1.0-beta.3+" />
+- `padding` (optional): space in pixels around each variant in every arrangement, with aligners marking its corners. Defaults to [`ui.framePadding`](../config.md#ui-framepadding). <Badge type="tip" text="1.0-beta.3+" />
 
 ```tsx
 <Story layout={{ type: 'grid', width: 300 }}>
@@ -44,9 +48,9 @@ Layout of the story. Object with the following properties:
 </Story>
 ```
 
-## `matrix`
+## `matrix` {#matrix}
 
-Explicit finite values for [props matrix](../../guide/ui-matrix.md) axes. Each axis is either an array of strings, numbers, booleans or `null`, or a numeric range `{ min, max, step }`.
+Explicit finite values for [props matrix](../../guide/ui-matrix.md) axes. They override automatically detected values for the same prop name. Each axis is either an array of strings, numbers, booleans or `null`, or a numeric range `{ min, max, step }`.
 
 ```tsx
 <Story matrix={{ axes: { variant: ['primary', 'secondary'], size: ['sm', 'md', 'lg'] } }}>
@@ -54,41 +58,7 @@ Explicit finite values for [props matrix](../../guide/ui-matrix.md) axes. Each a
 </Story>
 ```
 
-## `group`
-
-The id of a group to include the story in.
-
-```tsx
-<Story group="my-group">Hello world</Story>
-```
-
-[Learn more](../../guide/react/hierarchy.md)
-
-## `icon`
-
-An [Iconify id](https://icones.js.org/) to customize the story icon in the tree.
-
-```tsx
-<Story icon="lucide:cpu">Hello world</Story>
-```
-
-## `iconColor`
-
-The icon color.
-
-```tsx
-<Story iconColor="#8B5CF6">Hello world</Story>
-```
-
-## `docsOnly`
-
-This story will only render a documentation page.
-
-```tsx
-<Story group="top" docsOnly icon="carbon:bookmark" />
-```
-
-## `source`
+## `source` {#source}
 
 The copyable source code of the story. React source is not generated automatically.
 
@@ -98,29 +68,9 @@ The copyable source code of the story. React source is not generated automatical
 </Story>
 ```
 
-## `responsiveDisabled`
+## `meta` {#meta}
 
-Disables the responsive menu, resize handles and makes the canvas always fit the available space. On `Story`, this only applies to stories without explicit `Variant` children; otherwise set it on each [`Variant`](./variant.md#responsivedisabled).
-
-```tsx
-<Story responsiveDisabled>
-  {/* ... */}
-</Story>
-```
-
-## `autoPropsDisabled`
-
-Disables the automatic detection of props of the components in the story. On `Story`, this only applies to stories without explicit `Variant` children; otherwise set it on each [`Variant`](./variant.md#autopropsdisabled).
-
-```tsx
-<Story autoPropsDisabled>
-  {/* ... */}
-</Story>
-```
-
-## `meta`
-
-JSON metadata published in the story catalog for plugins, for example `design` for [@histoire/plugin-designs](../../guide/plugins/designs.md). Functions and components are left out. Large or deeply nested metadata is left out of the catalog with a warning; keep each story or variant `meta` under 64 KiB.
+JSON metadata published in the story catalog for plugins, for example `design` for [@histoire/plugin-designs](../../guide/plugins/designs.md). Functions and components are left out. Large or deeply nested metadata is left out of the catalog with a warning; keep each story or variant `meta` under 64 KiB. A [variant `meta`](./variant.md#meta) takes precedence per key.
 
 ```tsx
 <Story meta={{ design: { type: 'figma', url: 'https://www.figma.com/design/KEY/Button' } }}>
@@ -128,7 +78,7 @@ JSON metadata published in the story catalog for plugins, for example `design` f
 </Story>
 ```
 
-## `initState`
+## `initState` {#initstate}
 
 Function returning the default initial state, optionally a promise. Each variant receives its own copy, exposed as `state` to the render callback and `controls`. A variant [`initState`](./variant.md#initstate) overrides it.
 
@@ -140,22 +90,22 @@ Function returning the default initial state, optionally a promise. Each variant
 
 [Learn more](../../guide/react/controls.md)
 
-## `setupApp`
+## `setupApp` {#setupapp}
 
-A function to configure the mounted story. It runs after the global `setupFile`, before the variant [`setupApp`](./variant.md#setupapp). Use `defineSetupReact` for typing.
+Function that configures the mounted story. It is the default for the variants of the story and runs after the global `setupFile`; a variant [`setupApp`](./variant.md#setupapp) runs after it. Use `defineSetupReact` for typing. It receives an object with:
 
-It receives a payload object as parameter with the following properties:
-
-- `app`: The React `Root` owned by this mount.
-- `story`: The story object, `null` during collection.
-- `variant`: The selected variant, `null` during collection and hidden configuration.
-- `globals`: The current host-owned globals of the story document.
-- `addWrapper(component)`: Registers a provider component. The first registered wrapper is outermost.
-- `isActive()`: Whether the captured root is still mounted. Check it after awaited work.
+- `app`: the React `Root` owned by this mount.
+- `story`: the story object, `null` during collection.
+- `variant`: the selected variant, `null` during collection and hidden configuration.
+- `globals`: the current host-owned globals of the story document.
+- `addWrapper(component)`: registers a provider component. The first registered wrapper is outermost.
+- `isActive()`: whether the captured root is still mounted. Check it after awaited work.
 
 Return a wrapper component or register wrappers with `addWrapper`.
 
-```tsx
+::: code-group
+
+```tsx [MyStory.story.tsx]
 import { defineSetupReact, Story } from '@histoire/plugin-react'
 import { ThemeProvider } from './theme'
 
@@ -168,11 +118,21 @@ export default function MyStory() {
 }
 ```
 
+```tsx [theme.tsx]
+import type { ReactNode } from 'react'
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  return <div data-theme="brand">{children}</div>
+}
+```
+
+:::
+
 [Learn more](../../guide/react/stories.md#setup-providers)
 
-## `controls`
+## `controls` {#controls}
 
-Function rendering the content of the 'Controls' pane, receiving `{ state }`. This is the default for variants of the story; a variant `controls` replaces it.
+Function rendering the content of the Controls pane, receiving `{ state }`. It is the default for the variants of the story; a variant `controls` replaces it.
 
 ```tsx
 <Story
@@ -187,9 +147,9 @@ Function rendering the content of the 'Controls' pane, receiving `{ state }`. Th
 
 [Learn more](../../guide/react/controls.md)
 
-## `children`
+## `children` {#children}
 
-`Variant` elements, optionally inside fragments or elements. Without `Variant` children, the content becomes an implicit `_default` variant; it may be a render callback receiving `{ state }`.
+`Variant` elements, optionally inside fragments or elements. Without `Variant` children, the content becomes an implicit `_default` variant, and may be a render callback receiving `{ state }`.
 
 ```tsx
 <Story>

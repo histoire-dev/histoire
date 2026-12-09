@@ -1,12 +1,12 @@
 # Hierarchy
 
-Organize the Stories tree by title, file path, or groups.
+Organize the Stories tree by title, file path, or groups. The `tree` options are shared by every framework.
 
 ## Using the title
 
 By default, Histoire splits story titles on slashes to build the tree. Use a title such as `Components/Button` to place Button in the Components folder.
 
-```vue{2}
+```vue{2} [Folder.story.vue]
 <template>
   <Story title="Folder/Sub Folder/My story" >
     <!-- Your story goes here -->
@@ -18,9 +18,7 @@ By default, Histoire splits story titles on slashes to build the tree. Use a tit
 
 Set `tree.file` to `"path"` in your [Histoire config](/guide/config) to organize stories by file path.
 
-```ts{5}
-// histoire.config.ts
-
+```ts{5} [histoire.config.ts]
 export default defineConfig({
   tree: {
     file: 'path',
@@ -32,9 +30,7 @@ export default defineConfig({
 
 Set `tree.file` to a function for custom grouping by path. It receives the story’s `title` and `path` and returns the tree path as an array of strings.
 
-```ts{5}
-// histoire.config.ts
-
+```ts{5} [histoire.config.ts]
 export default defineConfig({
   tree: {
     file: ({ title, path }) => title.split('/'), // equivalent to default behavior
@@ -46,9 +42,7 @@ export default defineConfig({
 
 Entries sort in ascending order by default. Set `tree.order` to a comparison function to change the order.
 
-```ts{5}
-// histoire.config.ts
-
+```ts{5} [histoire.config.ts]
 export default defineConfig({
   tree: {
     order: (a, b) => a.localeCompare(b), // equivalent to default behavior
@@ -64,11 +58,7 @@ Add group objects to `tree.groups` in your Histoire config.
 
 - `title`: the title of the group (use an empty string to have an untoggable group)
 - `id` (optional): the id of the group, useful to reference it using the `Story` `group` prop
-- `include` (optional): function that takes a file object [1] and returns a boolean, true if the file should be included in the group.
-
-[1]: the file objects have the following properties:
-- `title`: the title of the story
-- `path`: the path of the story file
+- `include` (optional): function that receives a file object (`{ title, path }`: the story title and the path of its file) and returns `true` when the file belongs to the group.
 
 The stories are distributed in groups according to the following rules in this order:
 - `group` prop of the `<Story>`
@@ -78,9 +68,7 @@ Ungrouped stories appear after the last group.
 
 Example:
 
-```ts
-// histoire.config.ts
-
+```ts [histoire.config.ts]
 export default defineConfig({
   tree: {
     groups: [
@@ -107,7 +95,7 @@ export default defineConfig({
 
 You can use the `group` prop to reference a group in your stories using its `id`.
 
-```vue{2}
+```vue{2} [Intro.story.vue]
 <template>
   <Story group="top">
     This is a demo book using Vue 3.

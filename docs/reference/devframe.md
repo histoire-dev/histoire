@@ -2,13 +2,15 @@
 
 The optional `@histoire/devframe` adapter connects an explicitly mounted Histoire session to a host-owned Devframe instance and an independently authenticated MCP endpoint. It starts no listener or connection on import. This integration exposes live observations; the existing [Histoire MCP server](./mcp.md) continues to run isolated inspection separately.
 
-Start with the [Devframe guide](../guide/devframe.md) for installation, source configuration, complete browser pairing, and MCP client examples. Public APIs use subpath imports; there is no root export. `/client` is browser-facing; `/host`, `/node`, and `/report` require Node.js `>=22.12.0`. The Devframe peer is pinned to `1.2.2`.
+Start with the [Devframe guide](../guide/devframe.md) for installation, browser pairing, and MCP client examples. Public APIs use subpath imports; there is no root export. `/client` is browser-facing; `/host`, `/node`, and `/report` require Node.js `>=22.12.0`. The Devframe peer is pinned to `1.2.2`.
 
 ## Host setup
 
+There are two ways to wire the host: assemble the bridge, endpoint and Devframe instance yourself (below), or let [`mountDevframeHost`](#optional-host-helper) create the instance and bridge. Option tables are in [Host API](#host-api).
+
 The host must verify browser credentials and supply its own project, document, and agent authorization policy. The following uses application-owned `policy` and `devframeAuth` objects; their verification methods must not trust client-provided IDs, origins, or trust flags as proof of identity.
 
-```ts
+```ts [host.ts]
 import { createDevframeBridge, createMcpEndpoint } from '@histoire/devframe/node'
 import { initDevframe } from 'devframe/initiate'
 
@@ -59,7 +61,7 @@ On shutdown, await `endpoint.close()` and `bridge.dispose()`, then close the cal
 
 `mountDevframeHost` from `@histoire/devframe/host` can create and manage the Devframe instance and bridge on a caller-owned HTTP or HTTPS server. Use it instead of the preceding `createDevframeBridge` and `initDevframe` setup:
 
-```ts
+```ts [host.ts]
 import { mountDevframeHost } from '@histoire/devframe/host'
 
 const host = await mountDevframeHost({
@@ -124,7 +126,7 @@ const grant = bridge.broker.createGrant({
 
 Do not place the token in URLs, discovery records, or logs. In the browser, use a connected session with a ready primary mount and a caller-owned authenticated Devframe client:
 
-```ts
+```ts [browser.ts]
 import { attachDevframe } from '@histoire/devframe/client'
 
 const { attachment, dispose } = await attachDevframe({
@@ -220,10 +222,9 @@ This example requires variant state to contain `count` and DOM results to contai
 | --- | --- |
 | MCP HTTP 401 | Verify independent agent credentials and `authenticate` callback on every request; browser trust and pairing grants do not authenticate an agent |
 | Empty resources or tools | Check active pairing, granted scopes, current host policy, and agent authorization for discovery and operations |
-| Tool error `SESSION_UNAVAILABLE` / `Live session unavailable` | Check exact owner, current runtime, scope, and authorization. After retirement, wait for intended runtime, obtain fresh grant, re-pair, and rediscover resource |
+| Tool error `SESSION_UNAVAILABLE` / `Live session unavailable` | Check exact owner, current runtime, scope, and authorization. For pairing, also verify the connected source, selected variant, ready primary mount, and the authenticated connection after `ensureTrusted()`. After retirement, wait for intended runtime, obtain fresh grant, re-pair, and rediscover resource |
 | Event error `STALE_REVISION` / `Event history lifetime unavailable` | History lifetime changed or nonzero cursor lacks lifetime; restart pagination without old cursor/lifetime and retain newly returned values |
 | Browser error `Live capability unavailable` | Check source inspection flags, optional dependencies, framework support, and `session.getSnapshot().inspection`; requested scopes must include an available capability |
-| Pairing error `Live session unavailable` | Verify connected source, selected variant, ready primary mount, and authenticated connection after `ensureTrusted()` |
 | Pairing timeout or rejected grant | Check transport and host verification; ensure grant is fresh, unredeemed, bound to same principal, canonical source, and current authority revision |
 | Cross-origin metadata fetch fails | Allow exact browser origin on nested `__connection.json` route, handle preflight, and configure transport `allowedOrigins` separately |
 | Disposal rejects | Observe and report incomplete cleanup; still release other caller-owned resources using `finally` or `Promise.allSettled` |

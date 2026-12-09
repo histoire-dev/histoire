@@ -404,7 +404,7 @@ Press a key to dive in without leaving the terminal:
 | <kbd>o</kbd> / <kbd>y</kbd> | Open the workbench / copy its address |
 | <kbd>r</kbd> / <kbd>R</kbd> | Restart / fresh restart (ignores the cached catalog and re-optimizes dependencies) |
 | <kbd>p</kbd> | Browse stories and variants, search them and open one in the workbench |
-| <kbd>t</kbd> | Run story tests, see [Terminal tests](/guide/testing#terminal-tests) |
+| <kbd>t</kbd> | Run story tests, see [Terminal tests](/guide/dev-console#terminal-tests) |
 | <kbd>i</kbd> | Session info: versions, root, config, addresses and MCP state |
 | <kbd>l</kbd> / <kbd>e</kbd> | Browse logs / show the latest error |
 | <kbd>n</kbd> | HTTP requests through the workbench address |
@@ -416,7 +416,7 @@ Every full-screen view scrolls, searches with <kbd>/</kbd> and copies entries wi
 
 ![The request log](/blog/since-beta-1/cli-requests.png)
 
-The console starts automatically in an interactive terminal. In CI, in a small terminal or when stdin is piped, Histoire falls back to plain output, and you can choose the mode with `--tui`, `--no-tui` or `HISTOIRE_TUI`. Plain mode still understands commands such as `restart`, `open` and `tests`. See [Dev console](/guide/getting-started#dev-console) for all the details.
+The console starts automatically in an interactive terminal. In CI, in a small terminal or when stdin is piped, Histoire falls back to plain output, and you can choose the mode with `--tui`, `--no-tui` or `HISTOIRE_TUI`. Plain mode still understands commands such as `restart`, `open` and `tests`. See [Dev console](/guide/dev-console) for all the details.
 
 ### Dev server
 

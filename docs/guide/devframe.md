@@ -26,7 +26,7 @@ Use `@histoire/devframe/client` in the browser. The `/host`, `/node`, and `/repo
 
 In the source project's `histoire.config.ts`, enable embedding and inspection. Add the browser host's exact origin to both allowlists:
 
-```ts
+```ts [histoire.config.ts]
 import { defineConfig } from 'histoire'
 
 export default defineConfig({
@@ -51,7 +51,7 @@ Use `mountDevframeHost` on your application's server. The following assumes an e
 
 `devframeAuth` must be a custom Devframe authentication object with `rpcFunctions`, `authorize`, and `onConnect`. Its connection handling verifies browser credentials and binds a stable principal to that transport. The policy methods below must verify identity and document ownership independently; accepting browser-supplied IDs or a transport trust flag alone is insufficient.
 
-```ts
+```ts [host.ts]
 import { mountDevframeHost } from '@histoire/devframe/host'
 import { createMcpEndpoint } from '@histoire/devframe/node'
 import { toNodeHandler } from '@modelcontextprotocol/node'
@@ -101,17 +101,39 @@ server.on('request', (request, response) => {
 })
 ```
 
+The `policy` object is yours to implement. Its shape in this example:
+
+```ts [policy.ts]
+interface Policy {
+  browserPrincipal: (peer: unknown) => string | undefined // from verified transport credentials
+  verifyDocument: (peer: unknown, identity: unknown, sourceUrl: string) => { identity: unknown, scopes: string[] }
+  isCurrent: (peer: unknown, identity: unknown) => boolean
+  allowsBook: (url: string) => boolean
+  allowsAgent: (request: unknown) => boolean
+  agentPrincipal: (request: unknown) => string | undefined // called on every MCP HTTP request
+}
+```
+
 `policy.verifyDocument` returns verified `{ identity, scopes }`. `policy.allowsAgent` authorizes `discover` and each requested scope for the separately authenticated agent. `policy.agentPrincipal` authenticates **every** MCP HTTP request and returns a stable principal or `undefined`. See [host policy contract](../reference/devframe.md#host-setup) for callback details and the lower-level bridge setup.
 
 The helper owns its bridge and Devframe instance; your application owns the server, routing, credentials, and HTTP Host/Origin checks. Its dedicated base must not overlap another helper mount. It disables automatic MCP, SSE, discovery registration, and static assets.
 
-For a cross-origin browser host, allow its exact origin to fetch `https://tools.example.com/tools/histoire/__connection.json` through your HTTP CORS policy, including required preflight handling. Devframe's `allowedOrigins` separately permits the transport connection. The source's `embed.allowedOrigins` permits embedding, while `inspection.allowedOrigins` permits inspection through that embed. Your MCP endpoint still needs its own HTTP origin policy and agent authentication; CORS supplies neither.
+For a cross-origin browser host, four separate checks apply. None of them substitutes for another:
+
+| Setting | Permits |
+| --- | --- |
+| `embed.allowedOrigins` (source config) | Embedding the book |
+| `inspection.allowedOrigins` (source config) | Inspection through that embed |
+| `allowedOrigins` in `mountDevframeHost` | The Devframe transport connection |
+| Your HTTP CORS policy | Fetching `https://tools.example.com/tools/histoire/__connection.json` from the host origin, including preflight |
+
+Your MCP endpoint also needs its own HTTP origin policy and agent authentication. CORS supplies neither.
 
 ## Pair a mounted browser session
 
 After authenticating the browser, create a grant on the server:
 
-```ts
+```ts [grant.ts]
 const grant = host.bridge.broker.createGrant({
   principal: browserPrincipal,
   sourceUrl: 'https://books.example.com/stories/',
@@ -123,7 +145,7 @@ Deliver `grant.token`, connection settings, and the verified project identity th
 
 In the browser, connect and mount an explicit variant before attaching. The following assumes your authenticated channel supplied `browserToken`, `grantToken`, and `projectId`:
 
-```ts
+```ts [browser.ts]
 import { attachDevframe } from '@histoire/devframe/client'
 import { createHistoireSession } from '@histoire/sdk'
 import { getDevframeRpcClient } from 'devframe/client'
@@ -165,7 +187,7 @@ Own asynchronous startup in your browser lifecycle: surface failures and release
 
 Configure your MCP client with the endpoint routed above and an independently issued agent credential. Client configuration formats vary; a typical HTTP entry is:
 
-```json
+```json [mcp.json]
 {
   "mcpServers": {
     "histoire-live": {
@@ -178,9 +200,15 @@ Configure your MCP client with the endpoint routed above and an independently is
 
 Store the independently issued agent token in your client's secret storage. The browser token and pairing grant belong to the browser session. The endpoint advertises tools for the authorized scopes and lists active attachments the agent can access.
 
-For a programmatic Node client, install `@modelcontextprotocol/client@2.3.1`. Discover a resource and copy its exact owner into each call:
+For a programmatic Node client, install the MCP client:
 
-```ts
+```sh
+pnpm add @modelcontextprotocol/client@2.3.1
+```
+
+Discover a resource and copy its exact owner into each call:
+
+```ts [inspect.ts]
 import type { LiveAttachment } from '@histoire/devframe/node'
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
 
@@ -189,32 +217,19 @@ await client.connect(new StreamableHTTPClientTransport(
   new URL('https://tools.example.com/tools/histoire-mcp'),
   { requestInit: { headers: { Authorization: `Bearer ${agentToken}` } } },
 ))
-try {
-  const { resources } = await client.listResources()
-  const resource = resources.find(item => item.uri.startsWith('histoire://live/'))
-  if (!resource) throw new Error('No authorized live session')
-  const { contents } = await client.readResource({ uri: resource.uri })
-  const content = contents[0]
-  if (!content || !('text' in content)) throw new Error('Missing live session record')
-  const record = JSON.parse(content.text) as LiveAttachment
-  const owner = {
-    attachmentId: record.attachmentId,
-    target: record.owner.target,
-    expectedOwner: record.owner,
-  }
-  const variant = await client.callTool({
-    name: 'histoire_inspect_session',
-    arguments: { ...owner, kind: 'variant' },
-  })
-  const dom = await client.callTool({
-    name: 'histoire_inspect_session',
-    arguments: { ...owner, kind: 'dom', selector: 'button', maxNodes: 50 },
-  })
-  // Check variant.isError / dom.isError before consuming structuredContent.
-}
-finally {
-  await client.close()
-}
+
+// Discover the live session resource and copy its exact owner into each call.
+const { resources } = await client.listResources()
+const resource = resources.find(item => item.uri.startsWith('histoire://live/'))!
+const { contents } = await client.readResource({ uri: resource.uri })
+const record = JSON.parse((contents[0] as { text: string }).text) as LiveAttachment
+const owner = { attachmentId: record.attachmentId, target: record.owner.target, expectedOwner: record.owner }
+
+const dom = await client.callTool({
+  name: 'histoire_inspect_session',
+  arguments: { ...owner, kind: 'dom', selector: 'button', maxNodes: 50 },
+})
+// Check dom.isError before reading structuredContent, then call client.close().
 ```
 
 For multiple attachments, choose the resource matching your intended source and target rather than taking the first. Successful inspection results have `mode: 'live'` and reflect the mounted document at observation time. Change an unsaved counter value in the canvas, then call again with its current owner to observe that value. See [agent services](../reference/devframe.md#agent-services) for events, components, accessibility, highlights, and diagnostics.
@@ -225,7 +240,7 @@ Changing selection, replacing the source or runtime, disconnecting, revoking pol
 
 On host policy, source, or runtime authority changes, invalidate synchronously:
 
-```ts
+```ts [authority.ts]
 /** Revoke affected attachments before returning control to the caller. */
 function authorityChanged(attachmentId?: string) {
   authorityVersion++
@@ -235,7 +250,7 @@ function authorityChanged(attachmentId?: string) {
 
 Release the browser attachment before its caller-owned connection and session:
 
-```ts
+```ts [cleanup.ts]
 try {
   await attachment.dispose()
 }
@@ -245,24 +260,16 @@ finally {
 }
 ```
 
-During host shutdown, close both adapter resources before your server:
+During host shutdown, close both adapter resources before your server, and propagate any rejection to your application's error handling. An ignored rejection does not establish completed cleanup:
 
-```ts
-try {
-  const results = await Promise.allSettled([endpoint.close(), host.dispose()])
-  const errors = results
-    .filter(result => result.status === 'rejected')
-    .map(result => result.reason)
-  if (errors.length) throw new AggregateError(errors, 'Live inspection cleanup failed')
-}
-finally {
-  await new Promise<void>((resolve, reject) => {
-    server.close(error => error ? reject(error) : resolve())
-  })
-}
+```ts [shutdown.ts]
+await Promise.all([endpoint.close(), host.dispose()])
+await new Promise<void>((resolve, reject) => {
+  server.close(error => error ? reject(error) : resolve())
+})
 ```
 
-Disposal can reject when retirement fails or times out; propagate that failure to your application's error handling. An ignored rejection does not establish completed cleanup. Remove any caller-installed middleware or request handlers when retaining the server.
+Remove any middleware or request handlers you installed when you keep the server running.
 
 For historical JSON and standalone HTML exports, see [detached reports](../reference/devframe.md#detached-reports). For connection and stale-owner errors, see [troubleshooting](../reference/devframe.md#troubleshooting).
 

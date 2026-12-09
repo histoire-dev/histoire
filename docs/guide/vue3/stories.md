@@ -2,8 +2,7 @@
 
 Create a Vue file ending in `.story.vue` and put `<Story>` at the root of its template.
 
-```vue
-<!-- Meow.story.vue -->
+```vue [Meow.story.vue]
 <template>
   <Story>
     🐱
@@ -13,7 +12,7 @@ Create a Vue file ending in `.story.vue` and put `<Story>` at the root of its te
 
 Set the optional `title` prop to name the story in the workbench.
 
-```vue
+```vue [Meow.story.vue]
 <template>
   <Story title="🐱 Meow">
     🐱
@@ -23,8 +22,9 @@ Set the optional `title` prop to name the story in the workbench.
 
 Import components and add styles as you would in any Vue file.
 
-```vue
-<!-- Meow.story.vue -->
+::: code-group
+
+```vue [Meow.story.vue]
 <script setup>
 import Meow from './Meow.vue'
 </script>
@@ -36,11 +36,19 @@ import Meow from './Meow.vue'
 </template>
 ```
 
+```vue [Meow.vue]
+<template>
+  <span>🐱</span>
+</template>
+```
+
+:::
+
 ## Variants
 
 Use variants to show different states or use cases. Add each variant with the `<Variant>` tag. Give each variant a readable `title`, such as “Disabled”.
 
-```vue{3-11}
+```vue{3-11} [Cars.story.vue]
 <template>
   <Story title="Cars">
     <Variant title="default">
@@ -64,9 +72,7 @@ Set the story’s `layout.type` to choose how its variants appear. For stories w
 
 Use `type: "single"` to display one variant at a time. The variant runs in an iframe so CSS media queries use its own viewport.
 
-Stories always render inside an iframe. Remove the `iframe` option when migrating. The story iframe owns live state. See [state ownership during migration](../testing.md#state-ownership).
-
-```vue{4}
+```vue{4} [Cars.story.vue]
 <template>
   <Story
     title="Cars"
@@ -91,7 +97,7 @@ Use `type: "grid"` to compare variants side by side.
 
 Set `width` and `height` to give every variant the same size in Grid, List and Matrix. The viewport menu selects **From code**, which uses the toolbar viewport for any omitted dimension and disables rotation. Pick another option, such as **Auto fit content**, to use toolbar sizing for that story until the page reloads. Set `padding` to leave space around each variant in every arrangement; aligners mark its corners. Omit `type` to set these options and keep the default arrangement, as in `:layout="{ padding: 24 }"`. <Badge type="tip" text="1.0-beta.3+" />
 
-```vue{4}
+```vue{4} [Button.story.vue]
 <template>
   <Story
     title="Button"
@@ -104,7 +110,7 @@ Set `width` and `height` to give every variant the same size in Grid, List and M
 </template>
 ```
 
-```vue{4}
+```vue{4} [Cars.story.vue]
 <template>
   <Story
     title="Cars"

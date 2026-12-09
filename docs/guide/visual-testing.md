@@ -1,8 +1,13 @@
-# Visual testing <Badge type="tip" text="1.0-beta.2+" />
+# Visual testing
 
-Use visual tests to capture story variants and compare them with approved images locally or in CI. Enable visual testing in your Histoire config.
+Visual tests capture story variants and compare them with approved images, locally or in CI. Install Playwright and Chromium, then enable visual testing in your Histoire config.
 
-```ts
+```bash
+pnpm add -D playwright
+pnpm exec playwright install chromium
+```
+
+```ts [histoire.config.ts]
 import { defineConfig } from 'histoire'
 
 export default defineConfig({
@@ -10,18 +15,14 @@ export default defineConfig({
 })
 ```
 
-Each renderable variant becomes a visual case. The default `desktop-light` profile uses 1024 × 640 CSS pixels at 1× scale, with a light theme, white background, and left-to-right text. Install Playwright and Chromium in the project before running comparisons.
-
-```bash
-pnpm add -D playwright
-pnpm exec playwright install chromium
-```
+Each renderable variant becomes a visual case. The default `desktop-light` profile uses 1024 × 640 CSS pixels at 1× scale, with a light theme, white background, and left-to-right text.
+Run `histoire visual --update --all` once to approve the first baselines, then commit `.histoire-visual/`.
 
 ## Capture profiles
 
 Profiles define reproducible rendering independently from workbench theme, zoom, pan, edited props, and viewport preferences.
 
-```ts
+```ts [histoire.config.ts]
 import { defineConfig } from 'histoire'
 
 export default defineConfig({
@@ -44,37 +45,35 @@ Give each profile a unique ID. Set `colorScheme` to `light` (the default) or `da
 
 `threshold` controls per-pixel color sensitivity. `maxDiffPixelRatio` sets the allowed fraction of differing pixels, from 0 to 1. By default, Histoire accepts zero differences after anti-aliasing detection.
 
-If the capture specification changes and the pixels still match, the comparison passes. Histoire can refresh the working-tree baseline to match the new specification, including its PNG. A changed specification with different pixels or dimensions requires a new approved baseline.
+If the capture specification changes but the pixels still match, the comparison passes, and Histoire can refresh the working-tree baseline to match the new specification, including its PNG. A changed specification with different pixels or dimensions requires a new approved baseline.
 
-Captures wait for selected variant, fonts, and two equal consecutive images. Animations/transitions are disabled, motion reduced, locale fixed to en-US, and timezone fixed to UTC. Story authors must provide stable dates, random values, network data, and loading states. Histoire does not rewrite application clocks or responses.
+Captures wait for the selected variant, fonts, and two equal consecutive images. Histoire disables animations and transitions, reduces motion, and fixes the locale to `en-US` and the time zone to UTC. Your stories must provide stable dates, random values, network data, and loading states, because Histoire does not rewrite application clocks or responses.
 
-## Workbench review
+## Review in the workbench
 
-Open Tests and choose **Visual**. Select profile and baseline source, then **Run**. **Run** captures only comparisons that need it: never captured, stale (source, case, profile, baseline, or comparison policy changed), errored, or cancelled. Valid passing and awaiting-review results are reused. Open the menu next to **Run** and choose **Run all** to capture every selected comparison again. **Changes** includes missing baselines, changed images, incompatible captures, and errors. **All** also includes passing results.
+Open Tests and choose **Visual**. Select a profile and a baseline source, then choose **Run**.
 
-Select a result to compare the baseline and current capture side by side, view the diff, or use the opacity overlay. Images with matching dimensions share zoom and pan. **Create baseline** and **Approve baseline** use the captured image. Select multiple results to approve them together. Failed saves stay selected.
+**Run** captures only the comparisons that need it: those never captured, stale, errored, or cancelled. A comparison is stale when its source, case, profile, baseline, or comparison policy changed. Valid passing and awaiting-review results are reused. Open the menu next to **Run** and choose **Run all** to capture every selected comparison again. **Run again** on a result row or in the image viewer recaptures only that case and profile against its original baseline source.
 
-Approval shows **Saving baseline** immediately, then **Approved** after baseline and recovery evidence are saved. Bulk results update individually as each save finishes. Offline reports rebuild separately; pending report updates survive server restarts. Report failures do not undo saved baselines. Node API and CLI wait for report publication before returning.
+**Changes** lists missing baselines, changed images, incompatible captures, and errors. **All** also lists passing results.
 
-Frame menu **Compare to main** reads approved images from configured Git ref. It resolves ref once to commit SHA. No branch checkout, fetch, or build occurs. Fetch or create missing ref yourself. Approval always writes working-tree baselines, including when comparison used committed images.
+Select a result to compare the baseline and the current capture side by side, view the diff, or use the opacity overlay. Images with matching dimensions share zoom and pan. **Create baseline** and **Approve baseline** save the captured image. Select several results to approve them together. Failed saves stay selected.
 
-Source, case definitions, and baseline changes invalidate affected captures. Reconnecting restores review access after validation; stale evidence requires **Run again** before approval.
+Approval shows **Saving baseline** immediately, then **Approved** once the baseline and its recovery evidence are saved. Bulk results update one by one. Offline reports rebuild separately, and a report failure never undoes a saved baseline.
+
+The frame menu **Compare to main** reads approved images from the configured Git ref. Histoire resolves the ref once to a commit SHA and never checks out, fetches, or builds, so fetch or create a missing ref yourself. Approval always writes working-tree baselines, even when the comparison used committed images.
 
 ![Reviewing a visual change in the workbench diff view, with Approve baseline ready](/blog/since-beta-1/visual-review.png)
 
-## Matrix cases
+To remove a saved Matrix case, use **Remove saved case**. Removing the definition keeps its baseline files, and Histoire never prunes baselines automatically.
 
-Remove saved case from visual results using **Remove saved case**. Removing definition preserves existing baseline files. No automatic baseline pruning occurs.
+### Results across restarts
 
-## Results across restarts
+Each finished comparison is saved immediately in the ignored `.histoire/visual/` directory, with its PNGs and source fingerprints. The workbench restores the latest results when the dev catalog is ready, without taking screenshots. Unfinished jobs never appear as passing. Switching the profile or baseline selector shows cached results without starting captures.
 
-Each finished case/profile comparison saves immediately in ignored `.histoire/visual/`, including its PNGs and source fingerprints. Workbench restores latest results automatically when dev catalog becomes ready, without taking screenshots. Finished comparisons survive interrupted runs; unfinished jobs never appear as passing.
+A restored result can be approved after Histoire checks its source dependencies, case and profile, retained PNG digests, and working baseline revision. If an input changed or cannot be verified, the result is marked **Stale**: you can still review its images, but you must rerun that case before approving. Git comparisons keep the original commit SHA, so a moved or unavailable ref also requires a rerun. Results that depend on external resources need a fresh comparison after recovery.
 
-**Run again** on a result row or in image viewer captures only that case/profile against its original baseline source. Other variants remain visible. **Run** recaptures only missing, stale, or errored comparisons; **Run all** always captures all selected cases freshly. Profile and baseline selectors switch displayed cached results without starting captures.
-
-Restored results can be approved after checking current source dependencies, case/profile, retained PNG digests, and working-baseline revision. Changed or unverifiable inputs mark affected results **Stale**: images remain reviewable, but approval requires rerunning that case. Git comparisons retain original commit SHA; a moved or unavailable ref also requires rerunning. Results depending on external resources cannot be approved after recovery without a fresh comparison.
-
-Deleting `.histoire/visual/` clears temporary results, reports, and locks. Stop active visual operations first. Saved Matrix definitions and approved baselines remain in `.histoire-visual/` (or configured baseline directory). No automatic cache pruning occurs.
+Deleting `.histoire/visual/` clears temporary results, reports, and locks, so stop active visual operations first. Saved Matrix definitions and approved baselines stay in `.histoire-visual/` (or your configured baseline directory).
 
 ## CLI and CI
 
@@ -90,7 +89,7 @@ histoire visual --update --all
 
 Filters are exact IDs and combine by intersection. `--variant` requires `--story`. Unknown IDs and empty selections fail. `--update` requires explicit case/story/profile filter or `--all`. `--incremental` captures only comparisons without valid results in `.histoire/visual/`, like workbench **Run**; reused results awaiting review still fail the command.
 
-CLI starts an ephemeral loopback dev server with MCP and agent services disabled, awaits catalog readiness, and uses same capture/comparison lane as workbench. It shuts down owned resources afterward. Static-book execution is unsupported.
+The CLI starts an ephemeral loopback dev server with MCP and agent services disabled, awaits catalog readiness, and uses same capture/comparison lane as workbench. It shuts down owned resources afterward. Static-book execution is unsupported.
 
 The CLI exits with `0` for passing or explicitly approved captures, `1` for comparison or capture failures, `2` for setup, config, ref, or filter errors, and `130` for interruption. A comparison with `--baseline-ref` reads committed baselines without the automatic working-tree refresh. `--update` writes approved baselines to the working tree. Review and commit those files separately.
 
@@ -104,7 +103,7 @@ Write conflicts fail without overwriting another writer's metadata. An abandoned
 
 ## Node API
 
-```ts
+```ts [visual.ts]
 const project = await createHistoireProject({ root: projectRoot })
 try {
   const server = await project.startDev({ port: 0, mcp: false, agents: false })

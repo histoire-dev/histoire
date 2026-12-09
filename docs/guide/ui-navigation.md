@@ -32,9 +32,9 @@ Watch mode runs all variants of an edited story in one request. Changes arriving
 
 **Stop** stops new results appearing for that batch and marks the active target outdated. The server finishes cleaning up before another run can start.
 
-![Home page with browsable groups and guides](/blog/since-beta-1/home.png)
-
 ## Home and guides
+
+![Home page with browsable groups and guides](/blog/since-beta-1/home.png)
 
 **Home** uses the story tree to organize **Browse** and **Guides**. In development, it shows live story counts, collection errors, failed tests, and Git branch and commit when available. A built book shows its build date and available project version, Git information, and release updates.
 

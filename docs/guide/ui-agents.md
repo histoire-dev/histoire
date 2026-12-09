@@ -4,9 +4,7 @@ Histoire uses the [Agent Client Protocol](https://agentclientprotocol.com/) (ACP
 
 ![AI agents settings with the ACP registry catalog](/blog/since-beta-1/ai-settings.png)
 
-Settings lists full [ACP registry](https://cdn.agentclientprotocol.com/registry/v1/latest/registry.json), alongside existing custom commands. Configured default appears first, then enabled agents, then remaining catalog. Agents without compatible platform distribution remain visible but cannot be enabled.
-
-Registry agents display their published logos in both themes. Missing or unavailable images use the bundled agent icon; logos stay separate from saved command preferences.
+Settings lists the full [ACP registry](https://cdn.agentclientprotocol.com/registry/v1/latest/registry.json), alongside existing custom commands. The configured default appears first, then enabled agents, then the rest of the catalog. Agents without a distribution for your platform stay visible but cannot be enabled.
 
 ## Models and advanced settings
 
@@ -18,13 +16,13 @@ Open **Advanced settings** for a registry agent or **Configure** for a custom ag
 
 A registry agent keeps its managed launch when you rename it or change its working directory. If you edit its command or arguments and choose **Save**, Histoire uses your command instead.
 
-Removing configured registry agent leaves its catalog entry available. Removing custom agent removes its configuration. Neither deletes saved credentials.
+Removing a registry agent leaves its catalog entry available. Removing a custom agent removes its configuration. Neither deletes saved credentials.
 
 ## Registry and installation
 
-Catalog uses validated 24-hour user cache. **Refresh** fetches current catalog. Offline refresh retains cached catalog and marks it stale; unavailable registry never erases local configuration.
+Histoire caches the catalog for 24 hours. **Refresh** fetches the current catalog. If you are offline, the cached catalog stays and is marked stale; an unavailable registry never erases local configuration.
 
-Managed launches prefer `npx`, then `uvx`, then current-platform binary archive. Packages run with exact registry version and arguments; binaries download into Histoire user cache and verify registry checksums when provided. Opening catalog never downloads or launches adapters. Enabling agent while local agents are on allows model discovery to prepare and launch temporary adapter.
+Managed launches prefer `npx`, then `uvx`, then current-platform binary archive. Packages run with exact registry version and arguments; binaries download into Histoire user cache and verify registry checksums when provided. Opening the catalog never downloads or launches adapters. Enabling an agent while local agents are on lets model discovery prepare and launch a temporary adapter.
 
 Install Node/npm or `uv` separately when required. Histoire does not install package managers. Existing custom commands and legacy presets keep their executable paths, credentials and IDs.
 
@@ -44,7 +42,7 @@ Context switches control what Histoire attaches:
 
 Story and variant IDs, selected-element selector, and the user-authored message remain available. Screenshots and image attachments are sent as images when the adapter accepts them, and as file links otherwise; mentioned files are sent as file links. See [AI threads and canvas comments](./ui-comments.md).
 
-One prompt runs per agent process at a time. Other agents can work independently. Cancelled threads, process exits, and dev-server shutdown retire pending permission cards. Idle processes stop after five minutes; later threads acquire a fresh process/session. Configuration changes retire current processes before applying new preferences.
+One prompt runs per agent process at a time. Other agents can work independently. Cancelled threads, process exits, and dev-server shutdown retire pending permission cards. Idle processes stop after five minutes; later threads get a fresh process and session.
 
 ## Permissions
 
@@ -71,11 +69,7 @@ The file uses private permissions where supported. Preferences are scoped by pro
 
 Preferences store deliberate field overrides. Changing one permission or context switch leaves untouched fields following current project defaults. **Reset to project** removes only the selected presets or permissions override; local opt-ins, context choices, and private environment values remain separate.
 
-Older full preference snapshots have no record of which fields were deliberately edited. Migration preserves them as explicit local overrides. Reset a section, or save it successfully to the project, to restore project inheritance for that section.
-
 **Save to project** shares safe command presets, registry identities, model/effort defaults or permission defaults through the config editor. It never writes environment values. Per-user opt-ins and context preferences remain local. See [configuration editing](../reference/config-codemod.md) for supported config shapes and conflict handling.
-
-After verified save completion, only matching submitted presets or permission fields lose their local override. Later edits, private environment values, opt-ins, and context choices remain. Reconnecting checks completion of the existing save rather than submitting another write.
 
 ## Troubleshooting
 

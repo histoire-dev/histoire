@@ -2,7 +2,7 @@
 
 Histoire automatically adds your project's Tailwind design tokens under **Design System**. Tailwind CSS v3 and v4 are supported. No Tailwind installation means no generated stories.
 
-## Automatic design-system stories <Badge type="tip" text="1.0-beta.2+" />
+## Automatic design-system stories
 
 For **v3**, Histoire finds `tailwind.config.{js,cjs,mjs,ts}` in your project or its parents and resolves it using your project's Tailwind installation. The story keeps ID `tailwind`.
 
@@ -14,11 +14,11 @@ Use **Filter tokens** to search names and values literally. Typography variants 
 
 v4 styles preserve theme variables, contextual rules, and required utility declarations inside each source's scope. Application selectors and Tailwind preflight are excluded. v4 Full Config shows resolved CSS theme variables and source metadata rather than a synthesized v3 JavaScript config.
 
-## Select sources or disable generation <Badge type="tip" text="1.0-beta.2+" />
+## Select sources or disable generation
 
 Configure the built-in plugin through `tailwindTokens`, exported from `histoire`. A plugin with this name replaces the default instance.
 
-```ts
+```ts [histoire.config.ts]
 import { defineConfig, tailwindTokens } from 'histoire'
 
 export default defineConfig({
@@ -34,7 +34,7 @@ To disable automatic stories:
 plugins: [tailwindTokens({ enabled: false })]
 ```
 
-## Changes and errors <Badge type="tip" text="1.0-beta.2+" />
+## Changes and errors
 
 Initial generation finishes before story collection starts. In development, changes to CSS, configuration, imported styles, and compatibility plugins refresh the generated story. A failed source reports its path and retains its last valid output until repaired. Removing an entry removes its generated story. Production generation errors fail the build.
 
@@ -46,27 +46,21 @@ Automatic token stories do not add your application CSS to authored stories. Imp
 
 For v4:
 
-```css
-/* src/tailwind.css */
+```css [src/tailwind.css]
 @import "tailwindcss";
 ```
 
 For v3:
 
-```css
-/* src/tailwind.css */
+```css [src/tailwind.css]
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 ```
 
-```ts
-// src/histoire-setup.ts
-import './tailwind.css'
-```
+::: code-group
 
-```ts
-// histoire.config.ts
+```ts [histoire.config.ts]
 import { defineConfig } from 'histoire'
 
 export default defineConfig({
@@ -74,4 +68,10 @@ export default defineConfig({
 })
 ```
 
-See [global JS and CSS](../guide/config.md#global-js-and-css) and [setupFile](../reference/config.md#setupfile).
+```ts [src/histoire-setup.ts]
+import './tailwind.css'
+```
+
+:::
+
+See [global JS and CSS](./config.md#global-js-and-css) and [setupFile](../reference/config.md#setupfile).

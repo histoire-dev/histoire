@@ -4,7 +4,7 @@
 
 ## Create a project
 
-```ts
+```ts [project.ts]
 import { createHistoireProject } from 'histoire/node'
 
 const project = await createHistoireProject({
@@ -15,20 +15,20 @@ const project = await createHistoireProject({
 
 Root is required and resolves to an existing directory. Relative configuration paths resolve against that root. Construction validates paths; first operation evaluates project config/plugins. The library never changes process cwd, installs dependencies, installs process exit handlers, or calls `process.exit()`. Host owns process signals, browser installation, and final shutdown.
 
-Vue/Svelte projects can coexist with independent contexts. Nuxt supports one active project per process. Context isolation prevents accidental cross-talk; it does not sandbox project code. Run untrusted projects in their own host-managed process/container.
+Vue and Svelte projects can coexist in independent contexts; Nuxt supports one active project per process. Contexts do not sandbox project code, so run untrusted projects in their own process or container.
 
 ## Project methods
 
 | Method | Result |
 | --- | --- |
-| `startDev({ host?, port?, open?, mcp?, agents? })` | Managed development server handle |
-| `createMiddleware({ httpServer, base, publicOrigin })` | Stable Connect-compatible middleware handle |
-| `build({ outDir? })` | `{ outDir, target: 'static' | 'node' }` |
-| `preview({ host?, port? })` | Owned built-output handle with `capture` capability |
-| `runTests({ storyId?, variantId?, signal? })` | Completed project browser-test summary |
-| `captureScreenshot(options)` | Owned PNG bytes, decoded dimensions and SHA-256 |
+| `startDev({ host?, port?, open?, mcp?, agents? })` | Managed development server handle ([details](#managed-dev-server)) |
+| `createMiddleware({ httpServer, base, publicOrigin })` | Stable Connect-compatible middleware handle ([details](#attach-to-host-http-https)) |
+| `build({ outDir? })` | `{ outDir, target: 'static' \| 'node' }` ([details](#build-and-preview)) |
+| `preview({ host?, port? })` | Owned built-output handle with `capture` capability ([details](#build-and-preview)) |
+| `runTests({ storyId?, variantId?, signal? })` | Completed project browser-test summary ([details](#project-browser-tests)) |
+| `captureScreenshot(options)` | Owned PNG bytes, decoded dimensions and SHA-256 ([details](#deterministic-png-capture)) |
 | `visual.listCases/run/approve()` | [Visual testing](#visual-testing) cases, comparison runs and approvals |
-| `inspect.variant/dom/aria/accessibility/diagnostics(options)` | Bounded observations of a fresh isolated render |
+| `inspect.variant/dom/aria/accessibility/diagnostics(options)` | Bounded observations of a fresh isolated render ([details](#isolated-inspection)) |
 | `getSnapshot()` | Stable detached public lifecycle/catalog snapshot |
 | `subscribe(listener)` | Future coherent snapshots; returns unsubscribe |
 | `close()` | Terminal idempotent owned-resource shutdown |
@@ -52,7 +52,7 @@ await project.close()
 
 Pass a caller-owned Node HTTP/1 or HTTPS server, explicit base, and externally visible HTTP(S) origin. Attach middleware with original full request URLs, start host listener, then await `ready`:
 
-```ts
+```ts [host.ts]
 import { once } from 'node:events'
 import { createServer } from 'node:http'
 import connect from 'connect'
@@ -102,7 +102,7 @@ console.log(preview.url, preview.capture)
 await preview.close()
 ```
 
-For a custom build output, set the same `outDir` in project configuration before acquiring preview. Preview validates an immutable built snapshot; original source/config is not used for captured target lookup. Legacy static output remains browsable while its capture capability reports unavailable. Copy complete Node output when moving a Node artifact; private metadata is required for validated capture and has no public HTTP route.
+For a custom build output, set the same `outDir` in project configuration before acquiring preview. Preview validates an immutable built snapshot; original source/config is not used for captured target lookup. Copy complete Node output when moving a Node artifact; private metadata is required for validated capture and has no public HTTP route.
 
 `preview()` is a library-owned book listener. Production Node deployment runs built `server.mjs` with its own MCP/auth/process contract; see [deployment guide](../guide/deploy-node.md).
 
@@ -166,8 +166,8 @@ Capture requires one ready built output (`project.preview()` handle) or dev sour
 | Option | Bound/default |
 | --- | --- |
 | `storyId`, `variantId` | Required exact non-empty IDs |
-| `width` | Integer CSS pixels, 1–3840; default 480 |
-| `height` | Integer CSS pixels, 1–2160; default 320 |
+| `width` | Integer CSS pixels, 1–3840; default 480 (the MCP screenshot tool defaults to 1280) |
+| `height` | Integer CSS pixels, 1–2160; default 320 (the MCP screenshot tool defaults to 800) |
 | `deviceScaleFactor` | Integer 1–3; default 1 |
 | `colorScheme` | `'light'`, `'dark'`, `'auto'`; source default if omitted |
 | `textDirection` | `'ltr'`, `'rtl'`; source default if omitted |

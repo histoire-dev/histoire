@@ -48,72 +48,10 @@ module.exports = {
     },
 
     nav: [
-      {
-        text: 'Guide',
-        items: [
-          {
-            text: 'Frameworks',
-            items: [
-              {
-                text: 'Vue 3',
-                link: '/guide/vue3/getting-started',
-              },
-              {
-                text: 'React',
-                link: '/guide/react/getting-started',
-              },
-              {
-                text: 'Svelte',
-                link: '/guide/svelte3/getting-started',
-              },
-            ],
-          },
-          {
-            text: 'About',
-            items: [
-              {
-                text: 'Why Histoire?',
-                link: '/guide/',
-              },
-              {
-                text: 'Getting started',
-                link: '/guide/getting-started',
-              },
-              {
-                text: 'Configuration',
-                link: '/guide/config',
-              },
-              {
-                text: 'Browser tests and migration',
-                link: '/guide/testing',
-              },
-              { text: 'Visual testing', link: '/guide/visual-testing' },
-              { text: 'MCP server', link: '/guide/mcp' },
-              { text: 'Embedding and SDK', link: '/guide/embedding' },
-              { text: 'Devframe live inspection', link: '/guide/devframe' },
-              { text: 'Deploy to Node.js', link: '/guide/deploy-node' },
-              {
-                text: 'Plugins',
-                link: '/guide/plugins/official',
-              },
-              {
-                text: 'Builtin controls',
-                link: 'https://controls.histoire.dev/',
-              },
-              { text: 'Troubleshooting', link: '/guide/troubleshooting' },
-            ],
-          },
-        ],
-      },
-      { text: 'Blog', link: '/blog/', activeMatch: '/blog/' },
-      { text: 'Examples', link: '/examples/' },
+      { text: 'Guide', link: '/guide/', activeMatch: '/guide/' },
+      { text: 'Plugins', link: '/guide/plugins/official', activeMatch: '/guide/plugins/' },
       { text: 'API Reference', link: '/reference/config' },
-      {
-        text: 'Migration',
-        items: [
-          { text: 'Migrating to 1.0', link: '/guide/migration' },
-        ],
-      },
+      { text: 'Blog', link: '/blog/', activeMatch: '/blog/' },
       {
         text: 'Changelog',
         link: 'https://github.com/histoire-dev/histoire/blob/main/CHANGELOG.md',
@@ -141,15 +79,6 @@ module.exports = {
     ],
 
     sidebar: {
-      '/guide/react/': [{
-        text: 'Guide - React',
-        items: [
-          { text: 'Getting Started', link: '/guide/react/getting-started' },
-          { text: 'Stories', link: '/guide/react/stories' },
-          { text: 'State & Controls', link: '/guide/react/controls' },
-          { text: 'Hierarchy', link: '/guide/react/hierarchy' },
-        ],
-      }],
       '/reference/': [
         {
           text: 'API Reference',
@@ -164,13 +93,15 @@ module.exports = {
               link: '/reference/client',
             },
             { text: 'MCP reference', link: '/reference/mcp' },
-            { text: 'Browser and Vue SDK', link: '/reference/sdk' },
+            { text: 'Browser SDK', link: '/reference/sdk' },
+            { text: 'Vue components', link: '/reference/vue' },
             { text: 'Node SDK', link: '/reference/node-sdk' },
             { text: 'Devframe live inspection', link: '/reference/devframe' },
             {
               text: 'Plugin API',
               link: '/reference/plugin-api',
             },
+            { text: 'Marketplace manifest', link: '/reference/marketplace-manifest' },
             {
               text: 'Native panel styling',
               link: '/reference/panel-styling',
@@ -220,232 +151,125 @@ module.exports = {
           ],
         },
       ],
-      '/guide/vue3/': [
+      '/guide/plugins/': [
         {
-          text: 'Guide - Vue 3',
-          collapsible: true,
+          text: 'Use plugins',
           items: [
-            {
-              text: 'Getting Started',
-              link: '/guide/vue3/getting-started',
-            },
-            {
-              text: 'Stories',
-              link: '/guide/vue3/stories',
-            },
-            {
-              text: 'State & Controls',
-              link: '/guide/vue3/controls',
-            },
-            {
-              text: 'Events',
-              link: '/guide/vue3/events',
-            },
-            {
-              text: 'App setup',
-              link: '/guide/vue3/app-setup',
-            },
-            {
-              text: 'Wrapper',
-              link: '/guide/vue3/wrapper',
-            },
-            {
-              text: 'Documentation',
-              link: '/guide/vue3/docs',
-            },
-            {
-              text: 'Hierarchy',
-              link: '/guide/vue3/hierarchy',
-            },
-            {
-              text: 'Ecosystem',
-              link: '/guide/vue3/ecosystem',
-            },
+            { text: 'Official plugins', link: '/guide/plugins/official' },
+            { text: 'Plugin marketplace', link: '/guide/plugins/marketplace' },
+            { text: 'Accessibility plugin', link: '/guide/plugins/a11y' },
+            { text: 'Designs plugin', link: '/guide/plugins/designs' },
+            { text: 'Builtin controls', link: 'https://controls.histoire.dev/' },
           ],
         },
         {
-          text: 'Learn more',
-          collapsible: true,
+          text: 'Build plugins',
           items: [
-            {
-              text: 'About Histoire ⮌',
-              link: '/guide/',
-            },
-            {
-              text: 'Configuration ⮌',
-              link: '/guide/config',
-            },
-            {
-              text: 'Plugins ⮌',
-              link: '/guide/plugins/official',
-            },
-          ],
-        },
-      ],
-      '/guide/svelte3/': [
-        {
-          text: 'Guide - Svelte',
-          collapsible: true,
-          items: [
-            {
-              text: 'Getting Started',
-              link: '/guide/svelte3/getting-started',
-            },
-            {
-              text: 'Stories',
-              link: '/guide/svelte3/stories',
-            },
-            {
-              text: 'State & Controls',
-              link: '/guide/svelte3/controls',
-            },
-            {
-              text: 'Events',
-              link: '/guide/svelte3/events',
-            },
-            {
-              text: 'Documentation',
-              link: '/guide/svelte3/docs',
-            },
-            {
-              text: 'Hierarchy',
-              link: '/guide/svelte3/hierarchy',
-            },
-          ],
-        },
-        {
-          text: 'Learn more',
-          collapsible: true,
-          items: [
-            {
-              text: 'About Histoire ⮌',
-              link: '/guide/',
-            },
-            {
-              text: 'Configuration ⮌',
-              link: '/guide/config',
-            },
-            {
-              text: 'Plugins ⮌',
-              link: '/guide/plugins/official',
-            },
+            { text: 'Plugin development guide', link: '/guide/plugins/development' },
+            { text: 'Workbench plugins', link: '/guide/plugins/workbench' },
+            { text: 'Plugin API reference', link: '/reference/plugin-api' },
+            { text: 'Marketplace manifest', link: '/reference/marketplace-manifest' },
           ],
         },
       ],
       '/guide/': [
         {
-          text: 'About',
+          text: 'Introduction',
+          items: [
+            { text: 'Why Histoire', link: '/guide/' },
+            { text: 'Getting started', link: '/guide/getting-started' },
+            { text: 'Dev console', link: '/guide/dev-console' },
+          ],
+        },
+        {
+          text: 'Write stories',
           items: [
             {
-              text: 'Why Histoire',
-              link: '/guide/',
+              text: 'Vue 3',
+              collapsed: true,
+              items: [
+                { text: 'Getting started', link: '/guide/vue3/getting-started' },
+                { text: 'Stories', link: '/guide/vue3/stories' },
+                { text: 'State & controls', link: '/guide/vue3/controls' },
+                { text: 'Events', link: '/guide/vue3/events' },
+                { text: 'App setup', link: '/guide/vue3/app-setup' },
+                { text: 'Wrapper', link: '/guide/vue3/wrapper' },
+                { text: 'Documentation', link: '/guide/vue3/docs' },
+                { text: 'Hierarchy', link: '/guide/vue3/hierarchy' },
+                { text: 'Ecosystem', link: '/guide/vue3/ecosystem' },
+              ],
             },
             {
-              text: 'Getting Started',
-              link: '/guide/getting-started',
+              text: 'React',
+              collapsed: true,
+              items: [
+                { text: 'Getting started', link: '/guide/react/getting-started' },
+                { text: 'Stories', link: '/guide/react/stories' },
+                { text: 'State & controls', link: '/guide/react/controls' },
+                { text: 'Hierarchy', link: '/guide/react/hierarchy' },
+              ],
             },
             {
-              text: 'Configuration',
-              link: '/guide/config',
+              text: 'Svelte',
+              collapsed: true,
+              items: [
+                { text: 'Getting started', link: '/guide/svelte3/getting-started' },
+                { text: 'Stories', link: '/guide/svelte3/stories' },
+                { text: 'State & controls', link: '/guide/svelte3/controls' },
+                { text: 'Events', link: '/guide/svelte3/events' },
+                { text: 'Documentation', link: '/guide/svelte3/docs' },
+                { text: 'Hierarchy', link: '/guide/svelte3/hierarchy' },
+              ],
             },
-            {
-              text: 'Browser tests and migration',
-              link: '/guide/testing',
-            },
-            { text: 'Visual testing', link: '/guide/visual-testing' },
-            { text: 'MCP server', link: '/guide/mcp' },
-            { text: 'Embedding and SDK', link: '/guide/embedding' },
-            { text: 'Devframe live inspection', link: '/guide/devframe' },
-            { text: 'Deploy to Node.js', link: '/guide/deploy-node' },
-            { text: 'Troubleshooting', link: '/guide/troubleshooting' },
           ],
         },
         {
           text: 'Workbench',
           items: [
             { text: 'Workbench layout', link: '/guide/ui-shell' },
-            { text: 'Stories, search, tests and home', link: '/guide/ui-navigation' },
+            { text: 'Navigation', link: '/guide/ui-navigation' },
             { text: 'Inspector', link: '/guide/ui-inspector' },
             { text: 'Props matrix', link: '/guide/ui-matrix' },
-            { text: 'Screenshots and MCP activity', link: '/guide/ui-screenshots-mcp' },
-            { text: 'ACP agents', link: '/guide/ui-agents' },
-            { text: 'AI threads and comments', link: '/guide/ui-comments' },
-            { text: 'Settings and project saves', link: '/guide/ui-settings' },
+            { text: 'Screenshots and MCP', link: '/guide/ui-screenshots-mcp' },
+            { text: 'AI agents', link: '/guide/ui-agents' },
+            { text: 'AI and comments', link: '/guide/ui-comments' },
+            { text: 'Settings', link: '/guide/ui-settings' },
           ],
         },
         {
-          text: 'Plugins',
+          text: 'Configure',
           items: [
-            { text: 'Plugin marketplace', link: '/guide/plugins/marketplace' },
-            {
-              text: 'Official plugins',
-              link: '/guide/plugins/official',
-            },
-            {
-              text: 'Plugin development guide',
-              link: '/guide/plugins/development',
-            },
-            { text: 'Accessibility plugin', link: '/guide/plugins/a11y' },
-            { text: 'Designs plugin', link: '/guide/plugins/designs' },
-            {
-              text: 'Workbench plugins',
-              link: '/guide/plugins/workbench',
-            },
+            { text: 'Configuration', link: '/guide/config' },
+            { text: 'Tailwind design tokens', link: '/guide/tailwind' },
           ],
         },
         {
-          text: 'Migration guides',
+          text: 'Test',
           items: [
+            { text: 'Story tests', link: '/guide/testing' },
+            { text: 'Mocking', link: '/guide/mocking' },
+            { text: 'Visual testing', link: '/guide/visual-testing' },
+            { text: 'Visual testing services', link: '/guide/visual-testing-services' },
+          ],
+        },
+        {
+          text: 'Integrate',
+          items: [
+            { text: 'MCP server', link: '/guide/mcp' },
+            { text: 'Embedding and SDK', link: '/guide/embedding' },
+            { text: 'Devframe live inspection', link: '/guide/devframe' },
+          ],
+        },
+        {
+          text: 'Ship and maintain',
+          items: [
+            { text: 'Deploy to Node.js', link: '/guide/deploy-node' },
+            { text: 'Troubleshooting', link: '/guide/troubleshooting' },
             { text: 'Migrating to 1.0', link: '/guide/migration' },
           ],
         },
       ],
-      '/examples/': [
-        {
-          text: 'General examples',
-          collapsible: true,
-          items: [
-            {
-              text: 'Tailwind CSS',
-              link: '/examples/tailwind',
-            },
-          ],
-        },
-        {
-          text: 'Vue 3 examples',
-          collapsible: true,
-          items: [
-            {
-              text: 'Single stories',
-              link: '/examples/vue3/single-stories',
-            },
-            {
-              text: 'Variant stories',
-              link: '/examples/vue3/variant-stories',
-            },
-            {
-              text: 'Controlled stories',
-              link: '/examples/vue3/controlled-stories',
-            },
-          ],
-        },
-        {
-          text: 'Visual regression testing',
-          collapsible: true,
-          items: [
-            {
-              text: 'Lost Pixel',
-              link: '/examples/visual-regression-testing/lost-pixel',
-            },
-            {
-              text: 'Percy',
-              link: '/examples/visual-regression-testing/percy',
-            },
-          ],
-        },
-      ],
     },
-
     search: {
       provider: 'local',
     },

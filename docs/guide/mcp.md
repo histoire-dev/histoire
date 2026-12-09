@@ -32,7 +32,7 @@ pnpm exec histoire dev --mcp-port 0
 
 An explicitly selected occupied port fails. `--mcp` overrides `mcp: false`; `--mcp-port` also enables MCP. Combining either with `--no-mcp` fails. Config can disable MCP or select its port:
 
-```ts
+```ts [histoire.config.ts]
 import { defineConfig } from 'histoire'
 
 export default defineConfig({
@@ -50,7 +50,7 @@ pnpm exec histoire mcp --root /absolute/path/to/project
 
 Generic client configuration, replacing paths with your installed locations:
 
-```json
+```json [mcp.json]
 {
   "mcpServers": {
     "histoire": {
@@ -78,9 +78,9 @@ The six read tools require no browser. Docs prefer sibling Markdown, then standa
 
 `histoire_get_preview` returns book and sandbox URLs for one exact variant. Let Histoire encode IDs and handle the configured base/router mode. Resource URIs returned by tools expose the same content without changing source or docs text.
 
-## Screenshots and tests
+## Browser setup {#browser-setup}
 
-Check the existing browser setup before installing anything:
+Screenshots, rendered inspection, and story tests need a browser. Check the existing setup before installing anything:
 
 ```sh
 pnpm exec histoire screenshot-setup
@@ -88,19 +88,38 @@ pnpm exec histoire screenshot-setup --check
 pnpm exec histoire screenshot-setup --json
 ```
 
-The command accepts `--root <directory>` or `-c, --config <file>` to inspect another project. The first command reads setup metadata without launching a browser. `--check` performs a bounded neutral launch and closes it; neither action installs dependencies. `--json` writes one setup snapshot, or one bounded `{ error }` object, to stdout. Metadata reads exit `0` when unverified or ready and `1` when setup needs action. Explicit checks exit `0` only when ready and otherwise `1`; invalid arguments, project roots, or config exit `2`. After installing a driver or browser, rerun the command to refresh discovery. Setup can also be checked from the canvas screenshot toolbar during development.
+- The first form reads package and installation metadata without launching a browser.
+- `--check` launches and closes a browser without loading a story.
+- `--json` writes one setup snapshot, or a bounded `{ error }` object, to stdout.
+- `--root <directory>` and `-c, --config <file>` inspect another project.
 
-For browser discovery and installation, follow [screenshot browser setup](./ui-screenshots-mcp.md#check-existing-setup). Screenshots and rendered inspection can use `playwright-core` and an existing browser. For a deployed artifact, follow [Node browser setup](./deploy-node.md#optional-browser-execution) on the deployment machine.
+Neither form installs anything. A metadata read exits `0` when the setup is ready or unverified and `1` when it needs action. `--check` exits `0` only when ready. Invalid arguments, roots, or config exit `2`. You can also run the check from the **Screenshot** menu in the canvas toolbar during development, which offers a repair command when one applies.
 
-Development tests use the project's Vitest and matching `@vitest/browser-playwright` provider:
+Pick the fix that matches your situation, then rerun the check:
 
-```sh
-pnpm add -D vitest@^5.1.1 @vitest/browser-playwright@^5.1.1 playwright
-```
+| Situation | Fix |
+| --- | --- |
+| Chrome or Edge is installed but no driver | `pnpm add -D playwright-core` |
+| No supported browser, Playwright 1.49 or newer | `pnpm add -D playwright`, then `pnpm exec playwright install chromium --only-shell` |
+| Shell issues, or you want full Chromium | Set `browser: { source: 'chromium' }`, then `pnpm exec playwright install chromium --no-shell` |
+| Older supported Playwright | `pnpm exec playwright install chromium` (upgrade the driver to select a shell or channel explicitly) |
+| Missing system libraries on Linux | `pnpm exec playwright install-deps chromium` |
 
-The `playwright-core` opt-in does not satisfy those test-runner dependencies. Headed Vitest work may also need full Chromium. Missing peers leave read tools available; project capabilities explain unavailable execution. Browser installation happens explicitly, never during an MCP call.
+If the project only has `playwright-core`, run the same commands with `playwright-core` instead of `playwright`. `playwright-core` is a smaller opt-in driver for screenshots and rendered inspection: it ships no browser binaries and does not enable development tests.
 
-Start a job with a fresh caller-generated UUID `requestKey`:
+With Playwright 1.49 or newer, automatic setup tries these in order: the matching Chromium headless shell, the matching cached full Chromium, stable Google Chrome, then stable Microsoft Edge. Older drivers use their default Chromium before Chrome and Edge. Histoire only moves to the next candidate when browser startup fails for a classified setup reason. Once a story starts loading, failures stay capture failures. Chrome and Edge may render differently from the pinned Chromium, so set an explicit `source` when you need repeatable output. See the [`browser` config](../reference/config.md#browser). Explicit sources have no fallback.
+
+For a deployed artifact, follow [Node browser setup](./deploy-node.md#optional-browser-execution) on the deployment machine.
+
+### Test dependencies
+
+Development tests use the project's Vitest and the matching `@vitest/browser-playwright` provider, which `playwright-core` does not satisfy. See the [browser testing guide](./testing.md) for installation. Headed Vitest work may also need full Chromium. Missing peers leave read tools available, and project capabilities explain why execution is unavailable. Browsers are installed explicitly, never during an MCP call.
+
+## Screenshots and tests {#screenshots-and-tests}
+
+### Run a job
+
+Start a job with a fresh, caller-generated UUID `requestKey`, and use this input with `histoire_capture_screenshot` or `histoire_run_tests`:
 
 ```json
 {
@@ -110,17 +129,23 @@ Start a job with a fresh caller-generated UUID `requestKey`:
 }
 ```
 
-Use this input with `histoire_capture_screenshot` or `histoire_run_tests`. Poll `histoire_get_operation` with the returned `operationId`. Terminal states are `completed`, `failed`, and `cancelled`. `histoire_cancel_operation` requests cancellation; `cancelling` means cleanup still owns the queue slot. Cancellation cannot undo side effects performed by trusted story tests.
+Poll `histoire_get_operation` with the returned `operationId`. Terminal states are `completed`, `failed`, and `cancelled`. `histoire_cancel_operation` requests cancellation; `cancelling` means cleanup still owns the queue slot. Cancellation cannot undo side effects performed by trusted story tests.
 
-Identical retries with the same key and parameters return the same operation during retention. A changed target returns `REQUEST_KEY_CONFLICT`. Results expire after ten minutes or earlier storage eviction; an expired result never implies a safe automatic rerun. Read large PNGs through `artifactUri`; page retained test details through the operation resource.
+Identical retries with the same key and parameters return the same operation during retention. A changed target returns `REQUEST_KEY_CONFLICT`. Results expire after ten minutes or earlier storage eviction, and an expired result never implies a safe automatic rerun. Read large PNGs through `artifactUri`, and page retained test details through the operation resource.
 
-Screenshot input also accepts integer `deviceScaleFactor` from 1 to 3 and primitive `globals`, for example `{ "theme": "contrast" }`. Width and height are CSS pixels; PNG dimensions include device scale. Captures disable animations/transitions/caret, use reduced motion, UTC and `en-US`, and settle fonts plus two animation frames. PNG bytes remain capped at 4 MiB, including at maximum dimensions. Stories read globals through `useHistoireGlobals()` from `histoire/client`; config `preview.globals` supplies defaults. New DPR or globals under an existing request key returns `REQUEST_KEY_CONFLICT`; key order alone does not.
+### Screenshot options
 
-`sandboxUrl` needs Histoire's trusted same-origin wrapper to become ready. Use `histoire_capture_screenshot` or the shared Node SDK capture API for external screenshot automation.
+Screenshot input also accepts an integer `deviceScaleFactor` from 1 to 3 and primitive `globals`, for example `{ "theme": "contrast" }`. Width and height are CSS pixels; PNG dimensions include the device scale. Captures disable animations, transitions, and the caret, use reduced motion, UTC, and `en-US`, and wait for fonts plus two animation frames. PNG bytes are capped at 4 MiB, including at maximum dimensions.
 
-Development uses the project's Vitest browser runner (`project-vitest`). [Node deployments](./deploy-node.md) run compiled story tests (`built-preview`) with Playwright, without project Vitest or runtime source collection. This covers selected story or variant tests, not project-wide tests, coverage, snapshot updates, watch mode, or CLI reporters. Explicit test and hook deadlines still apply. A story with no tests succeeds with zero tests. Failed assertions, uncollected stories, and infrastructure failures are reported separately.
+Stories read globals through `useHistoireGlobals()` from `histoire/client`, and `preview.globals` in the config supplies defaults. A new device scale or globals under an existing request key returns `REQUEST_KEY_CONFLICT`; key order alone does not.
 
-Each job gets a fresh browser context. Jobs share one owned execution lane; a config restart invalidates old operations and artifacts. If browser/Vitest teardown cannot be confirmed, execution stays unavailable until the process restarts. Read tools remain usable. See [MCP reference](../reference/mcp.md) for limits and error codes.
+`sandboxUrl` needs Histoire's trusted same-origin wrapper to become ready. For external screenshot automation, use `histoire_capture_screenshot` or the shared Node SDK capture API.
+
+### Run tests
+
+Development uses the project's Vitest browser runner (`project-vitest`). [Node deployments](./deploy-node.md) run compiled story tests (`built-preview`) with Playwright, without project Vitest or runtime source collection. This covers selected story or variant tests, not project-wide tests, coverage, snapshot updates, watch mode, or CLI reporters. Explicit test and hook deadlines still apply. A story with no tests succeeds with zero tests, and failed assertions, uncollected stories, and infrastructure failures are reported separately.
+
+Each job gets a fresh browser context, and jobs share one execution lane. A config restart invalidates old operations and artifacts. If browser or Vitest teardown cannot be confirmed, execution stays unavailable until the process restarts, while read tools remain usable. See the [MCP reference](../reference/mcp.md) for limits and error codes.
 
 ## Inspect a rendered variant
 
@@ -147,7 +172,7 @@ Poll `histoire_get_operation` with the returned `operationId`, as for screenshot
 
 ## Framework compatibility
 
-Use the [supported framework and Vite versions](./getting-started.md#supported-frameworks) for your project. Follow the framework’s getting-started guide before connecting an MCP client. Browser operations also need the [browser setup](#screenshots-and-tests) for the environment where Histoire runs.
+Check the [supported framework and Vite versions](./getting-started.md#supported-frameworks) first. Browser operations also need the [browser setup](#browser-setup) for the environment where Histoire runs.
 
 ## Hosting and scope
 

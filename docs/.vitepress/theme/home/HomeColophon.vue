@@ -34,7 +34,7 @@ const frameworks = [
         <p class="sub">
           <code>histoire dev</code> keeps logs, requests, stories and test results in an interactive panel.
         </p>
-        <a :href="withBase('/guide/getting-started#dev-console')">Explore the dev console →</a>
+        <a :href="withBase('/guide/dev-console')">Explore the dev console →</a>
       </div>
     </div>
 

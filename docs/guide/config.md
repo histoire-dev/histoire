@@ -17,8 +17,7 @@ Create a config file in your project and export its settings as the default expo
 
 Example:
 
-```ts
-// histoire.config.js
+```ts [histoire.config.js]
 import { defineConfig } from 'histoire'
 
 export default defineConfig({
@@ -30,8 +29,7 @@ export default defineConfig({
 
 Put Histoire settings under the `histoire` key. Add `/// <reference types="histoire" />` at the top to type-check that key.
 
-```ts
-// vite.config.js
+```ts [vite.config.js]
 /// <reference types="histoire" />
 
 import { defineConfig } from 'vite'
@@ -47,8 +45,7 @@ export default defineConfig({
 
 Set the `vite` property in your Histoire config to override Vite options for the book.
 
-```ts
-// histoire.config.js
+```ts [histoire.config.js]
 import { defineConfig } from 'histoire'
 
 export default defineConfig({
@@ -58,8 +55,7 @@ export default defineConfig({
 })
 ```
 
-```ts
-// vite.config.js
+```ts [vite.config.js]
 /// <reference types="histoire" />
 
 import { defineConfig } from 'vite'
@@ -77,8 +73,7 @@ export default defineConfig({
 
 If a CommonJS dependency needs pre-bundling in development and Vite misses it, add the dependency to `vite.optimizeDeps.include`.
 
-```ts
-// histoire.config.js
+```ts [histoire.config.js]
 import { defineConfig } from 'histoire'
 
 export default defineConfig({
@@ -95,8 +90,7 @@ export default defineConfig({
 
 Use `process.env.HISTOIRE` to choose values conditionally in your Vite config.
 
-```ts
-// vite.config.js
+```ts [vite.config.js]
 import { defineConfig } from 'vite'
 
 export default defineConfig({
@@ -110,8 +104,7 @@ export default defineConfig({
 
 To skip a Vite plugin when Histoire runs, add its name to `viteIgnorePlugins`.
 
-```ts
-// histoire.config.js
+```ts [histoire.config.js]
 import { defineConfig } from 'histoire'
 
 export default defineConfig({
@@ -128,9 +121,7 @@ You can get the name of the plugins with `console.log(somePlugin().name)` or by 
 
 Set `setupFile` to load shared CSS or JavaScript in your stories.
 
-```ts
-// histoire.config.ts
-
+```ts [histoire.config.ts]
 import { defineConfig } from 'histoire'
 
 export default defineConfig({
@@ -140,9 +131,7 @@ export default defineConfig({
 
 Import shared styles or helpers in that file.
 
-```ts
-// src/histoire.setup.ts
-
+```ts [src/histoire.setup.ts]
 import './histoire.css' // Import global CSS
 ```
 
@@ -158,9 +147,7 @@ Export the setup function for your framework to configure the story app.
 
 Export `setupVue3` from your setup file to configure the Vue story app. Use `defineSetupVue3` to type the callback parameters.
 
-```ts
-// src/histoire.setup.ts
-
+```ts [src/histoire.setup.ts]
 import { defineSetupVue3 } from '@histoire/plugin-vue'
 import { createPinia } from 'pinia'
 
@@ -176,9 +163,7 @@ export const setupVue3 = defineSetupVue3(({ app, story, variant }) => {
 
 Set the book's title, logo, logo link, and favicon under `theme`.
 
-```ts
-// histoire.config.ts
-
+```ts [histoire.config.ts]
 import { defineConfig } from 'histoire'
 
 export default defineConfig({
@@ -203,9 +188,7 @@ Set `theme.colors.primary` and `theme.colors.gray` to brand and neutral palettes
 
 Import a palette from `defaultColors`.
 
-```ts
-// histoire.config.ts
-
+```ts [histoire.config.ts]
 import { defaultColors, defineConfig } from 'histoire'
 
 export default defineConfig({
@@ -218,70 +201,33 @@ export default defineConfig({
 })
 ```
 
-Available colors patterns:
-- `slate`
-- `gray`
-- `zinc`
-- `neutral`
-- `stone`
-- `red`
-- `orange`
-- `amber`
-- `yellow`
-- `lime`
-- `green`
-- `emerald`
-- `teal`
-- `cyan`
-- `sky`
-- `blue`
-- `indigo`
-- `violet`
-- `purple`
-- `fuchsia`
-- `pink`
-- `rose`
+`defaultColors` contains the Tailwind palettes, from `slate`, `gray`, `zinc` and `neutral` to `red`, `emerald`, `cyan`, `violet`, `rose` and the other color names.
 
 #### Custom colors
 
 To use a custom palette, map shade numbers to color values.
 
-```ts
-// histoire.config.ts
-
+```ts [histoire.config.ts]
 import { defineConfig } from 'histoire'
 
 export default defineConfig({
   theme: {
     colors: {
-      gray: {
-        50: '#fafafa',
-        100: '#f4f4f5',
-        200: '#e4e4e7',
-        300: '#d4d4d8',
-        400: '#a1a1aa',
-        500: '#71717a',
-        600: '#52525b',
-        700: '#3f3f46',
-        750: '#323238',
-        800: '#27272a',
-        850: '#1f1f21',
-        900: '#18181b',
-        950: '#101012',
-      },
       primary: {
         50: '#ecfeff',
-        100: '#cffafe',
-        200: '#a5f3fc',
-        300: '#67e8f9',
-        400: '#22d3ee',
         500: '#06b6d4',
-        600: '#0891b2',
-        700: '#0e7490',
-        800: '#155e75',
         900: '#164e63',
-      }
-    }
-  }
+        // ...every shade from 50 to 900 (gray also accepts 750, 850 and 950)
+      },
+    },
+  },
 })
 ```
+
+## Development server {#development-server}
+
+`histoire dev` starts a lightweight HTTP proxy before it loads the project configuration. It listens on `--port` and `--host` (default `localhost:6006`; `--port 0` picks a free port). Once the configuration is loaded, `server.port` and `server.host` from the `vite` option move the listener, unless the matching flag was given. `server.https` is not supported: the proxy serves plain HTTP. Vite runs privately on a loopback port, and HMR, story requests and configured Vite proxy routes travel through the proxy.
+
+While the configuration, story collection or runtime setup runs, document requests receive a loading screen and other requests receive HTTP 503.
+
+The proxy watches the Histoire and Vite configs, and the local modules they import. On a relevant edit it stops the old runtime, runs plugin cleanup (ten seconds at most, then the process tree is terminated) and starts a replacement. The public port stays bound unless the edit changes the configured address. Config errors stay visible until a later edit fixes them. Modules Node loads natively (`.mjs`, `.cjs`, `.js` in a `type: module` package) and installed packages are not tracked: restart by hand after editing them. SDK managed or middleware hosting and stdio MCP keep their own automatic config restarts and caller-owned listeners.

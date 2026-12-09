@@ -7,12 +7,14 @@ A Histoire plugin can add workbench UI and story frame code alongside its Node h
 
 Install plugins through the [plugin marketplace](./marketplace.md) or add them to your Histoire config. Plugins run as trusted project code.
 
-A complete plugin covering every contribution kind lives in [`examples/plugin-reference`](https://github.com/Akryum/histoire/tree/main/examples/plugin-reference). It ships the same plugin with five interchangeable UI variants (workbench Vue, DOM, React, Svelte 5, Svelte 4) and is used by the `vue3`, `react` and `svelte4` examples.
+A complete plugin covering every contribution kind lives in [`examples/plugin-reference`](https://github.com/Akryum/histoire/tree/main/examples/plugin-reference).
 
 ## Anatomy
 
-```ts
-// my-plugin/src/node.ts — loaded from histoire.config.*
+::: code-group
+
+```ts [my-plugin/src/node.ts]
+// Loaded from histoire.config.*
 import type { Plugin } from 'histoire'
 import { fileURLToPath } from 'node:url'
 
@@ -31,8 +33,8 @@ export function myPlugin(options: { threshold?: number } = {}): Plugin {
 }
 ```
 
-```ts
-// my-plugin/src/client.ts — workbench module
+```ts [my-plugin/src/client.ts]
+// Workbench module
 import { defineWorkbenchPlugin } from '@histoire/plugin-kit'
 
 export default defineWorkbenchPlugin({
@@ -49,8 +51,8 @@ export default defineWorkbenchPlugin({
 })
 ```
 
-```ts
-// my-plugin/src/frame.ts — frame module
+```ts [my-plugin/src/frame.ts]
+// Frame module
 import { defineFramePlugin } from '@histoire/plugin-kit/frame'
 
 export default defineFramePlugin({
@@ -66,18 +68,13 @@ export default defineFramePlugin({
 })
 ```
 
+:::
+
 Install `@histoire/plugin-kit` as a dependency of your plugin package.
 
 ### Descriptor
 
-| Field | Description |
-| --- | --- |
-| `id` | `[a-z][a-z0-9-]*`, at most 64 characters, unique per project; `builtin` is reserved. Contribution ids are qualified with it (`acme:hello`). |
-| `apiVersion` | `1`. |
-| `client` | Module default-exporting `defineWorkbenchPlugin(...)`. |
-| `frame` | Module default-exporting `defineFramePlugin(...)`. At least one of `client` and `frame` is required. |
-| `options` | JSON value handed to both modules (`api.options`, `frame.options`). |
-| `devOnly` | Leave both entries out of static builds. |
+The `workbench` descriptor takes `id`, `apiVersion`, `client`, `frame`, `options` and `devOnly`; see the [reference](../../reference/plugin-api.md#workbench-descriptor) for the fields. Contribution ids are qualified with the plugin `id` (`acme:hello`). At least one of `client` and `frame` is required. `options` reaches both modules as `api.options` and `frame.options`.
 
 Use a package specifier such as `my-plugin/client` or an absolute path for each entry. Vite resolves relative paths from the project root. Resolve paths relative to your plugin before returning them, as in the example. At startup, Histoire reports the plugin and field if an entry is invalid or cannot resolve.
 
@@ -89,8 +86,7 @@ Use a package specifier such as `my-plugin/client` or an absolute path for each 
 - Changing the selection never reinstalls plugins: surfaces receive a new context instead.
 - Code changes:
   - Workbench and frame modules are ordinary Vite modules: editing them reloads the workbench (no partial hot swap) or the story frame.
-  - Changes to `histoire.config.*` and to the Vite config restart Histoire.
-  - Local modules imported by those config files (outside `node_modules`) are watched too: editing a project-local plugin's **Node code** written in TypeScript (the factory returning the descriptor, Node hooks) restarts `histoire dev`. Files Node loads natively (`.mjs`, `.cjs`, `.js` in a `type: module` package) are neither watched nor re-evaluated; restart by hand for those, and for installed plugin packages.
+  - Changes to the Histoire or Vite config, and to local modules they import, restart `histoire dev`; see [Development server](../config.md#development-server). Files Node loads natively and installed plugin packages are not tracked: restart by hand after editing them.
 
 ## Contributions
 
@@ -124,12 +120,6 @@ Toolbar toggles re-read `pressed(context)` after each run, on context or registr
 
 Toolbar `action`, `toggle` and `popover` items accept `command` (a qualified command id). The shortcut bound to that command is shown as the item's hint, in its tooltip and in the overflow menu, like built-in hints; clicking still runs the item. `custom` items render their own control and get no hint.
 
-```ts
-api.commands.add({ id: 'toggle-grid', label: 'Toggle grid', icon: 'grid', run: toggleGrid })
-api.shortcuts.add({ id: 'toggle-grid-keys', command: 'acme:toggle-grid', keys: ['alt+shift+g'], scope: 'global' })
-api.toolbar.addItem({ id: 'grid', group: 'plugins', type: 'toggle', label: 'Grid', icon: 'grid', command: 'acme:toggle-grid', pressed: () => grid, run: toggleGrid })
-```
-
 Inspector plugin tabs show their `icon` before the label. Tabs that do not fit the tab row move to a "More tabs" menu; built-in tabs and the active tab stay in the row, and arrow keys on the tab list reach every tab.
 
 ## Rendering views
@@ -138,8 +128,9 @@ Pass a Vue `component` to render with the workbench's Vue app. Use the framework
 
 ### Workbench Vue components
 
-```vue
-<!-- Panel.vue -->
+::: code-group
+
+```vue [Panel.vue]
 <script setup lang="ts">
 import type { FrameScopedContext } from '@histoire/plugin-kit'
 import { HstButton } from '@histoire/controls/vue'
@@ -157,9 +148,14 @@ const props = defineProps<{ context: FrameScopedContext }>()
 </template>
 ```
 
-```ts
+```ts [my-plugin/src/client.ts]
+import Panel from './Panel.vue'
+
+// Inside setup(api)
 api.inspector.addTab({ id: 'panel', label: 'Acme', icon: 'plug', component: Panel })
 ```
+
+:::
 
 The component receives the surface context as its `context` prop and is updated in place when the context changes. Below it, `useWorkbenchContext()` and `useViewHost()` from `@histoire/plugin-kit/vue` read the same context and host services at any depth.
 
@@ -223,7 +219,7 @@ Empty, loading and error areas and pane structure use the workbench's own compon
 | `WorkbenchPaneToolbar` | | `default` (filters, a button group fills it) |
 | `WorkbenchPaneList` | | `default` (scrolling rows) |
 
-```vue
+```vue [MatchesPane.vue]
 <script setup lang="ts">
 import { WorkbenchEmptyState, WorkbenchPaneList } from '@histoire/plugin-kit/vue'
 
@@ -247,21 +243,7 @@ defineProps<{ rows: Array<{ id: string, name: string }> }>()
 - List rows pad their content horizontally by `--histoire-pane-row-inset`; never hard-code the gutter or the inset.
 - Settings sections render inside a card under the section title, like built-in sections. In that card `--histoire-pane-gutter` equals the settings row inset, so a view padded by the gutter lines up with built-in rows; do not add your own outer margin.
 
-DOM, React and Svelte views get the same states through `host.renderState(element, state)`: the host renders its state component into an element your view owns, replacing its children. Calling it again re-renders in place; `null` clears it. Keep one element per state slot and clear it before reusing it for your own content or disposing the view:
-
-```ts
-api.shell.addPane({
-  id: 'pane',
-  label: 'Acme',
-  icon: 'plug',
-  mount(container, context, host) {
-    const empty = document.createElement('div')
-    container.append(empty)
-    host.renderState(empty, { kind: 'empty', icon: 'search', title: 'No matches', detail: 'Nothing audited yet' })
-    return { dispose: () => host.renderState(empty, null) }
-  },
-})
-```
+DOM, React and Svelte views get the same states through `host.renderState(element, state)`: the host renders its state component into an element your view owns, replacing its children. Calling it again re-renders in place; `null` clears it. Keep one element per state slot and clear it (`renderState(element, null)`) before reusing it for your own content or disposing the view.
 
 `state` is `{ kind: 'empty', icon, title, detail? }`, `{ kind: 'loading', title, detail? }` or `{ kind: 'error', title, icon?, detail? }`. Actions are Vue-only; render buttons next to the element instead.
 
@@ -358,9 +340,9 @@ The frame module is imported only by **interactive** story frames: the primary f
 
 ## Channels
 
-Each plugin has its own channel per frame actor. Messages are JSON, at most 64 KiB, at most 50 per second per direction; excess messages are dropped and counted (`getDroppedCount()`). Types starting with `histoire:` are reserved.
+Each plugin has its own channel per frame actor. Messages are JSON. Excess messages are dropped and counted (`getDroppedCount()`); see [`PluginChannel`](../../reference/plugin-api.md#pluginchannel) for the limits.
 
-```ts
+```ts [my-plugin/src/frame.ts]
 // Frame module
 frame.channel.on('ping', () => frame.channel.post('pong', Date.now()))
 

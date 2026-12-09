@@ -6,35 +6,35 @@ Color scheme uses the existing `histoire-color-scheme` preference and updates th
 
 Compact density reduces spacing between rows and controls in Settings, rail panes, and the inspector. Text size, canvas content, and keyboard focus stay the same.
 
-Viewport and background edits override project presets locally. Removing a project preset hides it for this browser. Reset to project removes that collection's local edits and restores current project defaults. Toolbar pickers use the same merged collections. A null or omitted viewport height means Auto; project saves preserve existing null heights.
+Viewport and background edits override project presets locally. Removing a project preset hides it for this browser. **Reset to project** removes that collection's local edits and restores the current project defaults. Toolbar pickers use the same merged collections. A null or omitted viewport height means Auto.
 
-Background picker includes Light checkerboard and Dark checkerboard after configured colors. All frames updates the shared background and clears frame overrides; Selected changes only the selected frame. Shared choices persist in this browser, while frame overrides last for the current canvas. Checkerboard palettes stay independent of the workbench color scheme. PNG exports and comment captures keep transparent pixels instead of including the pattern.
+The background picker lists the light and dark checkerboards after the configured colors. **All frames** updates the shared background and clears frame overrides, while **Selected** changes only the selected frame. Shared choices persist in this browser, and frame overrides last for the current canvas. PNG exports and comment captures keep transparent pixels instead of including the pattern.
 
-Local presets keep a stable identity across renames and restarts. Reusing an old label creates a separate preset. Updated project defaults remain live for untouched rows; explicit local edits keep precedence.
+Project defaults stay live for rows you have not edited, and explicit local edits keep precedence.
+
+If your browser blocks storage, preferences work for the current session. Histoire discards invalid stored preferences and displays a warning.
+
+Default arrangement (`ui.defaultArrange`) supports **Single variant**, **Grid**, and **List**. Explicit story layouts override it, and the URL and remembered view choices take precedence over both.
 
 ## Save to project
 
 In development, choose **Save to project** for a supported setting, review the changed lines, and choose **Confirm save**. The server preserves file formatting and applies the edit to the revision you reviewed. If the file changes before the save, Histoire shows a conflict and loads the latest source for review.
 
-Your local overrides stay active until Histoire verifies the saved file and effective project settings. Reconnecting or reopening Settings checks the existing save. Changes you make after submitting stay local.
+Your local overrides stay active until Histoire verifies the saved file. Changes you make after submitting stay local.
 
-Writable options are `responsivePresets`, `backgroundPresets`, `theme.defaultColorScheme`, `ui.defaultArrange`, `agents.presets`, and `agents.permissions`. ACP environment overrides remain user-level and are rejected by project saves. Density, zoom synchronization, test watching, agent opt-ins, and context preferences remain local.
+Writable options are `responsivePresets`, `backgroundPresets`, `theme.defaultColorScheme`, `ui.defaultArrange`, `agents.presets`, and `agents.permissions`. ACP environment overrides stay user-level and project saves reject them. Density, zoom synchronization, test watching, agent opt-ins, and context preferences remain local.
 
-For imported, computed, and function-only settings, use **Copy snippet** and edit the config manually. If there is no config, Histoire creates one. Histoire validates changes before and after writing. It can restore the original config after a failed save if the file still matches that save. A successful save restarts Histoire once.
-
-If your browser blocks storage, preferences work for the current session. Histoire discards invalid stored preferences and displays a warning.
-
-Default arrangement supports **Single variant**, **Grid**, and **List**. Explicit story layouts override this default; URL and remembered story/shared view choices retain precedence. Single viewport Responsive/fixed intent stays in workbench memory, while chosen fixed dimensions use existing viewport settings.
+For imported, computed, and function-only settings, use **Copy snippet** and edit the config manually. If there is no config, Histoire creates one. Histoire validates changes before and after writing. It restores the original config after a failed save if the file still matches. A successful save restarts Histoire once.
 
 ## Plugins
 
-Plugins lists installed versions, Required labels and compatible updates. **Browse marketplace** opens the [plugin marketplace](./plugins/marketplace.md). More actions provides Options, Changelog, Pin version and Remove. Required plugins cannot be disabled or removed. Development enable switches stage changes for **Apply and restart**.
+The list shows installed versions, required labels, and compatible updates. **Browse marketplace** opens the [plugin marketplace](./plugins/marketplace.md). More actions provides Options, Changelog, Pin version and Remove. Required plugins cannot be disabled or removed. Development enable switches stage changes for **Apply and restart**.
 
-Marketplace preferences are local to this browser:
+Marketplace preferences are local to this browser and reset with other UI settings:
 
 - **Community plugins**: off by default; permits development-server registry reads for community discovery and release history.
 - **Package manager**: automatic detection, or pnpm, npm, Yarn or Bun override.
 - **After install**: restart automatically, or ask before continuing the config write/restart.
 - **Skip this version**: remembers dismissed update targets per package.
 
-These preferences persist alongside other UI settings and reset with them. Plugin changes write to `package.json` and the Histoire config; the package manager can also change lockfiles and `node_modules`. Review each change before installation. Static books provide copyable manual commands and config snippets instead of project writes.
+Plugin changes write to `package.json` and the Histoire config; the package manager can also change lockfiles and `node_modules`. Review each change before installation. Static books provide copyable manual commands and config snippets instead of project writes.

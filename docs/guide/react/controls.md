@@ -1,8 +1,8 @@
-# State and controls <Badge type="tip" text="1.0-beta.2+" />
+# State and controls
 
 Set `initState` on `Story` or `Variant` to share state between the canvas and controls. Render callbacks receive the variant's reactive `state`. Changing it updates both surfaces.
 
-```tsx
+```tsx [Button.story.tsx]
 import { HstCheckbox, HstText, Story, Variant } from '@histoire/plugin-react'
 import { Button } from './Button'
 

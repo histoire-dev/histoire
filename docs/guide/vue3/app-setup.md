@@ -4,7 +4,7 @@
 
 Set [`setupFile`](../config.md#global-js-and-css) in your Histoire config to share Vue setup across stories. Export a function named `setupVue3`. Use `defineSetupVue3` to type its parameters in your editor.
 
-```ts
+```ts [histoire.setup.ts]
 import { defineSetupVue3 } from '@histoire/plugin-vue'
 import { createPinia } from 'pinia'
 
@@ -31,7 +31,9 @@ Import any shared CSS or JavaScript in the same file.
 
 Use `setupApp` to configure the Vue app for a story or variant. It receives the same parameters as `setupVue3` and runs after global setup.
 
-```vue{17}
+::: code-group
+
+```vue{17} [Story.story.vue]
 <script setup>
 import InjectDemo from './InjectDemo.vue'
 
@@ -56,13 +58,27 @@ function mySetupApp ({ app, story, variant }) {
 </template>
 ```
 
+```vue [InjectDemo.vue]
+<script setup>
+import { inject } from 'vue'
+
+const demo = inject('demo', 'not provided')
+</script>
+
+<template>
+  <p>{{ demo }}</p>
+</template>
+```
+
+:::
+
 Set `setupApp` on `<Story>` to share a default. A `<Variant>` with its own `setupApp` uses that callback in place of the story default.
 
-## Dark mode <Badge type="tip" text="1.0-beta.2+" />
+## Dark mode
 
 `onDarkChange` calls your listener with Histoire's current dark mode, then again each time it changes. The listener stops when the story app is unmounted. Use it to sync the theme of a UI library:
 
-```ts
+```ts [histoire.setup.ts]
 import { defineSetupVue3 } from '@histoire/plugin-vue'
 import { createVuetify } from 'vuetify'
 
@@ -78,7 +94,7 @@ export const setupVue3 = defineSetupVue3(({ app, onDarkChange }) => {
 
 Outside of setup functions, use [`onDarkChange` from `histoire/client`](../../reference/client.md#ondarkchange).
 
-## Lifecycle hooks <Badge type="tip" text="1.0-beta.2+" />
+## Lifecycle hooks
 
 Each variant renders in its own Vue app. `hooks` lets setup code (and framework plugins) follow that app's lifecycle:
 
@@ -94,7 +110,7 @@ Stage callbacks can be async. Histoire waits for them in order. Register `onClea
 
 While Histoire collects stories (on Node.js), setup functions run but stage hooks don't, and `onDarkChange` listeners are never called.
 
-```ts
+```ts [histoire.setup.ts]
 import { defineSetupVue3 } from '@histoire/plugin-vue'
 
 export const setupVue3 = defineSetupVue3(({ hooks }) => {
@@ -107,7 +123,7 @@ export const setupVue3 = defineSetupVue3(({ hooks }) => {
 
 ### Vue Router
 
-```vue{5-11,18}
+```vue{5-11,18} [Router.story.vue]
 <script setup>
 import { createRouter, createMemoryHistory } from 'vue-router'
 
@@ -136,7 +152,7 @@ function setupApp ({ app, story, variant }) {
 
 In global setup file:
 
-```ts{6}
+```ts{6} [histoire.setup.ts]
 import { createPinia } from 'pinia'
 import { defineSetupVue3 } from '@histoire/plugin-vue'
 
@@ -146,9 +162,21 @@ export const setupVue3 = defineSetupVue3(({ app, story, variant }) => {
 })
 ```
 
+Store:
+
+```ts [stores/item.js]
+import { defineStore } from 'pinia'
+
+export const useItemStore = defineStore('item', {
+  state: () => ({
+    items: ['Apple', 'Pear'],
+  }),
+})
+```
+
 In component:
 
-```vue
+```vue [MyItems.vue]
 <script setup>
 import { useItemStore } from '../stores/item.js'
 
@@ -162,7 +190,7 @@ const itemStore = useItemStore()
 
 In story file:
 
-```vue
+```vue [MyItems.story.vue]
 <script setup>
 import MyItems from './MyItems.vue'
 </script>
@@ -172,32 +200,6 @@ import MyItems from './MyItems.vue'
     title="Pinia example"
   >
     <MyItems />
-  </Story>
-</template>
-```
-
-### Vuex
-
-```vue{5-10,17}
-<script setup>
-import { createStore } from 'vuex'
-
-function setupApp ({ app, story, variant }) {
-  // Store mock
-  app.use(createStore({
-    state: () => ({
-      hello: 'meow',
-    }),
-  }))
-}
-</script>
-
-<template>
-  <Story
-    title="Vuex example"
-    :setup-app="setupApp"
-  >
-    <pre>{{ $store.state }}</pre>
   </Story>
 </template>
 ```

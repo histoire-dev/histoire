@@ -6,7 +6,7 @@
 pnpm add -D @histoire/plugin-designs
 ```
 
-```ts
+```ts [histoire.config.ts]
 import { HstDesigns } from '@histoire/plugin-designs'
 import { HstVue } from '@histoire/plugin-vue'
 import { defineConfig } from 'histoire'
@@ -20,7 +20,7 @@ export default defineConfig({
 
 Add a `design` entry, or a list of entries, to the story or variant `meta`:
 
-```vue
+```vue [Button.story.vue]
 <template>
   <Story :meta="{ design: { type: 'figma', url: 'https://www.figma.com/design/KEY/Button?node-id=1-2' } }">
     <Variant title="Primary" />
@@ -80,7 +80,7 @@ Browsers block plain `http` embeds on books served over `https` (mixed content):
 
 ## Options
 
-```ts
+```ts [histoire.config.ts]
 HstDesigns({
   enabled: true,
   devOnly: false,
@@ -98,13 +98,13 @@ HstDesigns({
 
 To type `meta.design` in stories, reference the plugin types from a `.d.ts` file included by the stories' `tsconfig.json`, for example `src/env.d.ts`:
 
-```ts
+```ts [src/env.d.ts]
 /// <reference types="@histoire/plugin-designs" />
 ```
 
 `DesignInput` types design lists declared outside the template:
 
-```ts
+```ts [Button.story.ts]
 import type { DesignInput } from '@histoire/plugin-designs'
 
 const designs: DesignInput[] = [{ type: 'image', url: '/designs/button.png', scale: 2 }]

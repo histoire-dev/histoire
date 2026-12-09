@@ -10,7 +10,7 @@ To give an authenticated MCP agent access to an already mounted variant and its 
 
 Embedding is disabled by default. Configure additional parent origins explicitly:
 
-```ts
+```ts [histoire.config.ts]
 import { defineConfig } from 'histoire'
 
 export default defineConfig({
@@ -25,6 +25,34 @@ export default defineConfig({
 The book's own origin is always allowed when embedding is enabled. Additional entries must be exact HTTP(S) origins, including non-default ports. Paths, trailing slashes, credentials, wildcards, and opaque origins are rejected.
 
 Dev and static books expose `__embed.html` and versioned `histoire-embed.json` under their configured base. Keep the complete built output together. Existing `index.html`, `__sandbox.html`, and `histoire.json` remain available.
+
+## Origins and deployment headers
+
+The SDK connects through an exact-origin handshake and dedicated `MessagePort`; the host does not need CORS fetch access to the book's catalog/content. Each surface has its own mount identity and port. Book wrappers keep same-origin communication with their story sandboxes.
+
+The book origin is one trust domain. Host-side validators constrain every inbound command/result/event; a book is not a security sandbox for project code. Run untrusted projects in a separate process/container and serve them on a separate origin. Histoire does not provide authentication infrastructure or carry host credentials in embed URLs.
+
+Histoire dev/Node servers send `Content-Security-Policy: frame-ancestors 'self' <allowed origins>` on embedded documents. Configure an equivalent response header on a static host, including `index.html`, `__embed.html`, and `__sandbox.html`:
+
+```text
+Content-Security-Policy: frame-ancestors 'self' https://app.example.com
+```
+
+Preserve other CSP directives. Configure the embedding host's `frame-src` to permit the book origin. A CSP `<meta>` tag cannot supply `frame-ancestors`, which requires a response header ([CSP specification](https://www.w3.org/TR/CSP3/#directive-frame-ancestors)).
+
+A deployed static book can replace its baked additional allowlist with same-base `histoire-embed-origins.json`:
+
+```json [histoire-embed-origins.json]
+{ "version": 1, "allowedOrigins": ["https://staging.example.com"] }
+```
+
+Serve that file with `Cache-Control: no-store` and update the static framing header to the same effective list. Node deployment reads comma-separated `HISTOIRE_EMBED_ORIGINS` at startup. A present invalid/unreadable override fails closed to book origin only; an absent override retains the baked list.
+
+Cross-origin editor actions and development server tests require the additional `embed.allowOpenInEditor` and `embed.allowServerTests` opt-ins. Both default to false. Allowlisting an origin alone does not enable those actions.
+
+After reload, navigation, or restart, affected pending work rejects and retained data becomes stale. Call `session.connect()` explicitly to reconnect, then issue intended edits/runs yourself. Disposing a session rejects pending operations and closes owned frames, ports, and observers.
+
+See the [browser SDK](../reference/sdk.md), [Vue components](../reference/vue.md), and [Node SDK](../reference/node-sdk.md) references, and [Node deployment](./deploy-node.md).
 
 ## Embed selected variant or story
 
@@ -42,7 +70,7 @@ When `embed.enabled` is false, the dialog shows configuration guidance instead o
 
 Direct documents start themselves without a parent SDK:
 
-```html
+```html [index.html]
 <iframe
   src="https://books.example.com/stories/__embed.html?view=embed&amp;storyId=buttons&amp;variantId=primary&amp;panels=controls"
   title="Primary button"
@@ -51,19 +79,24 @@ Direct documents start themselves without a parent SDK:
 ></iframe>
 ```
 
-`storyId` identifies the exact story. An absent `variantId` selects story scope; a present `variantId` must identify an exact nonempty variant. IDs are URL-encoded without splitting or inferring identity. `panels` lists `controls,docs,source,events` in canonical order. `panels=` enables none; omission defaults to Controls. Unsupported panel values, empty IDs, missing or ambiguous targets fail instead of opening another story. Generated URLs use the book base, excluding workbench route, query, and hash.
+Query parameters:
+
+- `storyId`: the exact story ID.
+- `variantId`: an exact, nonempty variant ID. When absent, the embed uses story scope.
+- `panels`: a comma-separated list from `controls,docs,source,events`. Omitting it shows Controls only; `panels=` shows none.
+- `padding`: see [Padding](#padding).
+
+IDs are URL-encoded, never split or inferred. Unsupported panel values, empty IDs, and missing or ambiguous targets fail instead of opening another story. Generated URLs use the book base, excluding the workbench route, query, and hash.
 
 Direct documents contain no credentials, serialized state, or runtime identity. Their framing policy comes from response headers, not query hints or referrer. Removing the iframe closes its app and owned session.
 
 ### JavaScript SDK format
 
-Use a host module bundler or import map resolving `@histoire/sdk`. Give its container the selected dimensions:
+Use a host module bundler or import map resolving `@histoire/sdk`. Give its container the selected dimensions (the `index.html` tab):
 
-```html
-<div id="histoire-embed" style="width:100%;height:600px"></div>
-```
+::: code-group
 
-```ts
+```ts [embed.ts]
 import { createHistoireSession } from '@histoire/sdk'
 
 const session = createHistoireSession({ url: 'https://books.example.com/stories/' })
@@ -84,13 +117,19 @@ finally {
 }
 ```
 
+```html [index.html]
+<div id="histoire-embed" style="width:100%;height:600px"></div>
+```
+
+:::
+
 For story scope, omit `variantId` from selection and use `scope: 'story'`. Presentation is supported only on `explorer`; ordinary explorer mounts keep their existing behavior. SDK documents retain authenticated parent handshake. Presentation hints grant no extra commands or origin permissions.
 
 ### Vue SDK format
 
 The dialog produces a complete SFC importing `createHistoireSession`, `HistoireProvider`, `HistoireEmbed`, and `@histoire/vue/style.css`. Connect and select during `onMounted`; render the provider and composition only after selection succeeds:
 
-```vue
+```vue [Embed.vue]
 <HistoireProvider v-if="ready" :session="session" style="width:100%;height:600px">
   <HistoireEmbed scope="story" :panels="['controls']" @error="reportError" />
 </HistoireProvider>
@@ -98,7 +137,7 @@ The dialog produces a complete SFC importing `createHistoireSession`, `HistoireP
 
 Keep an active-lifetime guard around asynchronous startup, show connection errors, and dispose the session in `onBeforeUnmount`, even if connection or selection is pending. Provider owns child mounts and observers; session disposal remains caller responsibility. Scoped composition measures its actual canvas area for runtime dimensions. Panels sit beside the canvas on desktop and below it under 760px, with independent scrolling.
 
-### Padding
+### Padding <sup>1.0-beta.3+</sup> {#padding}
 
 Embedded variants keep the story's `layout.padding`, or [`ui.framePadding`](../reference/config.md#ui-framepadding) when the story sets none, as plain space around the variant. Embeds draw no aligners. Override it for one embed, including with `0`:
 
@@ -110,11 +149,11 @@ Padding accepts finite values from `0` to `1024`.
 
 Known story links in embedded Docs open the full book in a new tab, leaving embedded selection unchanged. Local document anchors stay local. Scoped UI excludes full-book navigation, tests, editor actions, and grid/list/matrix controls.
 
-## Mount an iframe explorer
+## Mount the explorer
 
 Install `@histoire/sdk` in the host. Supply an absolute book base URL; the SDK appends a missing trailing `/`:
 
-```ts
+```ts [explorer.ts]
 import { createHistoireSession } from '@histoire/sdk'
 
 const session = createHistoireSession({
@@ -131,8 +170,12 @@ const explorer = session.mount(document.querySelector<HTMLElement>('#book')!, {
 await explorer.ready
 
 // When the host removes this view:
-await explorer.unmount()
-await session.dispose()
+try {
+  await explorer.unmount()
+}
+finally {
+  await session.dispose()
+}
 ```
 
 Give the container enough width and height for the toolbar, navigation, panels, and canvas. For smaller native hosts, use `showNavigation`, `showToolbar`, and `showPanels` to leave measurable canvas space. The story runtime needs a nonzero canvas height to become ready.
@@ -166,13 +209,11 @@ Supported names are `explorer`, `preview`, `tree`, `search`, `toolbar`, `control
 
 ### Select dropdowns in controls
 
-A `controls` surface is self-contained: it renders the presets row, the detected props and your story's custom controls, and it draws the dropdowns of custom `HstSelect` controls inside its own frame. Nothing else is needed on the host page.
+A `controls` surface is self-contained: it renders the presets row, the detected props, and your story's custom controls. It also draws the dropdowns of custom `HstSelect` controls inside its own frame, so the host page needs nothing else.
 
-Inside `HistoireProvider`, the Vue `HistoireControls` component renders the generic editors itself and the custom-controls frame only holds your story's own controls. Their dropdowns are then drawn by the provider, so they can extend past the frame and over the rest of your page. Use it when the controls sit in a narrow panel next to other content.
+Inside `HistoireProvider`, the Vue `HistoireControls` component renders the generic editors itself, and its custom-controls frame only holds your story's own controls. The provider draws their dropdowns, so they can extend past the frame and over the rest of your page. Use it when the controls sit in a narrow panel next to other content.
 
-Hide the state toolbar (preset menu and reset) with `session.mount(container, { surface: 'controls', presets: false })`, or `:presets="false"` on `HistoireControls`. The custom-controls frame renders the markup of your story's `#controls` slot as written, so wrapping the controls in a CSS grid or flex row there gives a horizontal layout. The homepage headline controls do both.
-
-The "Write it in your framework" section of the homepage is a live example: its canvas and controls are `HistoirePreview` and `HistoireControls` inside a `HistoireProvider`.
+Hide the state toolbar (preset menu and reset) with `session.mount(container, { surface: 'controls', presets: false })`, or `:presets="false"` on `HistoireControls`. The custom-controls frame renders your story's `#controls` slot as written, so a CSS grid or flex row in the slot gives a horizontal layout.
 
 Mount one primary story surface per session, including the canvas inside an explorer. A second primary fails with `RUNTIME_IN_USE`. Await the first handle's `unmount()` before replacing it. Use separate sessions for independent books, selections, or themes.
 
@@ -192,7 +233,7 @@ A hidden runtime retains measurable dimensions and reserves the same primary slo
 
 Install `@histoire/sdk`, `@histoire/vue`, and host Vue 3.5. Import the stylesheet once. No Histoire Vite aliases, host router, Pinia installation, or global FloatingVue setup is required.
 
-```vue
+```vue [BookPanels.vue]
 <script setup lang="ts">
 import { createHistoireSession } from '@histoire/sdk'
 import {
@@ -255,7 +296,7 @@ The story runtime owns canonical state. `state.get()` exposes a cleaned mirror; 
 
 Globals are per-session scalar values. Vue/Nuxt stories read them reactively through `useHistoireGlobals()` from `histoire/client`; Svelte/vanilla stories can subscribe through `useHistoireGlobalsStore()`. All variants of a session share its globals.
 
-```ts
+```ts [histoire.config.ts]
 const abort = new AbortController()
 const summary = await session.tests.run({ mode: 'preview', signal: abort.signal })
 console.log(summary.passed, summary.failed)
@@ -263,13 +304,13 @@ console.log(summary.passed, summary.failed)
 
 Use `mode: 'preview'` to run tests in the ready story runtime. Use `mode: 'server'` to queue tests on a development server. Failed assertions return a completed summary. Unavailable engines, dependency or collection failures, cancellation, and transport failures return typed errors. Rerun explicitly after a failed operation. If you cancel a run in `preview` mode, unmount and remount the primary runtime before running again.
 
-Embedded persistence is off by default. `persistenceKey` opts into source-scoped host settings storage; state and event history are not persisted. Denied storage retains in-memory behavior. Embedded sessions leave host URL, title, router, and document theme under host control.
+Embedded persistence is off by default. Pass `persistenceKey` to `createHistoireSession({ url, persistenceKey })` to opt into source-scoped host settings storage; state and event history are not persisted. Denied storage retains in-memory behavior. Embedded sessions leave host URL, title, router, and document theme under host control.
 
 ## Exchange application messages
 
 Opt into each channel in the book configuration:
 
-```ts
+```ts [Story.story.vue]
 import { defineConfig } from 'histoire'
 
 export default defineConfig({
@@ -283,7 +324,7 @@ export default defineConfig({
 
 Capture the story handle during Vue setup, Svelte initialization, or vanilla mount initialization. Later callbacks keep that exact variant identity:
 
-```ts
+```ts [host.ts]
 import { useHostChannel } from 'histoire/client'
 
 const channel = useHostChannel('preview-bridge')
@@ -308,36 +349,4 @@ Channels relay bounded JSON application data. They share a 50-message-per-second
 
 ## Standalone command compatibility
 
-Standalone also preserves automatic test-definition collection after its selected primary becomes ready, including collected-count badge and skipped definitions. It shares one controller with the tests panel. Collection never runs test bodies, mounts a story, switches engine, or retries a failed collection. Embedded/native consumers retain explicit collection.
-
-Standalone Histoire uses the same session implementation and retains configured `clientAction` commands. Each action receives its own mutable serializable projection of `currentVariant.state`, also exposed through the selected variant in `currentStory`. After the action completes, only edited leaves and arrays are patched into the captured runtime. Other live edits remain intact.
-
-Runtime callbacks and instance methods are unavailable in host command context. Editing serializable instance fields still updates the canonical instance. Object property deletion rejects with `INVALID_ARGUMENT` because `state.patch()` cannot express deletion; array mutation remains supported. `showIf` and `getParams` receive read-only mirrors. Navigation, disconnect or closure rejects pending actions and prevents late edits reaching another runtime. No arbitrary runtime command tunnel is exposed.
-
-## Origins and deployment headers
-
-The SDK connects through an exact-origin handshake and dedicated `MessagePort`; the host does not need CORS fetch access to the book's catalog/content. Each surface has its own mount identity and port. Book wrappers keep same-origin communication with their story sandboxes.
-
-The book origin is one trust domain. Host-side validators constrain every inbound command/result/event; a book is not a security sandbox for project code. Run untrusted projects in a separate process/container and serve them on a separate origin. Histoire does not provide authentication infrastructure or carry host credentials in embed URLs.
-
-Histoire dev/Node servers send `Content-Security-Policy: frame-ancestors 'self' <allowed origins>` on embedded documents. Configure an equivalent response header on a static host, including `index.html`, `__embed.html`, and `__sandbox.html`:
-
-```text
-Content-Security-Policy: frame-ancestors 'self' https://app.example.com
-```
-
-Preserve other CSP directives. Configure the embedding host's `frame-src` to permit the book origin. A CSP `<meta>` tag cannot supply `frame-ancestors`, which requires a response header ([CSP specification](https://www.w3.org/TR/CSP3/#directive-frame-ancestors)).
-
-A deployed static book can replace its baked additional allowlist with same-base `histoire-embed-origins.json`:
-
-```json
-{ "version": 1, "allowedOrigins": ["https://staging.example.com"] }
-```
-
-Serve that file with `Cache-Control: no-store` and update the static framing header to the same effective list. Node deployment reads comma-separated `HISTOIRE_EMBED_ORIGINS` at startup. A present invalid/unreadable override fails closed to book origin only; an absent override retains the baked list.
-
-Cross-origin editor actions and dev server tests require additional `embed.allowOpenInEditor` and `embed.allowServerTests` opt-ins. Both default to false. Allowlisting an origin alone does not enable those actions.
-
-After reload, navigation, or restart, affected pending work rejects and retained data becomes stale. Call `session.connect()` explicitly to reconnect, then issue intended edits/runs yourself. Disposing a session rejects pending operations and closes owned frames, ports, and observers.
-
-See [browser/Vue SDK reference](../reference/sdk.md), [Node SDK reference](../reference/node-sdk.md), and [Node deployment](./deploy-node.md).
+The standalone workbench uses the same session implementation. It keeps configured `clientAction` commands and test-definition collection. Each action receives its own serializable copy of `currentVariant.state`, and only the leaves it edits are patched back into the runtime. Runtime callbacks and instance methods are unavailable in that context, and deleting an object property rejects with `INVALID_ARGUMENT` because `state.patch()` cannot express deletion.

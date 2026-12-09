@@ -83,6 +83,18 @@ button {
   border: 1px solid var(--hd-border);
 }
 
+/* A code group is one bordered, rounded block: the tab bar and the code share its outline. */
+.vp-doc .vp-code-group {
+  overflow: hidden;
+  border: 1px solid var(--hd-border);
+  border-radius: var(--hd-radius-button);
+}
+
+.vp-doc .vp-code-group div[class*='language-'] {
+  border: 0;
+  border-radius: 0;
+}
+
 .vp-doc :not(pre) > code {
   border-radius: var(--hd-radius-control);
 }

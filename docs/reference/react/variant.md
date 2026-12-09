@@ -1,142 +1,81 @@
 # Variant
 
-Create a variant of a story. Must be declared inside [`Story`](./story.md), optionally inside fragments or elements. Import from `@histoire/plugin-react`.
+Declares a variant of a story. Render `<Variant>` inside [`Story`](./story.md), optionally inside fragments or elements, and import it from `@histoire/plugin-react`.
+
+## Props {#props}
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `title` | `string` | Title of the variant. Defaults to `untitled`. |
+| `id` | `string` | Id used in the URL. Defaults to `<storyId>-<index>`, so set it to keep links working when you reorder variants. |
+| `icon` | `string` | [Iconify id](https://icones.js.org/) of the icon shown in the tree. |
+| `iconColor` | `string` | Color of the icon. |
+| `responsiveDisabled` | `boolean` | Disables the responsive menu and resize handles, and makes the canvas fit the available space. |
+| `autoPropsDisabled` | `boolean` | Disables automatic detection of the props of the components in the variant. |
 
 ```tsx
 <Story>
-  <Variant title="Default">
+  <Variant id="primary" title="Primary" icon="lucide:cpu" iconColor="#8B5CF6">
     <Button>Hello world</Button>
   </Variant>
 </Story>
 ```
 
-## `title`
-
-Title of the variant.
-
-```tsx
-<Story>
-  <Variant title="My variant">Hello world</Variant>
-</Story>
-```
-
-## `id`
-
-Id of the variant used in the URL. Defaults to `${storyId}-${index}`. Set it to keep links working when you reorder variants.
-
-```tsx
-<Story>
-  <Variant id="my-variant">Hello world</Variant>
-</Story>
-```
-
-## `icon`
-
-An [Iconify id](https://icones.js.org/) to customize the variant icon in the tree.
-
-```tsx
-<Story>
-  <Variant icon="lucide:cpu">Hello world</Variant>
-</Story>
-```
-
-## `iconColor`
-
-The icon color.
-
-```tsx
-<Story>
-  <Variant iconColor="#8B5CF6">Hello world</Variant>
-</Story>
-```
-
-## `source`
+## `source` {#source}
 
 The copyable source code of the variant. React source is not generated automatically.
 
 ```tsx
-<Story>
-  <Variant source="<Button>Hi</Button>">
-    {/* ... */}
-  </Variant>
-</Story>
+<Variant source="<Button>Hi</Button>">
+  {/* ... */}
+</Variant>
 ```
 
-## `responsiveDisabled`
-
-Disables the responsive menu, resize handles and makes the canvas always fit the available space.
-
-```tsx
-<Story>
-  <Variant responsiveDisabled>
-    {/* ... */}
-  </Variant>
-</Story>
-```
-
-## `autoPropsDisabled`
-
-Disables the automatic detection of props of the components in the story.
-
-```tsx
-<Story>
-  <Variant autoPropsDisabled>
-    {/* ... */}
-  </Variant>
-</Story>
-```
-
-## `meta`
+## `meta` {#meta}
 
 JSON metadata published in the story catalog for plugins. Plugins use the variant value of a key first, then the story value.
 
 ```tsx
-<Story>
-  <Variant meta={{ design: { type: 'image', url: '/designs/button-dark.png' } }}>
-    {/* ... */}
-  </Variant>
-</Story>
+<Variant meta={{ design: { type: 'image', url: '/designs/button-dark.png' } }}>
+  {/* ... */}
+</Variant>
 ```
 
-## `initState`
+## `initState` {#initstate}
 
-Function returning the initial state of this variant, optionally a promise. Overrides the story [`initState`](./story.md#initstate). The state is exposed as `state` to the render callback and `controls`.
+Function returning the initial state of the variant, optionally a promise. It overrides the story [`initState`](./story.md#initstate). The state is exposed as `state` to the render callback and `controls`.
 
 ```tsx
-<Story>
-  <Variant initState={() => ({ count: 0 })}>
-    {({ state }) => <Counter value={state.count} />}
-  </Variant>
-</Story>
+<Variant initState={() => ({ count: 0 })}>
+  {({ state }) => <Counter value={state.count} />}
+</Variant>
 ```
 
 [Learn more](../../guide/react/controls.md)
 
-## `setupApp`
+## `setupApp` {#setupapp}
 
-A function to configure the mounted story. It runs after the global `setupFile` and the story [`setupApp`](./story.md#setupapp), which documents the payload. Use `defineSetupReact` for typing.
+Function that configures the mounted story. It runs after the global `setupFile` and the story [`setupApp`](./story.md#setupapp), which documents the payload. Use `defineSetupReact` for typing.
 
 ```tsx
 import { defineSetupReact } from '@histoire/plugin-react'
 
-const setupApp = defineSetupReact(({ app, story, variant, globals, addWrapper }) => {
-  // Configure the mounted root here
+const setupApp = defineSetupReact(({ addWrapper }) => {
+  // Register providers or configure the mounted root here
 })
 ```
 
 ```tsx
-<Story>
-  <Variant setupApp={setupApp}>
-    {/* ... */}
-  </Variant>
-</Story>
+<Variant setupApp={setupApp}>
+  {/* ... */}
+</Variant>
 ```
 
 [Learn more](../../guide/react/stories.md#setup-providers)
 
-## `controls`
+## `controls` {#controls}
 
-Function rendering the content of the 'Controls' pane, receiving `{ state }`. Replaces the story [`controls`](./story.md#controls).
+Function rendering the content of the Controls pane, receiving `{ state }`. It replaces the story [`controls`](./story.md#controls).
 
 ```tsx
 <Story initState={() => ({ label: 'Hi' })}>
@@ -152,14 +91,12 @@ Function rendering the content of the 'Controls' pane, receiving `{ state }`. Re
 
 [Learn more](../../guide/react/controls.md)
 
-## `children`
+## `children` {#children}
 
 Content of the variant: a React node, or a render callback receiving `{ state }`.
 
 ```tsx
-<Story>
-  <Variant>
-    <button>Hello world</button>
-  </Variant>
-</Story>
+<Variant>
+  <button>Hello world</button>
+</Variant>
 ```

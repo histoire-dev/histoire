@@ -1,4 +1,4 @@
-# Migrating to 1.0 <Badge type="tip" text="1.0-beta.2+" />
+# Migrating to 1.0
 
 This page covers upgrading a project from `1.0.0-beta.1` or earlier to the latest 1.0 beta. See the [release post](/blog/since-beta-1) for everything that is new.
 
@@ -28,7 +28,7 @@ Story tests and `histoire test` run in a browser iframe with your project's Vite
 pnpm add -D vitest @vitest/browser-playwright playwright
 ```
 
-Keep `vitest` and `@vitest/browser-playwright` on the same version. See [Browser tests](./testing.md#install-vitest-browser-runtime).
+Keep `vitest` and `@vitest/browser-playwright` on the same version. See [Story tests](./testing.md#install-vitest-browser-runtime).
 
 ## Stories render in an iframe
 
@@ -43,7 +43,7 @@ Every variant now renders in its own sandbox document, with real `vi.mock` suppo
 + :layout="{ type: 'single' }"
 ```
 
-See [Migrating from integrated rendering](./testing.md#migrating-from-integrated-rendering) and [State ownership](./testing.md#state-ownership).
+See [State ownership](./testing.md#state-ownership) for how the story iframe and the workbench share state.
 
 ## Removed APIs
 

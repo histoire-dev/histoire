@@ -12,15 +12,15 @@ Create a `.story.md` file without a matching story file to add a standalone docu
 
 Use Markdown frontmatter to set these properties.
 
-- `id` ([reference](../../reference/svelte3/story.md#id))
-- `title` ([reference](../../reference/svelte3/story.md#title))
-- `icon` ([reference](../../reference/svelte3/story.md#icon))
-- `iconColor` ([reference](../../reference/svelte3/story.md#iconcolor))
-- `group` ([reference](../../reference/svelte3/story.md#group))
+- `id` ([reference](../../reference/svelte3/story.md#props))
+- `title` ([reference](../../reference/svelte3/story.md#props))
+- `icon` ([reference](../../reference/svelte3/story.md#props))
+- `iconColor` ([reference](../../reference/svelte3/story.md#props))
+- `group` ([reference](../../reference/svelte3/story.md#props))
 
 Example `Introduction.story.md` file:
 
-```md
+```md [Introduction.story.md]
 ---
 group: 'top'
 icon: 'carbon:bookmark'
@@ -49,7 +49,7 @@ Link to another story by its relative file path. Add `variantId` to link to a sp
 
 Use the `source` prop to supply copyable source for a Svelte variant.
 
-```svelte
+```svelte [Counter.story.svelte]
 <script>
   export let Hst
   let count = 0

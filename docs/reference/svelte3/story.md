@@ -1,105 +1,62 @@
 # Hst.Story
 
-Create a story. Must be at the top level of the story file.
+Declares a story. Place `<Hst.Story>` at the top level of the story file.
 
-## `title`
+Unlike in Vue and React, `Hst.Story` has no `initState` or `setupApp`. Set [`setupApp`](./variant.md#setupapp) on each `Hst.Variant`.
 
-Title of the story.
+## Props {#props}
 
-```svelte
-<Hst.Story title="My story">
+| Prop | Type | Description |
+| --- | --- | --- |
+| `title` | `string` | Title of the story. Defaults to the file name. |
+| `id` | `string` | Id used in the URL. Defaults to an id generated from the file path. Set it so the URL does not change when the file moves. |
+| `group` | `string` | Id of a [group](../../guide/svelte3/hierarchy.md) to include the story in. |
+| `icon` | `string` | [Iconify id](https://icones.js.org/) of the icon shown in the tree. |
+| `iconColor` | `string` | Color of the icon. |
+| `docsOnly` | `boolean` | Renders only a documentation page. |
+| `responsiveDisabled` | `boolean` | Disables the responsive menu and resize handles, and makes the canvas fit the available space. Applies only to stories without explicit `Hst.Variant` children; otherwise set it on each [`Hst.Variant`](./variant.md#props). |
+| `autoPropsDisabled` | `boolean` | Disables automatic detection of the props of the components in the story. Same restriction as `responsiveDisabled`. |
+
+```svelte [Button.story.svelte]
+<Hst.Story title="Button" id="button" group="top" icon="lucide:cpu" iconColor="#8B5CF6">
   Hello world
 </Hst.Story>
 ```
 
-## `id`
+## `layout` {#layout}
 
-Id of the story used in the URL. By default, the id is automatically generated from the file path. Setting an id manually will ensure the URL parameter doesn't change with the order of the variants in the story.
+Object with the following properties:
 
-```svelte
-<Hst.Story id="my-story">
-  Hello world
+- `type` (optional): `'single'` or `'grid'`. When omitted, the story follows the default arrangement.
+- `width` (optional): variant width in pixels in Grid, List and Matrix, instead of the canvas viewport width <Badge type="tip" text="1.0-beta.3+" />
+- `height` (optional): variant height in pixels in Grid, List and Matrix, instead of the canvas viewport height <Badge type="tip" text="1.0-beta.3+" />
+- `padding` (optional): space in pixels around each variant in every arrangement, with aligners marking its corners. Defaults to [`ui.framePadding`](../config.md#ui-framepadding). <Badge type="tip" text="1.0-beta.3+" />
+
+```svelte [Button.story.svelte]
+<Hst.Story layout={{ type: 'grid', width: 300 }}>
+  <!-- ... -->
 </Hst.Story>
 ```
-
-## `layout`
-
-Layout of the story. Object with the following properties:
-  - `type` (optional): `'single'` or `'grid'`; omitted, the story follows the default arrangement
-  - `width` (optional): variant width in pixels in Grid, List and Matrix, instead of the canvas viewport width
-  - `height` (optional): variant height in pixels in Grid, List and Matrix, instead of the canvas viewport height
-  - `padding` (optional): space in pixels around each variant in every arrangement, with aligners marking its corners; defaults to [`ui.framePadding`](../config.md#ui-framepadding)
 
 [Learn more](../../guide/svelte3/stories.md#layout)
 
-See [runtime migration guide](../../guide/testing.md#state-ownership) for non-serializable state and custom controls.
-
-## `matrix`
+## `matrix` {#matrix}
 
 Explicit finite values for [props matrix](../../guide/ui-matrix.md) axes. They override automatically detected values for the same prop name. Each axis is either an array of strings, numbers, booleans or `null`, or a numeric range `{ min, max, step }`.
 
-```svelte
+```svelte [Button.story.svelte]
 <Hst.Story matrix={{ axes: { variant: ['primary', 'secondary'], size: ['sm', 'md', 'lg'] } }}>
   <!-- ... -->
 </Hst.Story>
 ```
 
-[Learn more](../../guide/ui-matrix.md)
-
-## `group`
-
-The id of a group to include the story in.
-
-```svelte
-<Hst.Story group="my-group">
-  Hello world
-</Hst.Story>
-```
-
-[Learn more](../../guide/svelte3/hierarchy.md#groups)
-
-## `icon`
-
-An [Iconify id](https://icones.js.org/) to customize the story icon in the tree.
-
-```svelte
-<Hst.Story icon="lucide:cpu">
-  Hello world
-</Hst.Story>
-```
-
-## `iconColor`
-
-The icon color.
-
-```svelte
-<Hst.Story iconColor="#8B5CF6">
-  Hello world
-</Hst.Story>
-```
-
-## `docsOnly`
-
-This story will only render a documentation page.
-
-```svelte
-<Hst.Story group="top" docsOnly icon="carbon:bookmark" />
-```
-
-## `source`
+## `source` {#source}
 
 The copyable source code of the story.
 
-```svelte
+```svelte [Button.story.svelte]
 <script>
-  export let Hst
-
-  const source = `<h1>Toto</h1>
-
-<input
-  v-model.number="count"
-  type="number"
->`
+  const source = `<input bind:value={count} type="number">`
 </script>
 
 <Hst.Story {source}>
@@ -107,41 +64,25 @@ The copyable source code of the story.
 </Hst.Story>
 ```
 
-## `responsiveDisabled`
+## `meta` {#meta}
 
-Disables the responsive menu, resize handles and makes the canvas always fit the available space. On `Hst.Story`, this only applies to stories without explicit `Hst.Variant` children; otherwise set it on each [`Hst.Variant`](./variant.md#responsivedisabled).
+JSON metadata published in the story catalog for plugins, for example `design` for [@histoire/plugin-designs](../../guide/plugins/designs.md). Functions and components are left out. Large or deeply nested metadata is left out of the catalog with a warning; keep each story or variant `meta` under 64 KiB. A [variant `meta`](./variant.md#meta) takes precedence per key.
 
-```svelte
-<Hst.Story responsiveDisabled>
-  <!-- ... -->
-</Hst.Story>
-```
-
-## `autoPropsDisabled`
-
-Disables the automatic detection of props of the components in the story. On `Hst.Story`, this only applies to stories without explicit `Hst.Variant` children; otherwise set it on each [`Hst.Variant`](./variant.md#autopropsdisabled).
-
-```svelte
-<Hst.Story autoPropsDisabled>
-  <!-- ... -->
-</Hst.Story>
-```
-
-## `meta`
-
-JSON metadata published in the story catalog for plugins, for example `design` for [@histoire/plugin-designs](../../guide/plugins/designs.md). Functions and components are left out. Large or deeply nested metadata is left out of the catalog with a warning; keep each story or variant `meta` under 64 KiB.
-
-```svelte
+```svelte [Button.story.svelte]
 <Hst.Story meta={{ design: { type: 'figma', url: 'https://www.figma.com/design/KEY/Button' } }}>
   <!-- ... -->
 </Hst.Story>
 ```
 
-## Slot: `controls`
+## Slot: `default` {#slot-default}
 
-Content of the 'Controls' pane used to interact with the story. This will be the default content for variants of the story but you can override it by defining a `controls` slot in a variant.
+`Hst.Variant` elements, or the content of an implicit variant.
 
-```svelte
+## Slot: `controls` {#slot-controls}
+
+Content of the Controls pane. It is the default for the variants of the story; a variant `controls` slot replaces it.
+
+```svelte [Button.story.svelte]
 <Hst.Story>
   <svelte:fragment slot="controls">
     <!-- Interact with state here -->

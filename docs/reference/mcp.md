@@ -2,7 +2,7 @@
 
 See [setup](../guide/mcp.md) and [Node deployment](../guide/deploy-node.md) for launch commands.
 
-This reference covers the isolated Histoire MCP server. The optional live adapter has a separate endpoint and tool/resource contract; see the [Devframe guide](../guide/devframe.md) and [live adapter reference](./devframe.md).
+This reference covers the isolated Histoire MCP server. The optional live adapter has a separate contract; see the [live adapter reference](./devframe.md).
 
 Histoire uses the official MCP server SDK 2.2.0 and Node adapter 2.1.0. Supported protocol revisions are `2026-07-28` and `2025-11-25`. HTTP is stateless Streamable HTTP with legacy compatibility. Stdio uses a compiled owned worker. Prompts, sampling, elicitation, protocol tasks, resource subscriptions, and list-changed notifications are not exposed.
 
@@ -48,7 +48,7 @@ Operations report `queued`, `running`, `cancelling`, `completed`, `failed`, or `
 
 Use a new UUID request key per intended execution. Same principal, epoch, key, and normalized parameters return the same operation within retention. Different parameters return `REQUEST_KEY_CONFLICT`. Retry tombstones remain for ten minutes after terminal state, even when storage evicts the result: retry then reports `OPERATION_NOT_FOUND` rather than executing again. At most 100 tombstones are retained; admission can reject until old entries expire. After expiry a reused key may execute again.
 
-Screenshot results include decoded PNG dimensions, byte count/hash, and `artifactUri`. Request width/height are CSS viewport pixels; result width/height are multiplied by integer `deviceScaleFactor` (1–3, default 1). The independent 4 MiB PNG limit still applies. Capture uses a fresh browser context with timezone `UTC`, locale `en-US`, reduced motion, disabled animations/transitions, hidden caret, and fonts plus two animation frames settled within the existing 30-second deadline. These defaults improve repeatability without promising identical pixels across browser/font/platform versions. Test execution preserves its existing timezone, locale, and story styles.
+Screenshot results include decoded PNG dimensions, byte count/hash, and `artifactUri`. Request width/height are CSS viewport pixels; result width/height are multiplied by integer `deviceScaleFactor` (1–3, default 1). Capture uses the [deterministic capture environment](./node-sdk.md#deterministic-png-capture) of the Node SDK, settled within the existing 30-second deadline, and test execution keeps its own timezone, locale, and story styles. The PNG size limit is in [Bounds](#bounds).
 
 `globals` uses the same primitive map as SDK preview settings: at most 32 keys matching `^[A-Za-z][\w-]{0,63}$`, excluding `__proto__`, `constructor`, and `prototype`; values are finite numbers, booleans, null, or strings bounded by a 1 KiB serialized value. Missing globals use `preview.globals` from config or immutable artifact; supplied map replaces that default map. Stories read reactive values with `useHistoireGlobals()` from `histoire/client`; Vue setup hooks also receive `globals`. Retry fingerprints include DPR and sorted globals. Invalid values reject before browser admission.
 
@@ -60,7 +60,7 @@ Test results contain `engine: "project-vitest" | "built-preview"`, sanitized His
 
 The four inspection tools require Playwright/Chromium and report availability under `capabilities.inspection`. They run through the same queue, cancellation, request-key retention, revision checks and operation resources as screenshots. Dev HTTP, owned stdio and Node deployments expose the same tools. Each job mounts a fresh isolated variant with the screenshot determinism settings; results describe that mount, not a user's open preview or unsaved control changes.
 
-All four require `storyId`, `variantId` and `requestKey`. Optional `expectedRevision`, `width`, `height`, `deviceScaleFactor`, `globals`, `colorScheme` and `textDirection` use screenshot input rules. Results include exact target IDs, CSS `viewport` dimensions, an `inspection` discriminator and `truncated`. The serialized result is bounded to 60 KiB; complete rows or state fields can be removed to preserve exact target identities. Polling and operation resources return the same retained snapshot. Inspection accepts no caller script or state mutation.
+All four require `storyId`, `variantId` and `requestKey`. Optional `expectedRevision`, `width`, `height`, `deviceScaleFactor`, `globals`, `colorScheme` and `textDirection` use screenshot input rules. Results include exact target IDs, CSS `viewport` dimensions, an `inspection` discriminator and `truncated`. The serialized result is size-bounded (see [Bounds](#bounds)); complete rows or state fields can be removed to preserve exact target identities. Polling and operation resources return the same retained snapshot. Inspection accepts no caller script or state mutation.
 
 ### Variant state and props
 
@@ -115,7 +115,7 @@ Project/story/operation resources contain JSON. Docs/source resources contain ra
 | Source page | 200 default, 500 maximum lines; file 2 MiB maximum |
 | Diagnostics | 100 entries, 4096 UTF-8 bytes per message |
 | Waiting execution jobs | 4 per MCP principal, 8 total; one active job |
-| Screenshot viewport | Default 1280×800; width 1–3840, height 1–2160 |
+| Screenshot viewport | Default 1280×800 (the Node SDK `captureScreenshot` defaults to 480×320); width 1–3840, height 1–2160 |
 | Screenshot device scale / PNG pixels | Integer DPR 1–3; decoded PNG up to 11520×6480 |
 | PNG / retained sanitized test result | 4 MiB each |
 | Inline PNG in polling response | Up to 1 MiB; otherwise resource link |
@@ -135,8 +135,6 @@ Whole-job test safety budgets come from existing `test.collectTimeout`, `test.st
 | `SOURCE_UNAVAILABLE`, `DOCS_NOT_FOUND` | Check registered content, containment, or Node includeSource policy |
 | `DEPENDENCY_MISSING`, `BROWSER_UNAVAILABLE` | Install the named optional peer and Chromium in the actual project/artifact |
 | `CAPABILITY_UNAVAILABLE` | Inspect project capabilities; rebuild embedded runtime or restart after failed cleanup |
-| `cancelling` | Continue polling until owned cleanup reaches a terminal state |
-| `OPERATION_NOT_FOUND` | Result expired or belongs to another lifetime/principal; do not blindly rerun |
 | Stdio startup/config failure | Inspect stderr; stdout must remain protocol-only |
 | HTTP 401/403 | Check bearer credential and exact Host/Origin; preserve PUBLIC_ORIGIN through proxy |
 

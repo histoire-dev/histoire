@@ -9,27 +9,29 @@ SyntaxError: Unexpected token 'export'
     ...`
 </script>
 
-# Configuration Reference
+# Configuration reference
 
-Learn more about configuring Histoire [here](../guide/config.md).
+See [Configuring Histoire](../guide/config.md) for how to create and load the config file.
 
-## `plugins`
+The workbench can save some of these settings to your config file; see [Save to project](../guide/ui-settings.md#save-to-project) and the [config codemod](./config-codemod.md) for the editable paths.
+
+## Core options
+
+### `plugins`
 
 Array of plugins. Learn more about [official plugins](../guide/plugins/official.md) and [how to develop them](../guide/plugins/development.md).
 
 ```ts
-import { HstNuxt } from '@histoire/plugin-nuxt'
 import { HstVue } from '@histoire/plugin-vue'
 
 export default defineConfig({
   plugins: [
     HstVue(),
-    HstNuxt(),
   ],
 })
 ```
 
-## `outDir`
+### `outDir`
 
 `string` - Default: `'.histoire/dist'`
 
@@ -43,167 +45,7 @@ export default defineConfig({
 })
 ```
 
-## `mcp` <Badge type="tip" text="1.0-beta.2+" />
-
-`boolean | { enabled?: boolean, port?: number }` - Default: `true`
-
-Enable the [MCP server](../guide/mcp.md) automatically in development. Its separate listener always binds loopback. Default port `6007` falls back to an available port if occupied; an explicitly selected occupied port fails. Port `0` requests an ephemeral port. Object form defaults `enabled` to true. A config port does not enable `enabled: false`.
-
-```ts
-export default defineConfig({
-  mcp: { enabled: true, port: 6010 },
-})
-```
-
-`histoire dev --no-mcp` disables it. `--mcp` overrides config false; `--mcp-port <port>` selects a port and implies enabled. Combining either with `--no-mcp` fails. Optional `HISTOIRE_MCP_TOKEN` requires local bearer authentication. Stdio `histoire mcp` operates independently and disables dev HTTP MCP in its worker.
-
-Node builds record the enabled policy, with runtime `--mcp`/`--no-mcp` overrides. Node ignores this dev-only port and uses the book listener. Deployed MCP requires a strong `HISTOIRE_MCP_TOKEN`.
-
-## `embed` <Badge type="tip" text="1.0-beta.2+" />
-
-`{ enabled?: boolean, allowedOrigins?: string[], channels?: string[], allowOpenInEditor?: boolean, allowServerTests?: boolean }` - Default: disabled, no additional origins or channels, both command opt-ins false.
-
-Enable the [browser/Vue SDK](../guide/embedding.md) source documents and surface bridge independently of MCP:
-
-```ts
-export default defineConfig({
-  embed: {
-    enabled: true,
-    allowedOrigins: ['https://app.example.com'],
-    allowOpenInEditor: false,
-    allowServerTests: false,
-  },
-})
-```
-
-When enabled, book origin is allowed automatically. Additional origins must exactly match scheme/host/port; paths, trailing slash, wildcard, credentials, and opaque origins are invalid. Cross-origin editor and dev-server tests require their own explicit opt-ins; origin allowlisting alone does not enable them. Static books never advertise server test execution.
-
-`channels` opts into application message names matching `^[a-z][a-z0-9-]{0,31}$`, with at most 100 configured names. Names confer no command or plugin-event authority. See [application channels](../guide/embedding.md#exchange-application-messages) for story/host APIs and lifecycle limits.
-
-Built books can replace additional origins at deployment without rebuilding. Static output reads optional same-base `histoire-embed-origins.json` with `{ "version": 1, "allowedOrigins": [...] }`; Node deployment reads comma-separated `HISTOIRE_EMBED_ORIGINS`. Invalid present override permits book origin only. See [deployment headers](../guide/embedding.md#origins-and-deployment-headers) for matching `frame-ancestors`/host `frame-src` policies.
-
-## `inspection`
-
-`{ enabled?: boolean, diagnostics?: boolean, components?: boolean, accessibility?: boolean, allowedOrigins?: string[] }` - Default: all flags `false`, no additional origins.
-
-Enable source-owned live inspection independently of MCP and agent exposure. The setting enables the runtime inspection API for the SDK, MCP and Devframe, and for workbench plugins through `FrameScopedContext.inspection`. Histoire ships no Inspection tab or Pick element tool: the private `examples/plugin-inspection` plugin is the only workbench UI over it, used by tests. For an authenticated host integration, follow the [Devframe guide](../guide/devframe.md).
-
-```ts
-export default defineConfig({
-  embed: { enabled: true, allowedOrigins: ['https://host.example.com'] },
-  inspection: {
-    enabled: true,
-    allowedOrigins: ['https://host.example.com'],
-    components: false,
-    accessibility: false,
-    diagnostics: false,
-  },
-})
-```
-
-| Field | Behavior |
-| --- | --- |
-| `enabled` | Opt into available variant/DOM inspection and temporary highlighting of an existing mounted runtime |
-| `components` | Enable available framework component providers; runtime support still required |
-| `accessibility` | Enable bounded audits when locally available `axe-core` can be loaded; Histoire declares it as an optional dependency |
-| `diagnostics` | Permit explicit diagnostic subscriptions; enabling the flag alone does not start observation |
-| `allowedOrigins` | Additional exact browser-host origins permitted to inspect; intersected with effective embedding allowlist |
-
-The book's own origin is permitted automatically when inspection is enabled. Cross-origin hosts must appear in both inspection and embedding allowlists. Origin values follow the same exact scheme/host/port rules as `embed.allowedOrigins`. Neither allowlist authenticates an agent or grants adapter scopes. Optional flags do not enable inspection without `enabled: true`; available capabilities also depend on the mounted runtime. No browser or accessibility dependency is installed by an inspection request.
-
-See [SDK live inspection](./sdk.md#live-inspection) for runtime reads and [Devframe reference](./devframe.md) for separately authenticated agent access.
-
-## `preview` <Badge type="tip" text="1.0-beta.2+" />
-
-`{ globals?: Record<string, string | number | boolean | null>, textDirection?: 'ltr' | 'rtl' }` - Default: empty globals, `'ltr'`.
-
-Initial isolated runtime/capture settings. Globals contain at most 32 keys beginning with a letter, followed by letters/digits/underscore/hyphen, up to 64 characters. String values are bounded to 1 KiB; numbers must be finite. Session `settings.update()` replaces globals reactively without remounting.
-
-```ts
-export default defineConfig({
-  preview: {
-    globals: { density: 'compact', accent: 'violet' },
-    textDirection: 'ltr',
-  },
-})
-```
-
-Vue/Nuxt stories read `useHistoireGlobals()` from `histoire/client`; Svelte/vanilla use `useHistoireGlobalsStore()`. Initial appearance still comes from `theme.defaultColorScheme`. All variants of a session share its globals. See [SDK settings](./sdk.md#snapshots-and-settings).
-
-## `browser` <Badge type="tip" text="1.0-beta.2+" />
-
-`({ source?: 'auto' | 'headless-shell' | 'chromium' | 'chrome' | 'msedge' } | { source: 'executable', executablePath: string }) & { reuse?: boolean, idleTimeoutMs?: number }` - Default: `{ source: 'auto' }`; reuse is disabled.
-
-Choose the browser used by Histoire-owned isolated screenshots and rendered inspection in development, and by screenshots, rendered inspection, and compiled tests in Node artifacts. This setting does not configure the project's Vitest browser runner. Node deployments use target-machine environment variables instead; static books do not run server-side screenshots.
-
-Browser-process reuse is opt-in and applies to development captures. Each capture still gets a fresh browser context. Set `idleTimeoutMs` only with `reuse: true`; it must be an integer from 1000 to 300000 milliseconds and defaults to 30000. A configuration refresh retires idle processes; an active capture keeps its process until cleanup completes. Node artifacts keep fresh-process behavior.
-
-```ts
-export default defineConfig({
-  browser: { source: 'chrome', reuse: true, idleTimeoutMs: 30_000 },
-})
-```
-
-With Playwright 1.49 or newer, `auto` checks, in order, for the matching headless shell, matching cached full Chromium, stable Google Chrome, then stable Microsoft Edge. Older supported drivers use their default matching Chromium headless executable before checking Chrome and Edge; those versions do not have separate headless-shell or full-Chromium channel support. It launches each candidate headlessly in a fresh browser context. Bundled Chromium keeps the renderer version aligned with the selected driver. Branded Chrome and Edge can render differently, so pin `source` when reproducible browser selection matters.
-
-Explicit sources never fall back. `headless-shell` and full-channel `chromium` require Playwright 1.49 or newer. Installing full Chromium does not change the default shell choice; use `source: 'chromium'` to select it. On older drivers, let `auto` use the default bundled Chromium or upgrade before selecting a separate renderer. A custom executable path is trusted local configuration and resolves relative to the project root:
-
-```ts
-export default defineConfig({
-  browser: { source: 'chrome' },
-})
-```
-
-```ts
-export default defineConfig({
-  browser: { source: 'executable', executablePath: './tools/chromium' },
-})
-```
-
-The browser driver remains optional. Histoire resolves project `playwright` first, then project `playwright-core`, before its own dependency fallback. `playwright-core` can use existing browsers without installing the full Playwright package, but it still needs a browser automation driver and a compatible installed browser. Use the selected driver's CLI when installing a shell:
-
-```sh
-pnpm add -D playwright-core
-pnpm exec playwright-core install chromium --only-shell
-```
-
-The shell-only install flag requires Playwright 1.49 or newer. Older supported drivers install their default Chromium with `pnpm exec playwright install chromium` or `pnpm exec playwright-core install chromium`; those drivers do not provide a separate headless-shell install.
-
-For Playwright 1.49 or newer, install full Chromium without its headless shell when explicitly selecting `source: 'chromium'`:
-
-```sh
-pnpm exec playwright install chromium --no-shell
-```
-
-Use `pnpm exec playwright-core install chromium --no-shell` for a core-only driver. Older drivers install their default Chromium without the `--no-shell` option.
-
-See [screenshot setup](../guide/ui-screenshots-mcp.md) for setup checks and targeted repairs. Development tests still require the separate Vitest dependencies described in the [browser testing guide](../guide/testing.md).
-
-## `build.target` <Badge type="tip" text="1.0-beta.2+" />
-
-`'static' | 'node'` - Default: `'static'`
-
-Select static browser output or a standalone [Node deployment](../guide/deploy-node.md). `histoire build --target static|node` overrides config.
-
-```ts
-export default defineConfig({
-  build: { target: 'node' },
-})
-```
-
-## `build.node.includeSource` <Badge type="tip" text="1.0-beta.2+" />
-
-`boolean` - Default: `true`
-
-Include registered raw source in private Node MCP content. Set false to omit it from that private store. Catalog/docs remain available. This does not remove the existing book Source panel or source contained in public browser assets.
-
-```ts
-export default defineConfig({
-  build: { target: 'node', node: { includeSource: false } },
-})
-```
-
-## `storyMatch`
+### `storyMatch`
 
 `string[]` - Default: `['**/*.story.vue', '**/*.story.svelte']`
 
@@ -218,9 +60,7 @@ export default defineConfig({
 })
 ```
 
-Use `src/**/*.story.vue` to prevent search errors in binary files (e.g., in iOS or Android folders) when using Ionic Capacitor.
-
-## `storyIgnored`
+### `storyIgnored`
 
 `string[]` - Default: `[ '**/node_modules/**', '**/dist/**' ]`
 
@@ -235,7 +75,7 @@ export default defineConfig({
 })
 ```
 
-## `supportMatch`
+### `supportMatch`
 
 `Array<{ id: string, patterns: string[], pluginIds: string[] }>` - Default: `[]`
 
@@ -249,7 +89,7 @@ export default defineConfig({
 })
 ```
 
-## `tree`
+### `tree`
 
 `Object` - Default: `{ file: 'title', order: 'asc' }`
 
@@ -275,7 +115,149 @@ export default defineConfig({
 })
 ```
 
-## `theme`
+### `setupFile`
+
+`string | { browser: string } | { server: string } | { browser: string, server: string }`
+
+Setup file exporting a default function executed when setting up each story preview.
+
+Import custom CSS files from this file.
+
+[Learn more](../guide/config.md#global-js-and-css)
+
+::: code-group
+
+```ts [histoire.config.ts]
+export default defineConfig({
+  setupFile: '/src/histoire-setup.ts',
+})
+```
+
+```ts [src/histoire-setup.ts]
+import { defineSetupVue3 } from '@histoire/plugin-vue'
+import './assets/main.css'
+
+export const setupVue3 = defineSetupVue3(({ app }) => {
+  app.provide('theme', 'brand')
+})
+```
+
+:::
+
+If you need a different version for the NodeJS server (while collecting stories), you can use an object:
+
+```ts [histoire.config.ts]
+export default defineConfig({
+  setupFile: {
+    browser: '/src/histoire-setup.ts',
+    server: '/src/histoire-setup.server.ts',
+  },
+})
+```
+
+This can be useful if you need to exclude some imported libraries that only works in the browser. Pass only `browser` or only `server` to load a setup file in one environment.
+
+### `defaultStoryProps`
+
+`Object`
+
+Default values for story props.
+
+```ts
+export default defineConfig({
+  defaultStoryProps: {
+    icon: 'carbon:assembly-reference',
+    iconColor: '#00c5a5',
+    layout: {
+      type: 'grid',
+    },
+    responsiveDisabled: true,
+    autoPropsDisabled: true,
+  },
+})
+```
+
+### `markdown`
+
+`(md: MarkdownIt) => MarkdownIt | Promise<MarkdownIt>`
+
+Customize the [markdown-it](https://github.com/markdown-it/markdown-it) renderer.
+
+```ts
+export default defineConfig({
+  markdown: (md) => {
+    md.use(SomeMarkdownItPlugin)
+  },
+})
+```
+
+### `routerMode`
+
+`'history' | 'hash'` - Default: `'history'`
+
+Changes the router mode:
+- `'history'`: HTML 5 history mode with cleaner URLs.
+- `'hash'`: Use the hashtag hack in the URL to support more servers and static hosting services.
+
+```ts
+export default defineConfig({
+  routerMode: 'hash',
+})
+```
+
+## Build
+
+### `build.target`
+
+`'static' | 'node'` - Default: `'static'`
+
+Select static browser output or a standalone [Node deployment](../guide/deploy-node.md). `histoire build --target static|node` overrides config.
+
+```ts
+export default defineConfig({
+  build: { target: 'node' },
+})
+```
+
+### `build.node.includeSource`
+
+`boolean` - Default: `true`
+
+Include registered raw source in private Node MCP content. Set false to omit it from that private store. Catalog/docs remain available. This does not remove the existing book Source panel or source contained in public browser assets.
+
+```ts
+export default defineConfig({
+  build: { target: 'node', node: { includeSource: false } },
+})
+```
+
+### `build.excludeFromVendorsChunk`
+
+`(string | RegExp)[]` - Default: `[]`
+
+By default all dependencies in `node_modules` are bundled into a single `vendors` file. List dependencies to exclude from it.
+
+```ts
+export default defineConfig({
+  build: { excludeFromVendorsChunk: ['big-library', /^@acme\//] },
+})
+```
+
+### `build.changedSince`
+
+`string` - Default: unset
+
+Git reference used to identify added or changed stories in a built book's release updates. Unavailable Git metadata or an invalid reference omits that section. Development uses working-tree changes independently of this option. See [home and navigation](../guide/ui-navigation.md).
+
+```ts
+export default defineConfig({
+  build: { changedSince: 'v1.0.0' },
+})
+```
+
+## Theme
+
+### `theme`
 
 `Object`
 
@@ -286,8 +268,8 @@ Customize the look of the book.
 Properties:
 
 - `title: string`: Main page title. For example: 'Acme Inc.'
-- `description: string`: Optional introduction on the home page.
-- `fonts: { sans?: string, mono?: string }`: CSS font-family overrides for interface and code text.
+- `description: string`: Optional introduction on the home page. See [`theme.description`](#theme-description).
+- `fonts: { sans?: string, mono?: string }`: CSS font-family overrides. See [`theme.fonts`](#theme-fonts).
 - `logo: Object`: Logo configuration.
   - `square: string`: Square logo image without text.
   - `light: string`: Full logo for light theme.
@@ -323,117 +305,100 @@ export default defineConfig({
 })
 ```
 
-## `setupFile`
+### `theme.description`
 
-`string | { browser: string } | { server: string } | { browser: string, server: string }`
+`string` - Default: unset
 
-Setup file exporting a default function executed when setting up each story preview.
-
-Import custom CSS files from this file.
-
-[Learn more](../guide/config.md#global-js-and-css)
+Optional introduction on the home page in development and static builds.
 
 ```ts
 export default defineConfig({
-  setupFile: '/src/histoire-setup.ts',
+  theme: { description: 'Components for our product interfaces.' },
 })
 ```
 
-If you need a different version for the NodeJS server (while collecting stories), you can use an object:
+### `theme.fonts`
+
+`{ sans?: string, mono?: string }`
+
+Default: `{ sans: '"Manrope", system-ui, sans-serif', mono: '"JetBrains Mono", ui-monospace, monospace' }`.
+
+CSS font-family values for interface text and code/measurements. Manrope 400–800 and JetBrains Mono 400–500 are bundled locally with Latin and Latin Extended subsets. Overrides select a family; provide any additional font assets in your own CSS. See [workbench appearance](../guide/ui-settings.md).
 
 ```ts
 export default defineConfig({
-  setupFile: {
-    browser: '/src/histoire-setup.ts',
-    server: '/src/histoire-setup.server.ts',
-  },
-})
-```
-
-This can be useful if you need to exclude some imported libraries that only works in the browser. Pass only `browser` or only `server` to load a setup file in one environment.
-
-## `defaultStoryProps`
-
-`Object`
-
-Default values for story props.
-
-```ts
-export default defineConfig({
-  defaultStoryProps: {
-    icon: 'carbon:assembly-reference',
-    iconColor: '#00c5a5',
-    layout: {
-      type: 'grid',
+  theme: {
+    fonts: {
+      sans: 'Inter, system-ui, sans-serif',
+      mono: '"IBM Plex Mono", monospace',
     },
-    responsiveDisabled: true,
-    autoPropsDisabled: true,
   },
 })
 ```
 
-## `responsivePresets`
+## Workbench UI
 
-`Array`
+### `ui.defaultArrange`
 
-Predefined responsive sizes for story playgrounds.
+`'single' | 'grid' | 'list'` - Default: `'grid'`
 
-Each object in the array is a preset with the following properties:
+Initial canvas arrangement for stories without explicit layout. Explicit `layout.type: 'single'` selects Single variant; explicit grid layout selects Grid. A recognized `arrange` URL query and remembered story/shared view take precedence over story layout. Local defaults take precedence over project defaults for stories without explicit layout. Matrix remains available through the toolbar or URL. See [workbench navigation](../guide/ui-shell.md) and [settings](../guide/ui-settings.md).
 
-- `label: string`: Label for the preset.
-- `width: number`: Width of the preset (pixels).
-- `height?: number | null`: Height of the preset (pixels). `null` or omitted means automatic height.
+```ts
+export default defineConfig({
+  ui: { defaultArrange: 'list' },
+})
+```
 
-Default values are shown in the example below:
+### `ui.matrix.numericValues`
+
+- Type: `number[]`
+- Default: `[0, 1, 2, 5, 10]`
+
+Ordered samples used by props matrix for numeric props without a complete runtime domain or explicit story values. Require 2–64 distinct finite numbers; duplicates are removed while preserving order. Invalid lists fail config resolution. Saved app overrides take precedence over story `matrix.axes` arrays or ranges, which override complete runtime domains and project samples. Resetting an axis restores its current source values. Same defaults apply to dev, static, and embedded books. See [props matrix](../guide/ui-matrix.md#numeric-values).
+
+### `ui.frameBudget`
+
+`number` - Default: `6`
+
+Maximum live preview frames per canvas. Selected frames take priority; other frames outside the visible area or budget show placeholders. Matrix reserves one slot for its canonical preview. Use a positive integer. See [props matrix](../guide/ui-matrix.md).
+
+Existing previews stay mounted during canvas movement. Pointer release updates admission immediately; wheel and zoom input update it after 150 ms without movement. Explicit selection and budget changes apply immediately.
+
+```ts
+export default defineConfig({
+  ui: { frameBudget: 12 },
+})
+```
+
+### `ui.framePadding` <Badge type="tip" text="1.0-beta.3+" />
+
+`number` - Default: `0`
+
+Space in CSS pixels around each variant in every arrangement, for stories whose `layout` sets no `padding`. Aligners mark the variant corners. A story `layout.padding`, including `0`, takes precedence. [Embeds](../guide/embedding.md#padding) apply the same padding as plain space, without aligners, and can override it.
+
+```ts
+export default defineConfig({
+  ui: { framePadding: 24 },
+})
+```
+
+### `responsivePresets`
+
+`Array<{ label: string, width: number, height?: number | null }>`
+
+Predefined responsive sizes for story playgrounds. `height` of `null` or omitted means automatic height. The defaults are Mobile (Small) 320×560, Mobile (Medium) 360×640, Mobile (Large) 414×896, Tablet 768×1024, Laptop (Small) 1024, Laptop (Large) 1366, Desktop 1920 and 4K 3840. Setting the option replaces the whole list.
 
 ```ts
 export default defineConfig({
   responsivePresets: [
-    {
-      label: 'Mobile (Small)',
-      width: 320,
-      height: 560,
-    },
-    {
-      label: 'Mobile (Medium)',
-      width: 360,
-      height: 640,
-    },
-    {
-      label: 'Mobile (Large)',
-      width: 414,
-      height: 896,
-    },
-    {
-      label: 'Tablet',
-      width: 768,
-      height: 1024,
-    },
-    {
-      label: 'Laptop (Small)',
-      width: 1024,
-      height: null,
-    },
-    {
-      label: 'Laptop (Large)',
-      width: 1366,
-      height: null,
-    },
-    {
-      label: 'Desktop',
-      width: 1920,
-      height: null,
-    },
-    {
-      label: '4K',
-      width: 3840,
-      height: null,
-    },
+    { label: 'Phone', width: 390, height: 844 },
+    { label: 'Desktop', width: 1440, height: null },
   ],
 })
 ```
 
-## `backgroundPresets`
+### `backgroundPresets`
 
 `Array`
 
@@ -445,36 +410,13 @@ Each object in the array is a preset with the following properties:
 - `color: string`: CSS color, `transparent`, `$checkerboard` (light checkerboard), or `$checkerboard-dark` (dark checkerboard).
 - `contrastColor?: string`: Contrast color of preset
 
-Default values are shown in the example below:
+The defaults are Transparent, White (`#fff`), Light gray (`#aaa`), Dark gray (`#333`) and Black (`#000`). Setting the option replaces the list.
 
 ```ts
 export default defineConfig({
   backgroundPresets: [
-    {
-      label: 'Transparent',
-      color: 'transparent',
-      contrastColor: '#333'
-    },
-    {
-      label: 'White',
-      color: '#fff',
-      contrastColor: '#333'
-    },
-    {
-      label: 'Light gray',
-      color: '#aaa',
-      contrastColor: '#000'
-    },
-    {
-      label: 'Dark gray',
-      color: '#333',
-      contrastColor: '#fff'
-    },
-    {
-      label: 'Black',
-      color: '#000',
-      contrastColor: '#eee'
-    },
+    { label: 'Paper', color: '#fafaf5', contrastColor: '#333' },
+    { label: 'Night', color: '#111', contrastColor: '#eee' },
   ],
 })
 ```
@@ -487,11 +429,11 @@ You can use current contrast color via the css variable `--histoire-contrast-col
 }
 ```
 
-### Checkerboard backgrounds <Badge type="tip" text="1.0-beta.2+" />
+#### Checkerboard backgrounds
 
 Toolbar always includes both checkerboard choices after configured colors. Configured checkerboard presets can override their labels and text contrast colors. Their palettes remain fixed, and image exports retain transparency.
 
-## `autoApplyContrastColor`
+### `autoApplyContrastColor`
 
 `boolean` - Default: `false`
 
@@ -503,35 +445,9 @@ export default defineConfig({
 })
 ```
 
-## `markdown`
+## Vite and story collection
 
-`(md: MarkdownIt) => MarkdownIt | Promise<MarkdownIt>`
-
-Customize the [markdown-it](https://github.com/markdown-it/markdown-it) renderer.
-
-```ts
-export default defineConfig({
-  markdown: (md) => {
-    md.use(SomeMarkdownItPlugin)
-  },
-})
-```
-
-## `routerMode`
-
-`'history' | 'hash'` - Default: `'history'`
-
-Changes the router mode:
-- `'history'`: HTML 5 history mode with cleaner URLs.
-- `'hash'`: Use the hashtag hack in the URL to support more servers and static hosting services.
-
-```ts
-export default defineConfig({
-  routerMode: 'hash',
-})
-```
-
-## `vite`
+### `vite`
 
 `ViteConfig | ((config: ViteConfig, env: ViteConfigEnv) => void | ViteConfig | Promise<void | ViteConfig>)`
 
@@ -547,7 +463,7 @@ export default defineConfig({
 })
 ```
 
-## `viteIgnorePlugins`
+### `viteIgnorePlugins`
 
 `string[]`
 
@@ -561,20 +477,20 @@ export default defineConfig({
 })
 ```
 
-## `viteNodeTransformMode`
+### `viteNodeTransformMode`
 
 `{ web?, ssr? }`
 
 Determine the transform method of modules
 
-### `viteNodeTransformMode.ssr`
+#### `viteNodeTransformMode.ssr`
 
 `RegExp[]` - Default: `[/\.([cm]?[jt]sx?|json)$/]`
 
 Use SSR transform pipeline for the specified files.<br>
 Vite plugins will receive `ssr: true` flag when processing those files.
 
-### `viteNodeTransformMode.web`
+#### `viteNodeTransformMode.web`
 
 `RegExp[]` - Default: *modules other than those specified in `transformMode.ssr`*
 
@@ -591,7 +507,7 @@ export default defineConfig({
 })
 ```
 
-## `viteNodeInlineDeps`
+### `viteNodeInlineDeps`
 
 `(string | RegExp)[]`
 
@@ -615,7 +531,7 @@ export default defineConfig({
 })
 ```
 
-## `collectMaxThreads`
+### `collectMaxThreads`
 
 `number` - Default: `4` in development, available cpus when building
 
@@ -627,7 +543,42 @@ export default defineConfig({
 })
 ```
 
-## `visual` <Badge type="tip" text="1.0-beta.2+" />
+## Testing
+
+### `browser`
+
+`({ source?: 'auto' | 'headless-shell' | 'chromium' | 'chrome' | 'msedge' } | { source: 'executable', executablePath: string }) & { reuse?: boolean, idleTimeoutMs?: number }` - Default: `{ source: 'auto' }`, reuse disabled.
+
+Chooses the browser for Histoire-owned screenshots and rendered inspection in development, and for screenshots, rendered inspection and compiled tests in Node artifacts. It does not configure the project's Vitest browser runner. Node deployments use environment variables on the target machine instead, and static books run no server-side screenshots.
+
+```ts
+export default defineConfig({
+  browser: { source: 'chrome', reuse: true, idleTimeoutMs: 30_000 },
+  // or: browser: { source: 'executable', executablePath: './tools/chromium' },
+})
+```
+
+| `source` | Browser |
+| --- | --- |
+| `auto` | First available of the matching headless shell, matching cached full Chromium, stable Chrome, then stable Edge |
+| `headless-shell`, `chromium` | Playwright's headless shell or full Chromium channel. Requires Playwright 1.49 or newer |
+| `chrome`, `msedge` | The installed branded browser |
+| `executable` | A custom executable. The path resolves from the project root and is trusted local configuration |
+
+Explicit sources never fall back. Branded Chrome and Edge can render differently from bundled Chromium, so pin `source` when reproducible output matters. Older Playwright drivers have no separate shell or full-Chromium channels and use their default Chromium.
+
+With `reuse: true`, development captures share a browser process, but each capture still gets a fresh browser context. `idleTimeoutMs` applies only with `reuse` (1000 to 300000, default 30000). Node artifacts always start a fresh process.
+
+Histoire resolves the project's `playwright`, then `playwright-core`, before its own fallback. Install a driver and browser, for example:
+
+```sh
+pnpm add -D playwright-core
+pnpm exec playwright-core install chromium --only-shell
+```
+
+Use `--no-shell` instead of `--only-shell` to install full Chromium for `source: 'chromium'`. Older drivers install their default Chromium without either flag. See [screenshot setup](../guide/ui-screenshots-mcp.md). Development tests need the separate Vitest dependencies from the [browser testing guide](../guide/testing.md).
+
+### `visual`
 
 Enable built-in visual testing with `visual: {}`. Omit it to leave visual testing disabled.
 
@@ -648,7 +599,7 @@ export default defineConfig({
 
 `exclude` filters story paths with glob patterns. Profiles can also set `deviceScaleFactor`, `backgroundColor`, `textDirection`, and scalar `globals`. See [visual testing](../guide/visual-testing.md) for capture requirements, baseline review, Matrix cases, and CLI/CI workflows.
 
-## `test.buildCollection` <Badge type="tip" text="1.0-beta.2+" />
+### `test.buildCollection`
 
 `'browser' | 'hybrid'` - Default: `'hybrid'`
 
@@ -660,7 +611,7 @@ export default defineConfig({
 })
 ```
 
-## `test.collectTimeout` <Badge type="tip" text="1.0-beta.2+" />
+### `test.collectTimeout`
 
 `number` - Default: `120000`
 
@@ -674,7 +625,7 @@ export default defineConfig({
 })
 ```
 
-## `test.storyCollectTimeout` <Badge type="tip" text="1.0-beta.2+" />
+### `test.storyCollectTimeout`
 
 `number` - Default: `30000`
 
@@ -688,11 +639,11 @@ export default defineConfig({
 })
 ```
 
-## `test.runStallTimeout` <Badge type="tip" text="1.0-beta.2+" />
+### `test.runStallTimeout`
 
 `number` - Default: `300000`
 
-Maximum time in milliseconds a Histoire test run may go without finishing a variant before it is considered stuck and aborted. Large projects can run as long as they keep making progress. Story collection keeps its own [`test.collectTimeout`](#test-collecttimeout).
+Maximum time in milliseconds a Histoire test run may go without finishing a variant before it is considered stuck and aborted. Large projects can run as long as they keep making progress. The deprecated `test.runTimeout` is an alias for this option and no longer caps the total duration.<a id="test-runtimeout"></a> Story collection keeps its own [`test.collectTimeout`](#test-collecttimeout).
 
 ```ts
 export default defineConfig({
@@ -702,21 +653,11 @@ export default defineConfig({
 })
 ```
 
-## `test.runTimeout` <Badge type="danger" text="deprecated" />
-
-Alias of [`test.runStallTimeout`](#test-runstalltimeout), kept for existing configs. It used to cap the total duration of a run; it now only applies while the run makes no progress.
-
-## `test.maxWorkers` <Badge type="tip" text="1.0-beta.2+" />
+### `test.maxWorkers`
 
 `number` - Default: half the CPUs, within available memory
 
-Maximum number of tests Histoire runs concurrently. Applies to both
-`histoire test` and tests run from a book. Browser cases run in separate
-hidden story documents, so each gets a fresh mount and suite lifecycle.
-
-Each worker drives its own browser page. By default Histoire uses half the
-CPUs, and fewer when the memory available at the start of a run would give
-each worker less than 1 GiB.
+Maximum number of tests Histoire runs concurrently, for both `histoire test` and tests run from a book. Browser cases run in separate hidden story documents, so each gets a fresh mount and suite lifecycle. Each worker drives its own browser page. By default Histoire uses half the CPUs, and fewer when the memory available at the start of a run would give each worker less than 1 GiB.
 
 ```ts
 export default defineConfig({
@@ -726,83 +667,89 @@ export default defineConfig({
 })
 ```
 
-## `theme.description` <Badge type="tip" text="1.0-beta.2+" />
+## Integrations
 
-`string` - Default: unset
+### `mcp`
 
-Optional introduction on the home page in development and static builds.
+`boolean | { enabled?: boolean, port?: number }` - Default: `true`
+
+Enable the [MCP server](../guide/mcp.md) automatically in development. Its separate listener always binds loopback. Default port `6007` falls back to an available port if occupied; an explicitly selected occupied port fails. Port `0` requests an ephemeral port. Object form defaults `enabled` to true. A config port does not enable `enabled: false`.
 
 ```ts
 export default defineConfig({
-  theme: { description: 'Components for our product interfaces.' },
+  mcp: { enabled: true, port: 6010 },
 })
 ```
 
-## `theme.fonts` <Badge type="tip" text="1.0-beta.2+" />
+`histoire dev --no-mcp` disables it. `--mcp` overrides config false; `--mcp-port <port>` selects a port and implies enabled. Combining either with `--no-mcp` fails. Optional `HISTOIRE_MCP_TOKEN` requires local bearer authentication. Stdio `histoire mcp` operates independently and disables dev HTTP MCP in its worker.
 
-`{ sans?: string, mono?: string }`
+Node builds record the enabled policy, with runtime `--mcp`/`--no-mcp` overrides. Node ignores this dev-only port and uses the book listener. Deployed MCP requires a strong `HISTOIRE_MCP_TOKEN`.
 
-Default: `{ sans: '"Manrope", system-ui, sans-serif', mono: '"JetBrains Mono", ui-monospace, monospace' }`.
+### `embed`
 
-CSS font-family values for interface text and code/measurements. Manrope 400–800 and JetBrains Mono 400–500 are bundled locally with Latin and Latin Extended subsets. Overrides select a family; provide any additional font assets in your own CSS. See [workbench appearance](../guide/ui-settings.md).
+`{ enabled?: boolean, allowedOrigins?: string[], channels?: string[], allowOpenInEditor?: boolean, allowServerTests?: boolean }` - Default: disabled, no additional origins or channels, both command opt-ins `false`.
+
+Enables the [browser and Vue SDK](../guide/embedding.md) source documents and surface bridge, independently of MCP.
 
 ```ts
 export default defineConfig({
-  theme: {
-    fonts: {
-      sans: 'Inter, system-ui, sans-serif',
-      mono: '"IBM Plex Mono", monospace',
-    },
+  embed: {
+    enabled: true,
+    allowedOrigins: ['https://app.example.com'],
+    channels: ['app'],
   },
 })
 ```
 
-## `ui.defaultArrange` <Badge type="tip" text="1.0-beta.2+" />
+- The book's own origin is always allowed. Additional origins must match scheme, host and port exactly: no paths, trailing slash, wildcard or credentials.
+- `allowOpenInEditor` and `allowServerTests` are separate opt-ins for cross-origin hosts. Static books never advertise server test execution.
+- `channels` lists application message names matching `^[a-z][a-z0-9-]{0,31}$` (at most 100). See [application channels](../guide/embedding.md#exchange-application-messages).
+- Built books can replace the additional origins at deployment time. See [origins and deployment headers](../guide/embedding.md#origins-and-deployment-headers).
 
-`'single' | 'grid' | 'list'` - Default: `'grid'`
+### `inspection`
 
-Initial canvas arrangement for stories without explicit layout. Explicit `layout.type: 'single'` selects Single variant; explicit grid layout selects Grid. A recognized `arrange` URL query and remembered story/shared view take precedence over story layout. Local defaults take precedence over project defaults for stories without explicit layout. Matrix remains available through the toolbar or URL. See [workbench navigation](../guide/ui-shell.md) and [settings](../guide/ui-settings.md).
+`{ enabled?: boolean, diagnostics?: boolean, components?: boolean, accessibility?: boolean, allowedOrigins?: string[] }` - Default: all flags `false`, no additional origins.
 
-```ts
-export default defineConfig({
-  ui: { defaultArrange: 'list' },
-})
-```
-
-## `ui.matrix.numericValues` <Badge type="tip" text="1.0-beta.2+" />
-
-- Type: `number[]`
-- Default: `[0, 1, 2, 5, 10]`
-
-Ordered samples used by props matrix for numeric props without a complete runtime domain or explicit story values. Require 2–64 distinct finite numbers; duplicates are removed while preserving order. Invalid lists fail config resolution. Saved app overrides take precedence over story `matrix.axes` arrays or ranges, which override complete runtime domains and project samples. Resetting an axis restores its current source values. Same defaults apply to dev, static, and embedded books. See [props matrix](../guide/ui-matrix.md#numeric-values).
-
-## `ui.frameBudget` <Badge type="tip" text="1.0-beta.2+" />
-
-`number` - Default: `6`
-
-Maximum live preview frames per canvas. Selected frames take priority; other frames outside the visible area or budget show placeholders. Matrix reserves one slot for its canonical preview. Use a positive integer. See [props matrix](../guide/ui-matrix.md).
-
-Existing previews stay mounted during canvas movement. Pointer release updates admission immediately; wheel and zoom input update it after 150 ms without movement. Explicit selection and budget changes apply immediately.
+Enables source-owned live inspection for the SDK, MCP, Devframe and workbench plugins (`FrameScopedContext.inspection`), independently of MCP and agent exposure. Histoire ships no built-in inspection UI.
 
 ```ts
 export default defineConfig({
-  ui: { frameBudget: 12 },
+  embed: { enabled: true, allowedOrigins: ['https://host.example.com'] },
+  inspection: {
+    enabled: true,
+    allowedOrigins: ['https://host.example.com'],
+  },
 })
 ```
 
-## `ui.framePadding` <Badge type="tip" text="1.0-beta.3+" />
+| Field | Behavior |
+| --- | --- |
+| `enabled` | Allows variant and DOM inspection, and temporary highlighting of a mounted runtime. The other flags have no effect without it |
+| `components` | Enables framework component providers, where the runtime supports them |
+| `accessibility` | Enables bounded audits when the optional `axe-core` dependency can be loaded |
+| `diagnostics` | Permits explicit diagnostic subscriptions. It does not start observation by itself |
+| `allowedOrigins` | Additional browser-host origins, with the same rules as `embed.allowedOrigins`. A cross-origin host must also be in the embedding allowlist |
 
-`number` - Default: `0`
+Neither allowlist authenticates an agent or grants adapter scopes. See [SDK live inspection](./sdk.md#live-inspection) for runtime reads, and the [Devframe guide](../guide/devframe.md) and [reference](./devframe.md) for authenticated agent access.
 
-Space in CSS pixels around each variant in every arrangement, for stories whose `layout` sets no `padding`. Aligners mark the variant corners. A story `layout.padding`, including `0`, takes precedence. [Embeds](../guide/embedding.md#padding) apply the same padding as plain space, without aligners, and can override it.
+### `preview`
+
+`{ globals?: Record<string, string | number | boolean | null>, textDirection?: 'ltr' | 'rtl' }` - Default: empty globals, `'ltr'`.
+
+Initial isolated runtime/capture settings. Globals contain at most 32 keys beginning with a letter, followed by letters/digits/underscore/hyphen, up to 64 characters. String values are bounded to 1 KiB; numbers must be finite. Session `settings.update()` replaces globals reactively without remounting.
 
 ```ts
 export default defineConfig({
-  ui: { framePadding: 24 },
+  preview: {
+    globals: { density: 'compact', accent: 'violet' },
+    textDirection: 'ltr',
+  },
 })
 ```
 
-## `agents.enabled` <Badge type="tip" text="1.0-beta.2+" />
+Vue/Nuxt stories read `useHistoireGlobals()` from `histoire/client`; Svelte/vanilla use `useHistoireGlobalsStore()`. Initial appearance still comes from `theme.defaultColorScheme`. All variants of a session share its globals. See [SDK settings](./sdk.md#snapshots-and-settings).
+
+### `agents.enabled`
 
 `boolean` - Default: `false`
 
@@ -814,7 +761,7 @@ export default defineConfig({
 })
 ```
 
-## `agents.presets` <Badge type="tip" text="1.0-beta.2+" />
+### `agents.presets`
 
 `Array<{ id: string, name: string, command: string, registryId?: string, model?: string, effort?: string, args?: string[], env?: Record<string, string>, cwd?: string, default?: boolean }>` - Default: `[]`
 
@@ -832,7 +779,7 @@ export default defineConfig({
 })
 ```
 
-## `agents.permissions` <Badge type="tip" text="1.0-beta.2+" />
+### `agents.permissions`
 
 `{ fileEdits?: 'ask' | 'allow-src' | 'never', terminal?: 'ask' | 'allow' | 'never' }`
 
@@ -848,7 +795,7 @@ export default defineConfig({
 })
 ```
 
-## `comments.enabled` <Badge type="tip" text="1.0-beta.2+" />
+### `comments.enabled`
 
 `boolean` - Default: `true`
 
@@ -860,19 +807,7 @@ export default defineConfig({
 })
 ```
 
-## `build.excludeFromVendorsChunk`
-
-`(string | RegExp)[]` - Default: `[]`
-
-By default all dependencies in `node_modules` are bundled into a single `vendors` file. List dependencies to exclude from it.
-
-```ts
-export default defineConfig({
-  build: { excludeFromVendorsChunk: ['big-library', /^@acme\//] },
-})
-```
-
-## `marketplace.refreshOfficialCatalog`
+### `marketplace.refreshOfficialCatalog`
 
 `boolean` - Default: `true`
 
@@ -883,17 +818,3 @@ export default defineConfig({
   marketplace: { refreshOfficialCatalog: false },
 })
 ```
-
-## `build.changedSince` <Badge type="tip" text="1.0-beta.2+" />
-
-`string` - Default: unset
-
-Git reference used to identify added or changed stories in a built book's release updates. Unavailable Git metadata or an invalid reference omits that section. Development uses working-tree changes independently of this option. See [home and navigation](../guide/ui-navigation.md).
-
-```ts
-export default defineConfig({
-  build: { changedSince: 'v1.0.0' },
-})
-```
-
-Settings can save supported project defaults through the existing TS/JS config. See [Save to project](../guide/ui-settings.md) for its explicit preview flow and the [config codemod reference](./config-codemod.md) for editable paths and computed-value refusals. [Screenshots and MCP activity](../guide/ui-screenshots-mcp.md) use development services independently of these defaults.

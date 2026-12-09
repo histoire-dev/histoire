@@ -1,88 +1,14 @@
 # Plugin API
 
-A Histoire plugin is an object in the `plugins` array of your config. Node hooks run in the Histoire process; the optional `workbench` descriptor adds browser modules. Guides: [plugin development](../guide/plugins/development.md) and [workbench plugins](../guide/plugins/workbench.md).
+A Histoire plugin is an object in the `plugins` array of your config. Node hooks run in the Histoire process; the optional `workbench` descriptor adds browser modules. Marketplace metadata is documented in the [marketplace manifest](./marketplace-manifest.md).
+
+::: info See also
+[Plugin development](../guide/plugins/development.md) and [Workbench plugins](../guide/plugins/workbench.md).
+:::
 
 ```ts
 import type { Plugin } from 'histoire'
 ```
-
-## Marketplace manifest
-
-`package.json#histoire.marketplace` supplies public JSON metadata for browsing, options and migrations. It is independent of the runtime `Plugin.metadata` object. Include `histoire-plugin` in npm `keywords` for community discovery. See [publishing example](../guide/plugins/development.md#publish-to-the-marketplace) and [user guide](../guide/plugins/marketplace.md).
-
-### Fields
-
-Required fields:
-
-- `displayName: string`: nonempty, at most 40 characters.
-- `summary: string`: nonempty, at most 160 characters.
-- `category`: `testing | design | inspection | frameworks | data`.
-- `monogram: string`: nonempty fallback tile text.
-- `tint`: `green | violet | blue | amber | rose | sky | slate`.
-- `config.import: string`: JavaScript identifier naming a factory exported from the package root.
-
-Optional fields:
-
-- `frameworks: string[]`: supported framework identifiers; omitted/empty means any.
-- `requires: Record<string, string>`: package version requirements, intersected with registry peer dependencies for compatibility. Optional peers are checked only when installed.
-- `logoUrl: string`: HTTPS logo URL.
-- `adds: Array<{ kind, text: string, contribution?: string }>`: advertised contributions. `kind` is `rail-pane | inspector-tab | toolbar-tool | story-tests | cli-command | settings-section | canvas-view`. `contribution` names the live registration's local id, with no namespace, colon or whitespace. Invalid relations are dropped with a diagnostic while keeping the description. The tour matches exact local ids within the declared kind; legacy first-of-kind fallback requires a single registration of that kind owned by the plugin.
-- `access: string[]`: `story-frames | story-dom | network | filesystem | child-process`. Descriptive metadata, not enforced permissions.
-- `config.options: MarketplaceOption[]`: fields in display order; described below.
-- `recommend: Array<{ dependency: string, reason: string } | { missing: true, reason: string }>`: dependency-presence or missing-category signals for Discover. `missing` matches when no installed plugin has this entry's category; installed entries are excluded from recommendations.
-- `collections: string[]`: collection identifiers. Discover exposes `visual-testing` (Visual testing), `design-handoff` (Design handoff), `inspection` (Inspection) and `data-mocks` (Data & mocks). Other ids can be filtered but do not create a Discover row.
-- `releaseNotes: Array<{ kind: 'breaking' | 'feature' | 'fix', text: string, code?: string[] }>`: notes for this package version, displayed without executing code.
-- `migrations: Array<{ from: string, ops: MigrationOp[] }>`: installed-version range and nonempty list of ordered option edits.
-
-All descriptive strings are bounded to 500 characters unless a smaller limit is stated. Optional JSON default/value strings may be empty. Unknown fields are dropped with diagnostics. Invalid required fields reject the whole manifest; invalid optional array members are independently dropped. A malformed migration is dropped atomically. No registry field can grant Official status.
-
-### Bundled official releases
-
-Histoire's bundled official release history supplies version-specific requirements, frameworks, release notes, and migrations for offline use. To see which releases the Marketplace offers for your project, see [official release history](../guide/plugins/marketplace.md#official-release-history).
-
-### Option fields
-
-Each option has `key`, `label`, optional `description` and optional `when: Record<string, HistoireJsonValue>`. Every condition must reference another declared option with a valid literal value; all conditions must match for the field to show.
-
-`key` is a dot path made of JavaScript identifiers. `__proto__`, `prototype` and `constructor` segments are forbidden. Duplicate and overlapping paths are dropped. Generated config nests dot paths and emits only values different from declared defaults.
-
-Supported variants:
-
-```ts
-type MarketplaceOption = {
-  key: string
-  label: string
-  description?: string
-  when?: Record<string, HistoireJsonValue>
-} & (
-  | { type: 'boolean', default?: boolean }
-  | { type: 'string', default?: string }
-  | { type: 'string-list', default?: string[] }
-  | {
-    type: 'enum'
-    display?: 'select' | 'segmented'
-    choices: Array<{ value: string, label: string }>
-    default?: string
-  }
-)
-```
-
-Enum choices must be nonempty and have distinct string values. A supplied enum default must match a choice. Defaults must have the control's declared type.
-
-### Declarative migrations
-
-```ts
-type MigrationOp =
-  | { op: 'rename-option', from: string, to: string }
-  | { op: 'remove-option', path: string }
-  | { op: 'set-option', path: string, value: HistoireJsonValue }
-```
-
-Paths follow the same safe dot-path rules as options. `value` must be finite JSON with safe object keys. Migrations affect only the first object argument of one enabled, imported factory call. Unrelated properties and source remain intact. Missing rename sources are ignored; a destination with a different value, overlapping rename paths, computed affected values or unsupported calls makes the migration manual. `set-option` can add an absent property. No migration executes plugin code.
-
-For updates, Histoire selects releases in `(installed, target]`, sorts ascending, and selects each migration whose `from` matches the original installed version. Operations keep release/declaration order. Equal-version changes and downgrades select no operations. The update dialog can disable migrations; pins do not run them.
-
-With community disabled, official metadata contains only the bundled current release, so intervening historical notes/operations are unavailable. The current version evaluator handles comparator, union, caret, tilde, wildcard, hyphen and prerelease ranges; full `node-semver` syntax parity is not claimed.
 
 ## Node hooks
 
@@ -109,7 +35,7 @@ Hook API objects share `root`, `getConfig()`, `getStories()`, `addStoryFile(file
 
 `PluginApiBuild` also exposes the registered `previewStoryCallbacks`, `changeViteConfigCallbacks` and `buildEndCallbacks` arrays alongside the `onPreviewStory`, `changeViteConfig` and `onBuildEnd` registration helpers.
 
-`histoire dev` restarts when the Histoire or Vite config changes, or a local module they import (outside `node_modules`). Modules Node loads natively (`.mjs`, `.cjs`, `.js` in a `type: module` package) and installed packages are not tracked: restart by hand after editing them. Workbench `client` and `frame` entries use Vite HMR instead.
+Config changes restart `histoire dev`; see [Development server](../guide/config.md#development-server). Workbench `client` and `frame` entries use Vite HMR instead.
 
 ## `workbench` descriptor
 
@@ -407,13 +333,3 @@ interface PluginChannelMessage {
 ## Diagnostics
 
 `PluginDiagnostic` is `{ pluginId, contributionId?, phase, error }` with `phase` one of `load`, `setup`, `register`, `mount`, `update`, `run`, `dispose`, `callback`, `report`. See [Diagnostics](../guide/plugins/workbench.md#diagnostics) for what each one means to users.
-
-### Development proxy and config restarts
-
-`histoire dev` binds a lightweight public HTTP proxy before loading project configuration. It first listens on `--port` and `--host`, defaulting to `localhost:6006`; `--port 0` selects an available port. Once project configuration is loaded, `server.port` from the `vite` option of `histoire.config` and `server.host` move the listener, unless the matching flag was given. `server.https` is not supported: the proxy serves plain HTTP. Vite runs privately on an ephemeral loopback HTTP port. HMR, story requests, and configured Vite proxy routes travel through public proxy.
-
-While configuration, story collection, or runtime setup runs, document requests receive a loading screen. Asset/API requests receive HTTP 503 until ready. The screen follows OS light/dark and reduced-motion settings; unsupported or software WebGL rendering uses a static Histoire mark.
-
-Proxy owns config watches and restarts. Each relevant edit withdraws old runtime, cancels its operations, runs plugin cleanup, closes Vite/MCP resources, and waits for child process exit before launching a replacement. Public port stays bound unless the edit changes the configured address. Cleanup has ten seconds; a stuck owned process tree is terminated before replacement. Config errors remain visible until a watched edit fixes them. CLI shutdown drains child and proxy together.
-
-SDK managed/middleware hosting and stdio MCP retain existing automatic config restarts and caller-owned listener behavior; their lifecycle adapters share restart coordination with proxy package.

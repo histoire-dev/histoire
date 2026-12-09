@@ -1,8 +1,10 @@
-# React stories <Badge type="tip" text="1.0-beta.2+" />
+# React stories
 
 Each story file exports a default React component containing `Story`. Import `Story` and `Variant` from `@histoire/plugin-react`.
 
-```tsx
+::: code-group
+
+```tsx [Button.story.tsx]
 import { Story, Variant } from '@histoire/plugin-react'
 import { Button } from './Button'
 
@@ -16,6 +18,16 @@ export default function ButtonStory() {
 }
 ```
 
+```tsx [Button.tsx]
+import type { ButtonHTMLAttributes } from 'react'
+
+export function Button(props: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button {...props} />
+}
+```
+
+:::
+
 Without `Variant` children, Histoire creates an implicit `_default` variant. Explicit variants default to `${storyId}-${index}` IDs. Set `id` to keep links working when you reorder variants.
 
 Declare `Variant` inside `Story`, optionally inside fragments or elements. Histoire reads these declarations during collection without rendering their contents. Keep the declarations in the story component so Histoire can find them.
@@ -28,7 +40,9 @@ Set `group`, `layout`, `docsOnly`, and `matrix` on `Story`. Use the story's `ini
 
 Set `setupFile: './src/histoire.setup.tsx'` in Histoire config. Export a `setupReact` callback:
 
-```tsx
+::: code-group
+
+```tsx [src/histoire.setup.tsx]
 import { defineSetupReact } from '@histoire/plugin-react'
 import { ThemeProvider } from './theme'
 
@@ -36,6 +50,16 @@ export const setupReact = defineSetupReact(({ app, story, variant, addWrapper })
   addWrapper(({ children }) => <ThemeProvider>{children}</ThemeProvider>)
 })
 ```
+
+```tsx [src/theme.tsx]
+import type { ReactNode } from 'react'
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  return <div className="theme-light">{children}</div>
+}
+```
+
+:::
 
 The callback receives the React `Root` as `app`, along with the story and selected variant. Both story and variant are `null` during collection. The variant is also `null` during hidden configuration.
 

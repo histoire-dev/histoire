@@ -1,6 +1,10 @@
 # Config codemod <Badge type="tip" text="1.0-beta.2+" />
 
-Project settings use a Node-only codemod for explicit **Save to project** actions. It reads the existing `histoire.config.ts`, `histoire.config.js`, `.histoire.ts`, or `.histoire.js`. Config loading and merge precedence remain unchanged.
+The workbench uses a Node-only codemod for explicit **Save to project** actions (see [workbench settings](../guide/ui-settings.md#save-to-project)). It edits an existing `histoire.config.ts`, `histoire.config.js`, `.histoire.ts` or `.histoire.js` without changing how config is loaded or merged.
+
+::: warning Internal API
+The codemod is not exported from a public entry point. The import path below reaches into the package and may change without notice. Use it for tooling you control, and pin the Histoire version.
+:::
 
 ```ts
 import {
@@ -16,7 +20,7 @@ if (analysis.status === 'editable' || analysis.status === 'absent') {
   const preview = await editConfig(file, [
     { path: 'ui.defaultArrange', value: 'list' },
   ], options)
-  // Show preview.code before the user confirms their save.
+  // Show preview.code before the user confirms the save.
   await writeConfig(file, preview.code, {
     ...options,
     expectedHash: preview.hash,
@@ -24,16 +28,29 @@ if (analysis.status === 'editable' || analysis.status === 'absent') {
 }
 ```
 
-`analyzeConfigPath()` reports `absent`, `editable`, `computed`, or `function-only`. Existing settings include a one-based `{ line, column }` location. Refusals identify the construct and source line. Syntax errors return `computed` with the parser message and location.
+Pass the project root to every file API. Paths outside that root, non-config filenames and symlinks escaping the root are rejected.
 
-Editable paths are `responsivePresets`, `backgroundPresets`, `theme.defaultColorScheme`, `ui.defaultArrange`, `agents.presets`, and `agents.permissions`. Agent presets can also be selected by stable ID, such as `agents.presets[helper].command`, with optional `id`, `name`, `command`, `args`, `cwd`, `default`, `registryId`, `model`, or `effort` fields. Keyed edits must preserve the selected preset ID; changing or removing that ID is refused before writing. Replace the full `agents.presets` collection to change identities, keeping IDs unique. Agent `env` values are rejected recursively. Values must be plain JSON; `undefined` removes a setting. Unknown paths, prototype keys, sparse arrays, functions, cycles, and non-finite numbers are rejected.
+## Analyzing a setting {#analyzing-a-setting}
 
-Supported exports are object literals, `defineConfig({ … })`, `module.exports = { … }`, one local `const` config binding, and config factories returning a single object literal without control flow. A setting can follow one local `const` with a literal initializer; editing updates that initializer. Imports, mutable bindings, alias chains, calls, conditionals, template literals, functions, spreads, computed keys, and duplicate keys are refused when they affect the selected setting.
+`analyzeConfigPath()` reports `absent`, `editable`, `computed` or `function-only`. Existing settings include a one-based `{ line, column }` location. Refusals identify the construct and the source line, and syntax errors return `computed` with the parser message.
 
-Parsing uses magicast's Babel/TypeScript parser. Recast generates replacement literals. Source-range edits retain untouched bytes, including comments, mixed quotes, tab indentation, CRLF, and semicolon style. Preset arrays with matching labels or IDs in unchanged order update their fields in place. Changes to array membership/order replace that array literal.
+Editable paths are `responsivePresets`, `backgroundPresets`, `theme.defaultColorScheme`, `ui.defaultArrange`, `agents.presets` and `agents.permissions`. Values must be plain JSON, and `undefined` removes a setting. Unknown paths, prototype keys, sparse arrays, functions, cycles and non-finite numbers are rejected.
 
-`editConfig()` returns `{ code, changed, hash }` without writing. `hash` describes original disk bytes. `createConfig(root, patches)` returns `{ file, code }` without writing: TypeScript projects receive `histoire.config.ts`; otherwise package `type: "module"` selects ESM JavaScript, with CJS as the default. Generated source imports `defineConfig` from `histoire` and includes only requested settings. Use `writeConfig()` with `expectedHash: undefined` to create the file.
+Agent presets can also be addressed by stable ID, such as `agents.presets[helper].command`, with the optional `id`, `name`, `command`, `args`, `cwd`, `default`, `registryId`, `model` or `effort` fields. A keyed edit must keep the selected ID; replace the whole `agents.presets` collection to change IDs. Agent `env` values are always rejected.
 
-Pass the project root to every file API. Access rejects non-config filenames, paths outside that root, and symlinks escaping it. `writeConfig()` serializes saves per file, checks the expected hash before and after temporary-file IO, preserves file permissions, and atomically replaces the file. A conflict throws `config changed on disk, reload settings`.
+## Supported config shapes {#supported-config-shapes}
 
-Each changed file receives a private backup under `.histoire/config-backup/<timestamp>-<unique-id>`. `writeConfig()` returns `{ hash, backup? }`, where `backup` is the backup path. If config loading fails, `restoreConfigBackup(file, backup, { root, expectedHash: saved.hash })` restores only a backup from this session while protecting later external edits. `cleanupConfigBackups(root)` removes only backups allocated by this runtime; call it when the dev session closes. `configFileHash()` reads the current hash, returning `undefined` for an absent file.
+Supported exports are object literals, `defineConfig({ … })`, `module.exports = { … }`, one local `const` config binding, and config factories returning a single object literal without control flow. A setting can also follow one local `const` with a literal initializer, and the edit updates that initializer.
+
+Imports, mutable bindings, alias chains, calls, conditionals, template literals, functions, spreads, computed keys and duplicate keys are refused when they affect the selected setting.
+
+Edits keep untouched bytes, including comments, quote style, indentation, line endings and semicolons. Preset arrays with matching labels or IDs in the same order are updated in place; other membership or order changes replace the array literal.
+
+## Previewing and writing {#previewing-and-writing}
+
+- `editConfig()` returns `{ code, changed, hash }` without writing. `hash` describes the original bytes on disk.
+- `createConfig(root, patches)` returns `{ file, code }` without writing. TypeScript projects get `histoire.config.ts`; otherwise `type: "module"` selects ESM JavaScript, and CommonJS is the default. Write it with `writeConfig()` and `expectedHash: undefined`.
+- `writeConfig()` replaces the file atomically and throws `config changed on disk, reload settings` when the hash no longer matches.
+- `configFileHash()` returns the current hash, or `undefined` for an absent file.
+
+Each changed file gets a private backup under `.histoire/config-backup/`. `writeConfig()` returns `{ hash, backup? }`. If config loading then fails, `restoreConfigBackup(file, backup, { root, expectedHash: saved.hash })` restores that backup while protecting later external edits. Call `cleanupConfigBackups(root)` when the dev session closes.

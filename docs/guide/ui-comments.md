@@ -33,13 +33,17 @@ The destination follows **Settings → AI agents → Canvas comments go to**. **
 
 Threads are created lazily in `.histoire/threads.json`, and attachments in `.histoire/attachments/`. They contain original messages, canvas anchors, optional captured props and screenshots, agent replies, and timestamps. Keep `.histoire/` ignored for local review work; it can contain captured application data. Uploads that no thread references are removed after an hour.
 
-```ts
+Static books do not expose the development channel or read these files.
+
+## Disable canvas comments
+
+```ts [histoire.config.ts]
 export default defineConfig({
   comments: {
-    // Disable canvas comments; free-form threads stay available.
+    // Free-form threads stay available.
     enabled: false,
   },
 })
 ```
 
-`comments.enabled: false` hides the Comment tool and refuses new pinned threads. Static books do not expose the development channel or read these files.
+`comments.enabled: false` hides the Comment tool and refuses new pinned threads.
