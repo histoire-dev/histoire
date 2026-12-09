@@ -16,7 +16,7 @@
     "marketplace:index": "node scripts/marketplace/generate-official-index.mjs",
     "lint": "eslint . --cache",
     "lint:fix": "eslint . --fix --cache",
-    "build": "pnpm run -r --filter \"./packages/**\" --filter \"./examples/plugin-reference\" build",
+    "build": "pnpm run -r --filter \"./packages/**\" --filter \"./examples/plugin-reference\" --filter \"./examples/plugin-inspection\" build",
     "watch": "pnpm run build && pnpm run -r --parallel --filter \"./packages/**\" watch",
     "test": "pnpm run build && pnpm run -r --workspace-concurrency 4 --filter \"./packages/**\" test",
     "test:dev": "pnpm run -r --parallel --filter \"./packages/**\" test:dev",

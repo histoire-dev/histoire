@@ -15,7 +15,6 @@ export function inspectionPlugin(): Plugin {
       id: INSPECTION_PLUGIN_ID,
       apiVersion: 1,
       client: fileURLToPath(new URL('./client.js', import.meta.url)),
-      devOnly: true,
     },
   }
 }
