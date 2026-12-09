@@ -3,9 +3,10 @@ import fs from 'fs-extra'
 import { toDist } from './asset-path.mjs'
 
 // copy non ts files, such as an html or css, to the dist directory whenever
-// they change.
+// they change. chokidar 4 dropped glob support, so the whole folder is watched
+// and non-asset files are filtered out with a function.
 chokidar
-  .watch('src/**/!(*.ts|*.vue|tsconfig.json)')
+  .watch('src', { ignored: (file, stats) => !!stats?.isFile() && /\.(?:ts|vue)$|tsconfig\.json$/.test(file) })
   .on('change', file => fs.copy(file, toDist(file)))
   .on('add', file => fs.copy(file, toDist(file)))
   .on('unlink', file => fs.remove(toDist(file)))
