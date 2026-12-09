@@ -1,22 +1,19 @@
 import type { HistoireTestCollectionResult, HistoireTestRunSummary } from '@histoire/protocol'
 import type { HistoireSession } from '@histoire/sdk'
 import type { VueWrapper } from '@vue/test-utils'
-import { createHistoireSessionWithAdapters } from '@histoire/sdk/internal'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
-import { deferred, sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
+import { deferred } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
 import { HistoireTests } from '../components/tests/HistoireTests.js'
 import { HistoireProvider } from '../provider/HistoireProvider.js'
 import { createHistoireTestsController } from '../tests/controller.js'
+import { connectedSession } from './fixtures/connected-session.js'
 import { testRows } from './fixtures/tests-panel.js'
 
 /** Existing SDK fixture proves independent native panel uses only explicit provider session. */
 async function fixture() {
-  const fixture = sourceFixture()
-  const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, fixture.adapters)
-  await session.connect()
-  await session.selection.select({ storyId: 'a:b', variantId: 'c' })
+  const { fixture, session } = await connectedSession()
   return { fixture, session }
 }
 

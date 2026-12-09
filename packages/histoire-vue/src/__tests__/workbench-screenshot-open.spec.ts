@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toolbarButton, toolbarFixture } from './fixtures/canvas-toolbar.js'
 import { emitScreenshotResult, resetScreenshotChannel, screenshotChannel, setupRequests, setupSnapshot } from './fixtures/screenshot-channel.js'
 
-vi.mock('virtual:$histoire-config', () => ({ config: { responsivePresets: [], backgroundPresets: [], theme: {} }, logos: {} }))
 vi.mock('../../../histoire-app/src/app/util/ui-channel.js', async () => {
   const { screenshotTransport } = await import('./fixtures/screenshot-channel.js')
   return screenshotTransport

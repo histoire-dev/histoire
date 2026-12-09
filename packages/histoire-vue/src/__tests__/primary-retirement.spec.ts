@@ -11,15 +11,11 @@ import { registerEmbedSurface } from '../../../histoire-app/src/embed/surfaces.j
 import { deferred, sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
 import { HistoirePreview } from '../components/preview/HistoirePreview.js'
 import { HistoireProvider } from '../provider/HistoireProvider.js'
+import { resizeObserverFixture } from './fixtures/resize-observer.js'
 
 beforeEach(() => {
   vi.stubGlobal('MessageChannel', MessageChannel)
-  vi.stubGlobal('ResizeObserver', class {
-    /** No layout observers are needed to prove document readiness ownership. */
-    observe() {}
-    /** Release the inert test observer. */
-    disconnect() {}
-  })
+  resizeObserverFixture()
 })
 afterEach(() => vi.unstubAllGlobals())
 

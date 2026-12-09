@@ -7,8 +7,7 @@ import SearchPanel from '../../../histoire-app/src/app/components/panes/search/S
 import { deferred, sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
 import { HistoireProvider } from '../provider/HistoireProvider.js'
 
-vi.mock('@histoire/vue/internal', () => import('../internal.js'))
-vi.mock('virtual:$histoire-config', () => ({ config: { theme: {} }, logos: {} }))
+vi.mock('@histoire/vue/internal', async () => (await import('./fixtures/virtual-modules.js')).histoireInternalModule())
 
 /** Real search controller with a deferred source response and optional loaded prop names. */
 async function setup(withProps = false) {

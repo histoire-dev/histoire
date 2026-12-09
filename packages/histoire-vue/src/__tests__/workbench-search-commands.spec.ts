@@ -9,9 +9,11 @@ import { createStandaloneCommands } from '../../../histoire-app/src/app/standalo
 import { createStandaloneRuntimeBinding } from '../../../histoire-app/src/app/standalone/runtime-binding.js'
 import { deferred, sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
 import { HistoireProvider } from '../provider/HistoireProvider.js'
+import { connectedSession } from './fixtures/connected-session.js'
 import { virtualViewport } from './fixtures/virtual-viewport.js'
 
-vi.mock('@histoire/vue/internal', () => import('../internal.js'))
+vi.mock('@histoire/vue/internal', async () => (await import('./fixtures/virtual-modules.js')).histoireInternalModule())
+
 const registry = vi.hoisted(() => ({ commands: [] as ClientCommand[] }))
 vi.mock('virtual:$histoire-commands', () => ({
   get registeredCommands() {
@@ -25,10 +27,7 @@ afterEach(() => vi.restoreAllMocks())
 /** Mount current Search against actual session metadata and route command context. */
 async function commandSearch(command: ClientCommand, boundRuntime = false) {
   registry.commands = [command]
-  const fixture = sourceFixture()
-  const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, fixture.adapters)
-  await session.connect()
-  await session.selection.select({ storyId: 'a:b', variantId: 'c' })
+  const { fixture, session } = await connectedSession()
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/story/:storyId', component: {} }] })
   await router.push('/story/a:b?variantId=c&tab=events')
   const binding = boundRuntime ? createStandaloneRuntimeBinding(session) : undefined

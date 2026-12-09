@@ -13,10 +13,7 @@ import { createShell, SHELL_STORAGE_KEY } from '../../../histoire-app/src/app/st
 import { sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
 import { HistoireProvider } from '../provider/HistoireProvider.js'
 
-vi.mock('@histoire/vue/internal', () => import('../internal.js'))
-vi.mock('virtual:$histoire-config', () => ({ config: { theme: {} }, logos: {} }))
-vi.mock('virtual:$histoire-commands', () => ({ registeredCommands: [] }))
-vi.mock('virtual:$histoire-stories', () => ({ files: [], onUpdate: () => () => {} }))
+vi.mock('@histoire/vue/internal', async () => (await import('./fixtures/virtual-modules.js')).histoireInternalModule())
 
 describe('workbench Search focus and controls', () => {
   it.each(['rail', 'expand', 'restore'])('focuses search input when opening through %s', async (entry) => {

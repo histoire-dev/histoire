@@ -1,10 +1,13 @@
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushMicrotasks } from '../../../histoire/src/node/__tests__/utils/flush.js'
 import { browseFixture, catalogPage } from './marketplace-browse/fixture.js'
 import { flushCatalog } from './utils/marketplace-transport.js'
 
 const cleanups: (() => void)[] = []
+// Catalog search debounces for 150 ms; fake timers cross it without real waiting.
+beforeEach(() => vi.useFakeTimers())
 afterEach(() => {
+  vi.useRealTimers()
   for (const dispose of cleanups.splice(0).reverse()) dispose()
 })
 

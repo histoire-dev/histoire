@@ -1,17 +1,13 @@
-import { createHistoireSessionWithAdapters } from '@histoire/sdk/internal'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
-import { sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
 import { HistoireEvents } from '../components/events/HistoireEvents.js'
 import { HistoireProvider } from '../provider/HistoireProvider.js'
+import { connectedSession } from './fixtures/connected-session.js'
 
 /** Keep session and mounted panel real; fixture supplies source and iframe transport. */
 async function eventsPanel() {
-  const fixture = sourceFixture()
-  const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, fixture.adapters)
-  await session.connect()
-  await session.selection.select({ storyId: 'a:b', variantId: 'c' })
+  const { fixture, session } = await connectedSession()
   const preview = session.mount(document.createElement('div'), { surface: 'preview' })
   await preview.ready
   const inlineDetails = ref(true)

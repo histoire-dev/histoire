@@ -4,8 +4,6 @@ import { defineComponent, h, nextTick } from 'vue'
 import AgentsSection from '../../../histoire-app/src/app/components/pages/settings/AgentsSection.vue'
 import { createAgentsStore, provideAgentsStore } from '../../../histoire-app/src/app/stores/agents.js'
 
-vi.mock('virtual:$histoire-config', () => ({ config: { theme: {} }, logos: {} }))
-
 describe('agent settings connection loading', () => {
   it('replaces pending connection with no-agents message without hiding settings', async () => {
     const agents = createAgentsStore()

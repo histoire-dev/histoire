@@ -1,4 +1,3 @@
-import { createHistoireSessionWithAdapters } from '@histoire/sdk/internal'
 import { HistoireProvider } from '@histoire/vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
@@ -10,7 +9,7 @@ import { createCanvasFrames, provideCanvas } from '../../../histoire-app/src/app
 import { type CanvasStorage, type CanvasStore, createCanvasStore } from '../../../histoire-app/src/app/stores/canvas.js'
 import { createMatrixStore, provideMatrix } from '../../../histoire-app/src/app/stores/matrix.js'
 import { createStoryCanvasViews, provideStoryCanvasViews } from '../../../histoire-app/src/app/stores/story-canvas-views.js'
-import { sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
+import { connectedSession } from './fixtures/connected-session.js'
 import { resizeObserverFixture } from './fixtures/resize-observer.js'
 
 /** In-memory storage exposes persisted canvas preferences without browser state. */
@@ -187,10 +186,7 @@ describe('canvas zoom preferences', () => {
   it('switches CanvasViewport through saved zoom slots and fits Matrix on entry', async () => {
     window.localStorage.setItem('_histoire-ui-canvas', JSON.stringify({ zoomByArrange: { grid: 0.5, list: 0.75, matrix: 1 } }))
     resizeObserverFixture()
-    const fixture = sourceFixture()
-    const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, fixture.adapters)
-    await session.connect()
-    await session.selection.select({ storyId: 'a:b', variantId: 'c' })
+    const { fixture, session } = await connectedSession()
     const matrix = createMatrixStore()
     const arrange = ref<'grid' | 'list' | 'matrix'>('grid')
     const Host = defineComponent({

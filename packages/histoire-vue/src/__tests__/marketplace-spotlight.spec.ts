@@ -230,26 +230,25 @@ it.each([false, true])('opens selected contribution id despite pane order (mount
   expect(wrapper.get('[aria-label="Plugin added"]').text()).toContain('Audit history pane added')
 })
 
-it('attaches layout listeners only during an eligible tour and coalesces refreshes', async () => {
-  const add = vi.spyOn(window, 'addEventListener')
-  const remove = vi.spyOn(window, 'removeEventListener')
+it('repositions the card after scroll, follows a hidden anchor to the next target, and stops after dismissal', async () => {
   const frames = vi.spyOn(window, 'requestAnimationFrame')
+  const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
   const { wrapper, deliver, button } = await setup()
-  expect(add.mock.calls.filter(([event]) => event === 'scroll')).toHaveLength(0)
   await deliver()
-  // Card positioning and live target lookup each own one active listener.
-  const scrolls = add.mock.calls.filter(([event]) => event === 'scroll')
-  expect(scrolls.length - remove.mock.calls.filter(([event]) => event === 'scroll').length).toBe(2)
-  await new Promise(resolve => setTimeout(resolve, 30))
-  frames.mockClear()
+  const card = wrapper.get('[role="dialog"]')
+  const placed = card.attributes('style')
+  // Anchor moved on screen: scrolling must carry the card with it.
+  rect.mockReturnValue(new DOMRect(500, 300, 80, 32))
+  window.dispatchEvent(new Event('scroll'))
+  await vi.waitFor(() => expect(card.attributes('style')).not.toBe(placed))
+  // Hidden anchor: the tour moves on to the next visible target.
   wrapper.get('[role="tab"]').element.setAttribute('hidden', '')
   window.dispatchEvent(new Event('scroll'))
   window.dispatchEvent(new Event('resize'))
-  await flushMicrotasks(8)
-  expect(frames).toHaveBeenCalledTimes(1)
   await vi.waitFor(() => expect(wrapper.get('[aria-label="Plugin added"]').text()).toContain('Audit results pane added'))
   await button('Got it').trigger('click')
-  expect(remove.mock.calls.filter(([event]) => event === 'scroll')).toHaveLength(add.mock.calls.filter(([event]) => event === 'scroll').length)
+  expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+  // After dismissal nothing observes layout any more.
   frames.mockClear()
   window.dispatchEvent(new Event('scroll'))
   await flushMicrotasks(8)

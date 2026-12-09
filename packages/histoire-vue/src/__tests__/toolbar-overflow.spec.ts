@@ -127,21 +127,31 @@ describe('single-instance overflow toolbar', () => {
     finally { test.wrapper.unmount() }
   })
 
-  it('re-measures only toolbar items whose content changed', async () => {
+  it('re-partitions inline and overflow items when item content or host width changes', async () => {
     const test = fixture()
+    /** Toolbar actions currently shown inline (not collapsed into the overflow menu). */
+    const inline = () => [...test.wrapper.get('.overflow-toolbar-items').element.querySelectorAll('button')].map(button => button.getAttribute('aria-label'))
+    /** Whether the More trigger is shown. */
+    const overflowing = () => test.wrapper.find('button[aria-label="More tools"]:not([hidden])').exists()
     try {
       await test.geometry.flush()
-      const clone = vi.spyOn(Node.prototype, 'cloneNode')
-      /** Item wrappers cloned for natural-width measurement. */
-      const measuredItems = () => clone.mock.contexts.filter(node => (node as Element).classList?.contains('overflow-toolbar-item')).length
-      test.width.value = 60
+      expect(overflowing()).toBe(false)
+      expect(inline()).toEqual(['First', 'Stateful', 'Disabled'])
+      // Content grew: the item no longer fits, so the trigger appears.
+      test.width.value = 260
       await test.geometry.flush()
-      expect(measuredItems()).toBe(1)
-      clone.mockClear()
-      // Resize can change every natural width (density, fonts), so it measures all items again.
-      test.geometry.resize(299)
+      expect(overflowing()).toBe(true)
+      expect(inline()).not.toContain('Stateful')
+      // Content shrank again: everything fits inline once more.
+      test.width.value = 50
       await test.geometry.flush()
-      expect(measuredItems()).toBe(3)
+      expect(overflowing()).toBe(false)
+      expect(inline()).toEqual(['First', 'Stateful', 'Disabled'])
+      // Host narrowed: later items collapse while the first stays inline.
+      test.geometry.resize(100)
+      await test.geometry.flush()
+      expect(overflowing()).toBe(true)
+      expect(inline()).toEqual(['First'])
     }
     finally { test.wrapper.unmount() }
   })

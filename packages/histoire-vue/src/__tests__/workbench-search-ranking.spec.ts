@@ -9,8 +9,7 @@ import { createSearchFixture } from '../../../histoire/src/node/__tests__/utils/
 import { HistoireProvider } from '../provider/HistoireProvider.js'
 import { virtualViewport } from './fixtures/virtual-viewport.js'
 
-vi.mock('@histoire/vue/internal', () => import('../internal.js'))
-vi.mock('virtual:$histoire-config', () => ({ config: { theme: {} }, logos: {} }))
+vi.mock('@histoire/vue/internal', async () => (await import('./fixtures/virtual-modules.js')).histoireInternalModule())
 
 describe('workbench ranked result activation', () => {
   it.each([false, true])('reconciles later source results with explicit cursor intent %s', async (navigate) => {

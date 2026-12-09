@@ -2,6 +2,7 @@ import { createHistoireSessionWithAdapters } from '@histoire/sdk/internal'
 import { describe, expect, it, vi } from 'vitest'
 import { deferred, sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
 import { createHistoireContentController } from '../content/controller.js'
+import { connectedSession } from './fixtures/connected-session.js'
 
 describe('panel content request ownership', () => {
   it('retires pending preparation and reads no content after source disconnect or session disposal', async () => {
@@ -23,10 +24,7 @@ describe('panel content request ownership', () => {
     controller.close()
   })
   it('suppresses old reads and preparation after selection or revision changes', async () => {
-    const fixture = sourceFixture()
-    const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, fixture.adapters)
-    await session.connect()
-    await session.selection.select({ storyId: 'a:b', variantId: 'c' })
+    const { fixture, session } = await connectedSession()
     const delayed = deferred<string>()
     const publish = vi.fn()
     const read = vi.fn().mockReturnValueOnce(delayed.promise).mockResolvedValue('new')

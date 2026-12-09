@@ -5,6 +5,7 @@ import { h } from 'vue'
 import { deferred, sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
 import { HistoireExplorer } from '../components/explorer/HistoireExplorer.js'
 import { HistoireProvider } from '../provider/HistoireProvider.js'
+import { connectedSession } from './fixtures/connected-session.js'
 import { selectControl } from './fixtures/select.js'
 
 describe('shared Explorer composition', () => {
@@ -30,10 +31,7 @@ describe('shared Explorer composition', () => {
   })
 
   it('keeps current wrapper when newer docs selection supersedes a pending selection', async () => {
-    const fixture = sourceFixture()
-    const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, fixture.adapters)
-    await session.connect()
-    await session.selection.select({ storyId: 'a:b', variantId: 'c' })
+    const { fixture, session } = await connectedSession()
     const accepted = deferred<void>()
     const dispatch = fixture.request.getMockImplementation()!
     const wrapper = mount(HistoireProvider, { props: { session }, slots: { default: () => h(HistoireExplorer, { showNavigation: false, showSearch: false, showToolbar: false, showPanels: false }) } })
@@ -82,10 +80,7 @@ describe('shared Explorer composition', () => {
     }
   })
   it('leaves custom preview ownership to slot and visibility suppresses independent parts', async () => {
-    const fixture = sourceFixture()
-    const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, fixture.adapters)
-    await session.connect()
-    await session.selection.select({ storyId: 'a:b', variantId: 'c' })
+    const { fixture, session } = await connectedSession()
     const wrapper = mount(HistoireProvider, { props: { session }, slots: { default: () => h(HistoireExplorer, { showNavigation: false, showSearch: false, showToolbar: false, showPanels: false }, {
       preview: ({ session: explicit, snapshot }) => h('button', { onClick: () => explicit.settings.update({ colorScheme: 'dark' }) }, snapshot.selection.storyId),
     }) } })

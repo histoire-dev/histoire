@@ -10,7 +10,7 @@ import { sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/sess
 import { HistoireProvider } from '../provider/HistoireProvider.js'
 import { requestHistoireUiShow, requestHistoireUiToggle } from '../provider/shortcuts.js'
 
-vi.mock('@histoire/vue/internal', () => import('../internal.js'))
+vi.mock('@histoire/vue/internal', async () => (await import('./fixtures/virtual-modules.js')).histoireInternalModule())
 
 /** Mount the real visibility lifecycle, shell and registry, with native input controls. */
 async function visibilityFixture(dev: boolean) {

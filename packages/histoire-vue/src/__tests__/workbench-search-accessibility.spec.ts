@@ -8,8 +8,8 @@ import { sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/sess
 import { HistoireProvider } from '../provider/HistoireProvider.js'
 import { virtualViewport } from './fixtures/virtual-viewport.js'
 
-vi.mock('@histoire/vue/internal', () => import('../internal.js'))
-vi.mock('virtual:$histoire-config', () => ({ config: { theme: {} }, logos: {} }))
+vi.mock('@histoire/vue/internal', async () => (await import('./fixtures/virtual-modules.js')).histoireInternalModule())
+
 afterEach(() => vi.restoreAllMocks())
 
 /** Production search rows prove keyboard cursor, canonical selection, and commands stay distinct. */

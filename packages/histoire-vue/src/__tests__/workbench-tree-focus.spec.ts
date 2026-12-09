@@ -2,7 +2,7 @@ import type { HistoireTarget } from '@histoire/protocol'
 import { BuiltinIcon } from '@histoire/controls/vue'
 import { getHistoireTargetKey } from '@histoire/protocol'
 import { createHistoireSessionWithAdapters } from '@histoire/sdk/internal'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import StoriesPanel from '../../../histoire-app/src/app/components/panes/stories/StoriesPanel.vue'
@@ -13,7 +13,8 @@ import { deferred, sourceFixture } from '../../../histoire-sdk/src/__tests__/fix
 import { HistoireProvider } from '../provider/HistoireProvider.js'
 import { virtualViewport } from './fixtures/virtual-viewport.js'
 
-vi.mock('@histoire/vue/internal', () => import('../internal.js'))
+vi.mock('@histoire/vue/internal', async () => (await import('./fixtures/virtual-modules.js')).histoireInternalModule())
+
 vi.mock('virtual:$histoire-config', () => ({ config: { theme: { title: 'Stories' } }, logos: {} }))
 afterEach(() => vi.restoreAllMocks())
 
@@ -281,7 +282,7 @@ describe('production story tree keyboard focus', () => {
       await other.trigger('click')
       await current.trigger('click')
       await vi.waitFor(() => expect(owner.session.getSnapshot().selection).toEqual({ storyId: 'story-0', variantId: 'default' }))
-      await new Promise<void>(resolve => setTimeout(resolve, 0))
+      await flushPromises()
       expect(errors).toEqual([])
 
       const failure = new Error('Current selection')

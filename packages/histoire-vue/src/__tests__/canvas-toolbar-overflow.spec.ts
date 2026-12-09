@@ -4,7 +4,6 @@ import BasePopover from '../../../histoire-app/src/app/components/base/popover/B
 import { toolbarButton as button, toolbarFixture as fixture } from './fixtures/canvas-toolbar.js'
 import { resetScreenshotChannel, screenshotChannel as uiChannel } from './fixtures/screenshot-channel.js'
 
-vi.mock('virtual:$histoire-config', () => ({ config: { responsivePresets: [], backgroundPresets: [], theme: {} }, logos: {} }))
 vi.mock('../../../histoire-app/src/app/util/ui-channel.js', async () => {
   const { screenshotTransport } = await import('./fixtures/screenshot-channel.js')
   return screenshotTransport

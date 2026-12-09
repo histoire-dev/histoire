@@ -3,6 +3,7 @@ import { createDefaultHistoireSettings } from '@histoire/protocol'
 import { describe, expect, it, vi } from 'vitest'
 import { createEmbedControlsReplica } from '../../../histoire-app/src/embed/adapters/controls-replica.js'
 import { deferred } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
+import { resizeObserverFixture } from './fixtures/resize-observer.js'
 
 /**
  * Source-owned replica with delayed canonical acknowledgment and stale proxy mirror.
@@ -20,7 +21,7 @@ function replicaFixture(hasCustomControls?: boolean) {
   })
   const container = document.createElement('div')
   document.body.append(container)
-  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+  resizeObserverFixture()
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   const post = vi.fn()
   const changed = vi.fn()

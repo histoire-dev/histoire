@@ -6,9 +6,10 @@ import { layoutCanvasFrames, visibleCanvasFrames } from '../../../histoire-app/s
 import { clientToCanvas } from '../../../histoire-app/src/app/components/canvas/pan/usePanZoom.js'
 import { deferred } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
 import { canvasLifetimeFixture } from './fixtures/canvas-lifetime.js'
+import { replica } from './fixtures/frame-replica.js'
 
-const replica = vi.hoisted(() => ({ create: vi.fn() }))
-vi.mock('../../../histoire-app/src/app/components/canvas/frame-replica.js', () => ({ createCanvasReplicaSession: replica.create }))
+vi.mock('../../../histoire-app/src/app/components/canvas/frame-replica.js', async () => (await import('./fixtures/frame-replica.js')).frameReplicaModule())
+
 const lifetimeFixture = canvasLifetimeFixture.bind(null, replica.create)
 afterEach(async () => {
   window.localStorage.clear()

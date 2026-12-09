@@ -1,17 +1,15 @@
-import { createHistoireSessionWithAdapters } from '@histoire/sdk/internal'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref, shallowRef } from 'vue'
-import { deferred, sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
+import { deferred } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
 import { HistoirePreview, HistoireProvider, useHistoireSession, useHistoireSnapshot } from '../index.js'
 import { useHistoireContext } from '../provider/context.js'
+import { connectedSession } from './fixtures/connected-session.js'
+import { resizeObserverFixture } from './fixtures/resize-observer.js'
 
 /** Existing SDK fixture retains runtime ownership while Vue exercises its own lifecycle. */
 async function sessionFixture() {
-  const fixture = sourceFixture()
-  const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, fixture.adapters)
-  await session.connect()
-  await session.selection.select({ storyId: 'a:b', variantId: 'c' })
+  const { fixture, session } = await connectedSession()
   return { fixture, session }
 }
 
@@ -142,13 +140,7 @@ describe('native provider ownership', () => {
   it('measures provider container, disconnects observer, and owns local overlay target', async () => {
     const { session } = await sessionFixture()
     let context: ReturnType<typeof useHistoireContext> | undefined
-    let callback: ResizeObserverCallback | undefined
-    const disconnect = vi.fn()
-    vi.stubGlobal('ResizeObserver', class {
-      constructor(listener: ResizeObserverCallback) { callback = listener }
-      observe() {}
-      disconnect = disconnect
-    })
+    const resize = resizeObserverFixture()
     const Child = defineComponent({ setup() {
       context = useHistoireContext()
       return () => h('span', 'child')
@@ -156,10 +148,11 @@ describe('native provider ownership', () => {
     const wrapper = mount(HistoireProvider, { props: { session }, slots: { default: () => h(Child) } })
     await nextTick()
     expect(context!.overlay.value?.parentElement).toBe(context!.root.value)
-    callback!([{ target: context!.root.value!, contentRect: { width: 420, height: 240 } }] as ResizeObserverEntry[], {} as ResizeObserver)
+    resize.notifyObserver(0, [{ target: context!.root.value!, contentRect: { width: 420, height: 240 } }] as ResizeObserverEntry[])
     expect(context!.size.value).toEqual({ width: 420, height: 240 })
+    expect(resize.count()).toBe(1)
     wrapper.unmount()
-    expect(disconnect).toHaveBeenCalledOnce()
+    expect(resize.count()).toBe(0)
     vi.unstubAllGlobals()
     await session.dispose()
   })

@@ -142,11 +142,13 @@ it('static books go straight to manual, copy all and close with Done', async () 
 })
 
 it('unmount aborts obsolete plan ownership without cancelling server jobs', async () => {
+  vi.useFakeTimers()
   const { ready, wrapper, channel } = setup(cleanups)
   await ready()
   await wrapper.get('input[role="switch"]').setValue(true)
   wrapper.unmount()
-  await new Promise(resolve => setTimeout(resolve, 220))
+  // Cross the 200 ms replan debounce: a live owner would send a second plan request.
+  await vi.advanceTimersByTimeAsync(220)
   expect(channel.sent.filter(item => item.event.endsWith('-plan'))).toHaveLength(1)
   expect(channel.sent.some(item => item.event.endsWith('job-cancel'))).toBe(false)
   await nextTick()

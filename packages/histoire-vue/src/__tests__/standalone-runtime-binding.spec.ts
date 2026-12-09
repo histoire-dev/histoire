@@ -6,7 +6,6 @@ import { createStandaloneRuntimeBinding } from '../../../histoire-app/src/app/st
 import { createStandaloneRuntimeTests } from '../../../histoire-app/src/app/standalone/runtime-tests.js'
 import { deferred, sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
 
-vi.mock('virtual:$histoire-commands', () => ({ registeredCommands: [] }))
 vi.mock('virtual:$histoire-stories', () => ({ files: [{ component: {}, story: { id: 'a:b', title: 'First', variants: [{ id: 'c', title: 'One' }, { id: 'other', title: 'Other' }] } }], onUpdate: () => () => {} }))
 
 /** Root routes without a primary; two real sessions retain distinct mounted documents. */

@@ -8,6 +8,7 @@ import { ExplorerPanels } from '../components/explorer/ExplorerPanels.js'
 import { HistoireTests } from '../components/tests/HistoireTests.js'
 import { HistoireProvider } from '../provider/HistoireProvider.js'
 import { createHistoireTestsModel, provideHistoireTestsModel } from '../tests/model.js'
+import { connectedSession } from './fixtures/connected-session.js'
 import { testRows } from './fixtures/tests-panel.js'
 
 describe('standalone shared test collection', () => {
@@ -51,10 +52,7 @@ describe('standalone shared test collection', () => {
   })
 
   it('observes failed collection once and closes shared controller without automatic retry', async () => {
-    const fixture = sourceFixture()
-    const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, fixture.adapters)
-    await session.connect()
-    await session.selection.select({ storyId: 'a:b', variantId: 'c' })
+    const { fixture, session } = await connectedSession()
     const collect = vi.spyOn(session.tests, 'collect').mockRejectedValue(new Error('Collection failed'))
     const model = createHistoireTestsModel(session)
     const adapter = createStandaloneTests(session, model)
@@ -70,10 +68,7 @@ describe('standalone shared test collection', () => {
   })
 
   it('recollects an unchanged target after same-document readiness retires and returns', async () => {
-    const fixture = sourceFixture()
-    const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, fixture.adapters)
-    await session.connect()
-    await session.selection.select({ storyId: 'a:b', variantId: 'c' })
+    const { fixture, session } = await connectedSession()
     const collect = vi.spyOn(session.tests, 'collect').mockResolvedValue({ definitions: [{ id: 'run', name: 'Run', fullName: 'Run' }] })
     const model = createHistoireTestsModel(session)
     const adapter = createStandaloneTests(session, model)
@@ -96,10 +91,7 @@ describe('standalone shared test collection', () => {
 
 describe('standalone deferred test collection', () => {
   it('collects once the deferral runs, dropping deferrals of retired targets', async () => {
-    const fixture = sourceFixture()
-    const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, fixture.adapters)
-    await session.connect()
-    await session.selection.select({ storyId: 'a:b', variantId: 'c' })
+    const { fixture, session } = await connectedSession()
     const collect = vi.spyOn(session.tests, 'collect').mockResolvedValue({ definitions: [{ id: 'run', name: 'Run', fullName: 'Run' }] })
     const pending: Array<{ run: () => void, cancel: ReturnType<typeof vi.fn> }> = []
     const defer = (run: () => void) => {

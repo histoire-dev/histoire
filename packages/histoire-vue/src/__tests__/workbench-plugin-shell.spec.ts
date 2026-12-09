@@ -14,7 +14,7 @@ import { deferred } from '../../../histoire/src/node/__tests__/utils/mcp/deferre
 import { createTestWorkbenchHost, pluginEntry } from '../../../histoire/src/node/__tests__/utils/workbench-extensions.js'
 import { HistoireProvider } from '../provider/HistoireProvider.js'
 
-vi.mock('@histoire/vue/internal', () => import('../internal.js'))
+vi.mock('@histoire/vue/internal', async () => (await import('./fixtures/virtual-modules.js')).histoireInternalModule())
 
 const cleanups: (() => unknown)[] = []
 

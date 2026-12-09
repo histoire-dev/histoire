@@ -11,9 +11,10 @@ import { createCanvasStore } from '../../../histoire-app/src/app/stores/canvas.j
 import { sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
 import { canvasRuntimeFixture } from './fixtures/canvas-runtime.js'
 import { canvasStartupCoordinatorFixture } from './fixtures/canvas-startup-coordinator.js'
+import { replica } from './fixtures/frame-replica.js'
 
-const replica = vi.hoisted(() => ({ create: vi.fn() }))
-vi.mock('../../../histoire-app/src/app/components/canvas/frame-replica.js', () => ({ createCanvasReplicaSession: replica.create }))
+vi.mock('../../../histoire-app/src/app/components/canvas/frame-replica.js', async () => (await import('./fixtures/frame-replica.js')).frameReplicaModule())
+
 afterEach(() => {
   replica.create.mockReset()
   document.body.innerHTML = ''

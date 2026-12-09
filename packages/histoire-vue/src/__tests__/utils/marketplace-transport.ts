@@ -17,11 +17,11 @@ import { resizeObserverFixture } from '../fixtures/resize-observer.js'
 
 export { createMarketplaceTransport }
 
-/** Let Vue capture inputs, then cross the catalog's public 150 ms debounce boundary. */
+/** Let Vue capture inputs, then cross the catalog's public 150 ms debounce boundary (specs must use fake timers). */
 export async function flushCatalog(): Promise<void> {
+  if (!vi.isFakeTimers()) throw new Error('flushCatalog requires vi.useFakeTimers()')
   await nextTick()
-  if (vi.isFakeTimers()) await vi.advanceTimersByTimeAsync(150)
-  else await new Promise(resolve => setTimeout(resolve, 150))
+  await vi.advanceTimersByTimeAsync(150)
 }
 
 /** Isolate browser recovery receipts while retaining storage across fresh store owners. */

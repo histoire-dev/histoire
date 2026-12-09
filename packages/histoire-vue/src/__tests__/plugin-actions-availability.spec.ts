@@ -16,9 +16,9 @@ import { createTestWorkbenchHost, pluginEntry } from '../../../histoire/src/node
 import { HistoireProvider } from '../provider/HistoireProvider.js'
 import { virtualViewport } from './fixtures/virtual-viewport.js'
 
-vi.mock('@histoire/vue/internal', () => import('../internal.js'))
+vi.mock('@histoire/vue/internal', async () => (await import('./fixtures/virtual-modules.js')).histoireInternalModule())
+
 vi.mock('virtual:$histoire-commands', () => ({ registeredCommands: [{ id: 'node-backed', label: 'Node backed' }] }))
-vi.mock('virtual:$histoire-stories', () => ({ files: [], onUpdate: () => () => {} }))
 beforeEach(() => virtualViewport())
 afterEach(() => vi.restoreAllMocks())
 

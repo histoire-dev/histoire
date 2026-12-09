@@ -8,7 +8,7 @@ import { createShell, SHELL_STORAGE_KEY } from '../../../histoire-app/src/app/st
 import { sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
 import { HistoireProvider } from '../provider/HistoireProvider.js'
 
-vi.mock('@histoire/vue/internal', () => import('../internal.js'))
+vi.mock('@histoire/vue/internal', async () => (await import('./fixtures/virtual-modules.js')).histoireInternalModule())
 
 describe('home rail ownership', () => {
   it.each(['home', 'logo', 'external-logo'])('keeps pane state caller-owned through %s activation', async (action) => {

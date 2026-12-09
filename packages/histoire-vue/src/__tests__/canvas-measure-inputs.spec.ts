@@ -10,6 +10,7 @@ import { createCanvasStore } from '../../../histoire-app/src/app/stores/canvas.j
 import { MEASURE_REQUEST, MEASURE_RESULT } from '../../../histoire-shared/src/types/preview-message.js'
 import { createRuntimeFrameFixture, publishFrameMessage } from '../../../histoire/src/node/__tests__/utils/embed/runtime-frame.js'
 import { box, measureResult } from '../../../histoire/src/node/__tests__/utils/measurement.js'
+import { resizeObserverFixture } from './fixtures/resize-observer.js'
 
 /** Dispatch pointer-like input in JSDOM while preserving native currentTarget ownership. */
 function pointer(type: string, values: { pointerId: number, button: number, clientX: number, clientY: number }): Event {
@@ -20,12 +21,7 @@ function pointer(type: string, values: { pointerId: number, button: number, clie
 
 /** Real preview owner supplies measured document and shared pointer-pan path. */
 async function measureFixture(held = false) {
-  vi.stubGlobal('ResizeObserver', class {
-    /** Runtime fixture observes physical preview geometry only. */
-    observe = vi.fn()
-    /** Test teardown owns observer lifecycle. */
-    disconnect = vi.fn()
-  })
+  resizeObserverFixture()
   const fixture = await createRuntimeFrameFixture({ standalone: true, sourceBase: new URL('/book/', window.location.href).href })
   const iframe = fixture.container.querySelector('iframe')!
   publishFrameMessage(iframe, VARIANT_READY)

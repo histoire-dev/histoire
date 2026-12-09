@@ -10,9 +10,11 @@ import { createStandaloneNavigation } from '../../../histoire-app/src/app/standa
 import { createStandaloneSelection } from '../../../histoire-app/src/app/standalone/selection.js'
 import { sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
 import { HistoireProvider } from '../provider/HistoireProvider.js'
+import { connectedSession } from './fixtures/connected-session.js'
 import { virtualViewport } from './fixtures/virtual-viewport.js'
 
-vi.mock('@histoire/vue/internal', () => import('../internal.js'))
+vi.mock('@histoire/vue/internal', async () => (await import('./fixtures/virtual-modules.js')).histoireInternalModule())
+
 beforeEach(() => virtualViewport())
 afterEach(() => vi.restoreAllMocks())
 
@@ -42,10 +44,7 @@ describe('standalone workbench search and command integration', () => {
   })
 
   it('matches configured searchText aliases while retaining live command visibility', async () => {
-    const fixture = sourceFixture()
-    const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, fixture.adapters)
-    await session.connect()
-    await session.selection.select({ storyId: 'a:b', variantId: 'c' })
+    const { fixture, session } = await connectedSession()
     await session.mount(document.createElement('div'), { surface: 'preview' }).ready
     const commands = createStandaloneCommands(session, createRouter({ history: createMemoryHistory(), routes: [] }))
     const wrapper = mount(HistoireProvider, { props: { session }, slots: { default: () => h(SearchPanel, { commands }) } })
@@ -141,10 +140,7 @@ describe('standalone workbench search and command integration', () => {
   })
 
   it('updates actual registry visibility reactively and releases owned subscriptions once', async () => {
-    const fixture = sourceFixture()
-    const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, fixture.adapters)
-    await session.connect()
-    await session.selection.select({ storyId: 'a:b', variantId: 'c' })
+    const { fixture, session } = await connectedSession()
     await session.mount(document.createElement('div'), { surface: 'preview' }).ready
     const subscribe = session.subscribe
     const stops: ReturnType<typeof vi.fn>[] = []

@@ -6,14 +6,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import MarkdownPage from '../../../histoire-app/src/app/components/pages/markdown/MarkdownPage.vue'
 import { deferred, sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
+import { connectedSession } from './fixtures/connected-session.js'
 import { mountSourceDrawer } from './fixtures/source-drawer.js'
 
 /** Real session fixture owns source notifications; components keep their actual provider. */
 async function setup() {
-  const fixture = sourceFixture()
-  const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, fixture.adapters)
-  await session.connect()
-  await session.selection.select({ storyId: 'a:b', variantId: 'c' })
+  const { fixture, session } = await connectedSession()
   const preview = session.mount(document.createElement('div'), { surface: 'preview' })
   await preview.ready
   await session.state.get()

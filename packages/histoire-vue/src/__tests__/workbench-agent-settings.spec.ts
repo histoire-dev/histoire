@@ -1,11 +1,9 @@
 import type { UiAgentRegistry, UiAgentSettings, UiAgentsSnapshot } from '@histoire/shared'
 import { mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import AgentsSection from '../../../histoire-app/src/app/components/pages/settings/AgentsSection.vue'
 import { createAgentsStore, provideAgentsStore } from '../../../histoire-app/src/app/stores/agents.js'
-
-vi.mock('virtual:$histoire-config', () => ({ config: { theme: {} }, logos: {} }))
 
 /**
  * Server-like remote boundary holds or refuses commands without replacing store behavior.

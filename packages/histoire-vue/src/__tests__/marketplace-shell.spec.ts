@@ -1,6 +1,6 @@
 import type { ChangePlan, ChangeRequest, JobState } from '../../../histoire-shared/src/index.js'
 import { mount } from '@vue/test-utils'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import PluginTile from '../../../histoire-app/src/app/components/marketplace/shell/PluginTile.vue'
 import { createMarketplaceStore } from '../../../histoire-app/src/app/stores/marketplace.js'
@@ -12,7 +12,10 @@ import { flushCatalog } from './utils/marketplace-transport.js'
 
 const cleanups: (() => unknown)[] = []
 
+// Catalog search debounces for 150 ms; fake timers cross it without real waiting.
+beforeEach(() => vi.useFakeTimers())
 afterEach(async () => {
+  vi.useRealTimers()
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup()
   vi.unstubAllGlobals()
 })

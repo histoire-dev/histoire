@@ -10,7 +10,8 @@ import { createShell } from '../../../histoire-app/src/app/stores/shell.js'
 import { createShortcutRegistry, provideShortcutRegistry } from '../../../histoire-app/src/app/util/shortcuts.js'
 import { sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
 
-vi.mock('@histoire/vue/internal', () => import('../internal.js'))
+vi.mock('@histoire/vue/internal', async () => (await import('./fixtures/virtual-modules.js')).histoireInternalModule())
+
 vi.mock('@histoire/vue', () => import('../index.js'))
 
 describe('workbench UI context action', () => {

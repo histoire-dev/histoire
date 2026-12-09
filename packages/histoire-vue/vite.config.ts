@@ -28,6 +28,9 @@ export default defineConfig({
     globals: false,
     // Heavy jsdom workbench specs exceed the 5s default when packages run in parallel.
     testTimeout: 15_000,
-    setupFiles: [new URL('../../scripts/vitest-wait-for-timeout.ts', import.meta.url).pathname],
+    setupFiles: [
+      new URL('../../scripts/vitest-wait-for-timeout.ts', import.meta.url).pathname,
+      new URL('./src/__tests__/setup/virtual-modules.ts', import.meta.url).pathname,
+    ],
   },
 })

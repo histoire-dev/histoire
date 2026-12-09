@@ -1,17 +1,14 @@
 import { getHistoireTargetKey } from '@histoire/protocol'
-import { createHistoireSessionWithAdapters } from '@histoire/sdk/internal'
 import { describe, expect, it, vi } from 'vitest'
 import { reactive } from 'vue'
 import { createSearchFrameNavigation, getSearchFrameState } from '../../../histoire-app/src/app/components/panes/search/frame-navigation.js'
 import { createCanvasStore } from '../../../histoire-app/src/app/stores/canvas.js'
 import { sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
+import { connectedSession } from './fixtures/connected-session.js'
 
 describe('workbench Search frame navigation', () => {
   it('reveals matching frames in catalog order without mutating canonical runtime or frame selection', async () => {
-    const fixture = sourceFixture()
-    const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, fixture.adapters)
-    await session.connect()
-    await session.selection.select({ storyId: 'a:b', variantId: 'c' })
+    const { fixture, session } = await connectedSession()
     const collected = session.getSnapshot().catalog.stories[0]
     const story = { ...collected, variants: ['c', 'd', 'e'].map(id => ({ ...collected.variants[0], id, title: id })) }
     const key = (variantId: string) => getHistoireTargetKey({ storyId: story.id, variantId })

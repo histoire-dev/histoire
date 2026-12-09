@@ -4,13 +4,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readCanvasPreferences } from '../../../histoire-app/src/app/stores/canvas-preferences.js'
 import { memoryStorage } from '../../../histoire/src/node/__tests__/utils/settings-storage.js'
 import { canvasPluginFixture } from './fixtures/canvas-plugins.js'
+import { replica } from './fixtures/frame-replica.js'
 import { pointer } from './fixtures/pointer.js'
+
+vi.mock('../../../histoire-app/src/app/components/canvas/frame-replica.js', async () => (await import('./fixtures/frame-replica.js')).frameReplicaModule())
 
 /** Pointer position inside the canvas. */
 const inside = { clientX: 5, clientY: 5 }
 
-const replica = vi.hoisted(() => ({ create: vi.fn() }))
-vi.mock('../../../histoire-app/src/app/components/canvas/frame-replica.js', () => ({ createCanvasReplicaSession: replica.create }))
 afterEach(() => {
   replica.create.mockReset()
   window.localStorage.clear()

@@ -3,10 +3,11 @@ import type { PointerFields } from './fixtures/pointer.js'
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { canvasPluginFixture } from './fixtures/canvas-plugins.js'
+import { replica } from './fixtures/frame-replica.js'
 import { pointer } from './fixtures/pointer.js'
 
-const replica = vi.hoisted(() => ({ create: vi.fn() }))
-vi.mock('../../../histoire-app/src/app/components/canvas/frame-replica.js', () => ({ createCanvasReplicaSession: replica.create }))
+vi.mock('../../../histoire-app/src/app/components/canvas/frame-replica.js', async () => (await import('./fixtures/frame-replica.js')).frameReplicaModule())
+
 afterEach(() => {
   replica.create.mockReset()
   window.localStorage.clear()

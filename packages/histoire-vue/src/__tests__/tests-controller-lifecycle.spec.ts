@@ -1,15 +1,11 @@
 import { HistoireSdkError } from '@histoire/protocol'
-import { createHistoireSessionWithAdapters } from '@histoire/sdk/internal'
 import { describe, expect, it, vi } from 'vitest'
-import { sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
 import { createHistoireTestsController } from '../tests/controller.js'
+import { connectedSession } from './fixtures/connected-session.js'
 
 describe('test controller cancellation ownership', () => {
   it('keeps retirement idle when cancellation synchronously invalidates preview readiness', async () => {
-    const fixture = sourceFixture()
-    const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, fixture.adapters)
-    await session.connect()
-    await session.selection.select({ storyId: 'a:b', variantId: 'c' })
+    const { fixture, session } = await connectedSession()
     const preview = session.mount(document.createElement('div'), { surface: 'preview' })
     await preview.ready
     vi.spyOn(session.tests, 'run').mockImplementation(options => new Promise((_resolve, reject) => {

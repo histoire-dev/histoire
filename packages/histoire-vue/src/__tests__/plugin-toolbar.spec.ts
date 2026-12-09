@@ -17,8 +17,6 @@ import { sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/sess
 import { createTestWorkbenchHost, pluginEntry } from '../../../histoire/src/node/__tests__/utils/workbench-extensions.js'
 import { toolbarGeometry } from './fixtures/toolbar-geometry.js'
 
-vi.mock('virtual:$histoire-config', () => ({ config: { responsivePresets: [], backgroundPresets: [], theme: {} }, logos: {} }))
-
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()

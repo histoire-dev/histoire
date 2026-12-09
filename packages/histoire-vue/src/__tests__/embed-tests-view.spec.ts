@@ -1,14 +1,11 @@
-import { createHistoireSessionWithAdapters } from '@histoire/sdk/internal'
+import { flushPromises } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { createEmbedTestsView } from '../../../histoire-app/src/embed/adapters/tests-view.js'
-import { sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
+import { connectedSession } from './fixtures/connected-session.js'
 
 describe('embedded tests view', () => {
   it('collects definitions for ready canvas and stops when view closes', async () => {
-    const fixture = sourceFixture()
-    const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, fixture.adapters)
-    await session.connect()
-    await session.selection.select({ storyId: 'a:b', variantId: 'c' })
+    const { fixture, session } = await connectedSession()
     const collect = vi.spyOn(session.tests, 'collect').mockResolvedValue({ definitions: [] })
     const run = vi.spyOn(session.tests, 'run')
     const container = document.createElement('div')
@@ -21,7 +18,7 @@ describe('embedded tests view', () => {
       view.close()
       for (const listener of fixture.frameListeners) listener({ type: 'runtime', ...fixture.owner(), runtime: { ...fixture.runtime(), status: 'mounting' } })
       fixture.ready()
-      await Promise.resolve()
+      await flushPromises()
       expect(collect).toHaveBeenCalledOnce()
     }
     finally {

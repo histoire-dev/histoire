@@ -13,9 +13,6 @@ import { createStandaloneSelection } from '../../../histoire-app/src/app/standal
 import { createShell, SHELL_STORAGE_KEY } from '../../../histoire-app/src/app/stores/shell.js'
 import { deferred, sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
 
-vi.mock('virtual:$histoire-commands', () => ({ registeredCommands: [] }))
-vi.mock('virtual:$histoire-stories', () => ({ files: [], onUpdate: () => () => {} }))
-
 describe('narrow workbench Search dismissal', () => {
   it.each(['complete', 'docs-only', 'docs-only-primary', 'docs-only-primary-failure', 'superseded', 'superseded-error', 'query-revisited', 'source-replaced', 'owned-error', 'selection-error'])('applies Docs tab/anchor before dismissal and keeps %s activation ownership', async (activation) => {
     const docsOnly = activation.startsWith('docs-only')

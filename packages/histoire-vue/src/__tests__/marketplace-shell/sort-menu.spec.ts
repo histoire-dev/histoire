@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { createMarketplaceClient } from '../../../../histoire-app/src/app/util/marketplace-client.js'
 import { flushMicrotasks } from '../../../../histoire/src/node/__tests__/utils/flush.js'
@@ -6,7 +6,10 @@ import { flushCatalog } from '../utils/marketplace-transport.js'
 import { setup } from './fixture.js'
 
 const cleanups: (() => unknown)[] = []
+// Catalog search debounces for 150 ms; fake timers cross it without real waiting.
+beforeEach(() => vi.useFakeTimers())
 afterEach(async () => {
+  vi.useRealTimers()
   for (const dispose of cleanups.splice(0).reverse()) await dispose()
   vi.unstubAllGlobals()
 })
