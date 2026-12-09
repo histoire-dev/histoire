@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
 import { highlight } from '../highlight'
+import DemoIcon from './DemoIcon.vue'
 
 /** The three formats of the embed dialog. */
 const formats = {
@@ -40,7 +41,7 @@ onBeforeUnmount(() => clearTimeout(timer))
     <div class="code">
       <pre><code v-html="highlight(formats[tab])" /></pre>
       <button class="copy" type="button" @click="copy">
-        {{ label }}
+        <DemoIcon :icon="label === 'Copied' ? 'checkmark' : 'copy'" :size="12" />{{ label }}
       </button>
     </div>
   </div>
@@ -53,7 +54,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 .tabs .on { background: var(--h-surface); color: var(--h-text); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
 pre { --hl-tag: #6ee7b7; --hl-str: #fbbf24; --hl-kw: #a78bfa; --hl-attr: #93c5fd; margin: 0; padding: 12px 64px 12px 12px; min-height: 190px; overflow: auto; white-space: pre-wrap; word-break: break-all; border-radius: 10px; background: rgb(14 15 18); color: rgb(209 213 219); font: 11.5px/1.6 var(--h-mono); }
 .code { position: relative; margin-top: 12px; }
-.copy { position: absolute; top: 8px; right: 8px; height: 24px; padding: 0 10px; border: 1px solid rgb(255 255 255 / .14); border-radius: 6px; background: rgb(255 255 255 / .06); color: rgb(209 213 219); font: 600 11px var(--h-sans); cursor: pointer; }
+.copy { display: inline-flex; align-items: center; gap: 5px; position: absolute; top: 8px; right: 8px; height: 24px; padding: 0 10px; border: 1px solid rgb(255 255 255 / .14); border-radius: 6px; background: rgb(255 255 255 / .06); color: rgb(209 213 219); font: 600 11px var(--h-sans); cursor: pointer; }
 .copy:hover { background: rgb(255 255 255 / .12); }
 code { padding: 0; background: none; color: inherit; font: inherit; }
 </style>

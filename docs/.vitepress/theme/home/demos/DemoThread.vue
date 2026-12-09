@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
+import HstPulsatingDisc from '../../../../../packages/histoire-controls/src/components/HstPulsatingDisc.vue'
 import { useOnceVisible } from '../useOnceVisible'
+import DemoIcon from './DemoIcon.vue'
 
 /** Prompt typed into the composer, then answered by the agent. */
 const prompt = 'Make the primary button rounder'
@@ -29,7 +31,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   <div ref="root" class="demo">
     <div class="target">
       <span class="cmp" :class="{ round: step === 'applied' }">Click me</span>
-      <i class="pin">✦</i>
+      <i class="pin"><DemoIcon icon="chat" :size="12" /></i>
     </div>
     <div class="thread">
       <p class="crumb">
@@ -43,7 +45,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
           {{ prompt }}
         </p>
         <p v-if="step === 'sent'" class="agent muted">
-          Agent is reading BaseButton.vue…
+          <HstPulsatingDisc :size="12" immediate />Agent is reading BaseButton.vue
         </p>
         <div v-else class="agent">
           <b>Plan</b> Raise <code>border-radius</code> to 999px in BaseButton.vue.
@@ -68,7 +70,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 @keyframes blink { 50% { opacity: 0; } }
 .me { margin: 0 0 8px; padding: 6px 10px; border-radius: 8px; background: var(--h-chip); color: var(--h-text); }
 .agent { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--h-accent-soft); color: var(--h-accent-text); }
-.agent.muted { background: none; color: var(--h-muted); padding: 0 4px; }
+.agent.muted { display: flex; align-items: center; gap: 8px; background: none; color: var(--h-muted); padding: 0 4px; }
 .agent code { padding: 0 4px; border-radius: 3px; background: var(--h-chip); font-size: 11px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
 button { height: 26px; padding: 0 10px; border-radius: 7px; font: 600 11px var(--h-sans); cursor: pointer; }

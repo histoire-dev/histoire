@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import DemoIcon from './DemoIcon.vue'
 
 /** Stories and docs pages of the sample book. */
 const items = [
@@ -33,10 +34,10 @@ function parts(title: string) {
 
 <template>
   <div class="demo">
-    <label class="field"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg><input v-model="query" placeholder="Search stories and docs" aria-label="Search"><kbd>{{ shortcut }}</kbd></label>
+    <label class="field"><DemoIcon icon="search" :size="16" /><input v-model="query" placeholder="Search stories and docs" aria-label="Search"><kbd>{{ shortcut }}</kbd></label>
     <ul>
       <li v-for="r in results" :key="r.title">
-        <span>{{ parts(r.title)[0] }}<mark>{{ parts(r.title)[1] }}</mark>{{ parts(r.title)[2] }}</span><em>{{ r.kind }}</em>
+        <DemoIcon :icon="r.kind === 'docs' ? 'document' : 'cube'" :size="16" class="kind" /><span class="name">{{ parts(r.title)[0] }}<mark>{{ parts(r.title)[1] }}</mark>{{ parts(r.title)[2] }}</span><em>{{ r.kind }}</em>
       </li>
       <li v-if="!results.length" class="none">
         No matches
@@ -51,9 +52,10 @@ function parts(title: string) {
 input { flex: 1; min-width: 0; border: 0; background: none; color: var(--h-text); font: 13px var(--h-sans); outline: 0; }
 kbd { padding: 1px 6px; border: 1px solid var(--h-border); border-radius: 5px; font: 10px var(--h-mono); }
 ul { margin: 12px 0 0; padding: 0; list-style: none; }
-li { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 8px; color: var(--h-text); font-size: 13px; }
+li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; color: var(--h-text); font-size: 13px; }
 li:first-child { background: var(--h-chip); }
 mark { background: var(--h-accent-soft); color: var(--h-accent-text); border-radius: 2px; }
+.kind { color: var(--h-muted); } .name { flex: 1; }
 em { font: 11px var(--h-mono); font-style: normal; color: var(--h-muted); }
 .none { color: var(--h-muted); }
 </style>

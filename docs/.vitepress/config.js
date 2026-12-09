@@ -10,6 +10,7 @@ module.exports = {
         { find: /^@histoire\/sdk$/, replacement: path.resolve(__dirname, '../../packages/histoire-sdk/src/index.ts') },
         { find: /^@histoire\/sdk\/internal$/, replacement: path.resolve(__dirname, '../../packages/histoire-sdk/src/internal.ts') },
         { find: /^@histoire\/protocol$/, replacement: path.resolve(__dirname, '../../packages/histoire-protocol/src/index.ts') },
+        { find: /^@histoire\/shared\/loading-delay$/, replacement: path.resolve(__dirname, '../../packages/histoire-shared/src/loading-delay.ts') },
         { find: /^@histoire\/vue$/, replacement: path.resolve(__dirname, '../../packages/histoire-vue/src/index.ts') },
         { find: /^@histoire\/vue\/style\.css$/, replacement: path.resolve(__dirname, '../../packages/histoire-vue/src/styles/style.css') },
       ],

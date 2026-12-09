@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
+import HstPulsatingDisc from '../../../../../packages/histoire-controls/src/components/HstPulsatingDisc.vue'
 import { useOnceVisible } from '../useOnceVisible'
+import DemoIcon from './DemoIcon.vue'
 
 /** Test cases of the sample story, run in order with one scripted failure. */
 const cases = [
@@ -50,10 +52,8 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
     </div>
     <ul>
       <li v-for="(c, i) in cases" :key="c.name" :class="states[i]">
-        <i class="mark">
-          <svg v-if="states[i] === 'pass'" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 6.5l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          <svg v-else-if="states[i] === 'fail'" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
-        </i>{{ c.name }}
+        <HstPulsatingDisc v-if="states[i] === 'running'" immediate />
+        <DemoIcon v-else :icon="states[i] === 'pass' ? 'checkmark-filled' : states[i] === 'fail' ? 'error-filled' : 'subtract'" />{{ c.name }}
       </li>
     </ul>
     <p v-if="states[2] === 'fail'" class="err">
@@ -73,10 +73,6 @@ ul { margin: 0; padding: 0; list-style: none; }
 li { display: flex; align-items: center; gap: 10px; padding: 6px 0; min-width: 0; color: var(--h-muted); }
 li.running { color: var(--h-text); }
 li.pass { color: var(--h-body); } li.fail { color: var(--h-danger); }
-.mark { display: grid; flex: none; place-items: center; width: 16px; height: 16px; border: 1.5px solid var(--h-border); border-radius: 50%; font-style: normal; }
-.running .mark { border-color: var(--h-accent); border-top-color: transparent; animation: spin .7s linear infinite; }
-.pass .mark { border-color: var(--h-accent); background: var(--h-accent); color: var(--h-on-accent); }
-.fail .mark { border-color: var(--h-danger); background: var(--h-danger); color: #fff; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.pass svg { color: var(--h-accent); } .fail svg { color: var(--h-danger); }
 .err { margin: 8px 0 0; overflow-wrap: anywhere; padding: 8px 10px; border-radius: 8px; background: rgb(239 68 68 / .1); color: var(--h-danger); font: 11px var(--h-mono); }
 </style>

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
-import brands from '../../../../../packages/histoire-shared/src/icons/brand-icons.json'
-import carbon from '../../../../../packages/histoire-shared/src/icons/carbon-icons.json'
+import DemoIcon from './DemoIcon.vue'
 
 /** Official plugins offered by the sample marketplace; `icon` is the glyph name from each plugin's own metadata. */
 const plugins = [
@@ -11,19 +10,6 @@ const plugins = [
   { name: 'Percy', pkg: '@histoire/plugin-percy', icon: 'logo-percy', note: 'Snapshots for static builds' },
 ]
 
-/** Glyph collections the workbench itself ships (brand logos are 24 units, Carbon glyphs 32). */
-const brandIcons = brands as Record<string, { body: string }>
-const carbonIcons = carbon.icons as Record<string, { body: string }>
-
-/**
- * Resolves a plugin icon name to its SVG body and size, like the workbench does.
- * @param name Icon name from the plugin metadata
- */
-function iconOf(name: string) {
-  const brand = brandIcons[name]
-  if (brand) return { body: brand.body, size: 24 }
-  return { body: carbonIcons[name]?.body ?? '', size: carbon.width }
-}
 /** Install state per plugin: idle, installing, installed. */
 const state = ref<('idle' | 'busy' | 'done')[]>(plugins.map(() => 'idle'))
 
@@ -45,7 +31,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
     </p>
     <ul>
       <li v-for="(p, i) in plugins" :key="p.pkg">
-        <span class="icon"><svg :viewBox="`0 0 ${iconOf(p.icon).size} ${iconOf(p.icon).size}`" width="18" height="18" aria-hidden="true" v-html="iconOf(p.icon).body" /></span>
+        <span class="icon"><DemoIcon :icon="p.icon" :size="18" /></span>
         <span class="txt"><b>{{ p.name }}</b><small>{{ p.note }}</small></span>
         <button :class="state[i]" :disabled="state[i] !== 'idle'" @click="install(i)">
           {{ state[i] === 'idle' ? 'Install' : state[i] === 'busy' ? 'Installing…' : 'Installed' }}
