@@ -33,7 +33,8 @@ export async function ensureBrowserTestDepsInstalled(root: string) {
   const manager = await detectPackageManager(root, 'auto').catch(() => undefined)
   const command = packageCommandArgs(manager ?? { name: 'pnpm', workspaceRoot: false })
   const install = displayCommand([...command, ...packages])
-  throw new HistoireSdkError('DEPENDENCY_MISSING', `Install browser test dependencies in your project.\n${install}`)
+  // Terminal failures retain only the first line. Keep the recovery command visible.
+  throw new HistoireSdkError('DEPENDENCY_MISSING', `Install browser test dependencies with ${install}`)
 }
 
 /** Ignore Histoire's own dependencies exposed by package manager bin shims. */
