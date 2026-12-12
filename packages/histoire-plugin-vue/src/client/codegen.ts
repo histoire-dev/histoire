@@ -6,8 +6,10 @@ import { createAutoBuildingObject, indent, serializeJs, voidElements } from '@hi
 import { camelCase, pascalCase } from 'change-case'
 import { Text, vModelCheckbox, vModelDynamic, vModelRadio, vModelSelect, vModelText } from 'vue'
 
+import { slotState } from './app/slot-state.js'
+
 export async function generateSourceCode(variant: Variant) {
-  const vnode = variant.slots().default?.({ state: variant.state ?? {} }) ?? []
+  const vnode = variant.slots().default?.({ state: slotState(variant, variant.state ?? {}) }) ?? []
   const list = Array.isArray(vnode) ? vnode : [vnode]
   const lines: string[] = []
   for (const n in list) {

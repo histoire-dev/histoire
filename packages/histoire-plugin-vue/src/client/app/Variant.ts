@@ -4,6 +4,7 @@ import { applyState } from '@histoire/shared'
 import { computed, defineComponent, getCurrentInstance, inject, onBeforeUnmount, useAttrs } from 'vue'
 import { syncVariantAutoProps } from './auto-props.js'
 import { useRenderContext } from './render-context.js'
+import { registerSlotState, slotState } from './slot-state.js'
 import { applyStateToBindings, syncStateBundledAndExternal, toRawDeep } from './util.js'
 
 // const logLocation = location.href.includes('__sandbox') ? '[Sandbox]' : '[Host]'
@@ -72,9 +73,9 @@ export default defineComponent({
       renderStateSync?.stop()
     })
 
+    let initialState: Record<string, unknown>
     if (renderContext?.mode !== 'render' && typeof props.initState === 'function' && mountVariant.value) {
-      const state = await props.initState()
-      applyState(mountVariant.value.state, toRawDeep(state))
+      initialState = await props.initState()
     }
 
     if (renderContext?.mode !== 'render' && mountVariant.value && implicitState) {
@@ -82,6 +83,11 @@ export default defineComponent({
       // snapshot of story-level exposed/setup/data state so detected controls
       // and props are collected deterministically for every variant.
       applyState(mountVariant.value.state, toRawDeep(implicitState()))
+    }
+
+    if (initialState) {
+      registerSlotState(mountVariant.value, initialState, implicitState?.() ?? {})
+      applyState(mountVariant.value.state, toRawDeep(initialState), true)
     }
 
     function updateVariant(variant: Variant) {
@@ -127,7 +133,7 @@ export default defineComponent({
     function renderVariantSlot(variant: Variant) {
       if (renderContext.slotName === 'controls') {
         return vm.proxy.$slots.controls?.({
-          state: renderContext.externalState,
+          state: slotState(variant, renderContext.externalState),
         }) ?? null
       }
 
@@ -136,7 +142,7 @@ export default defineComponent({
       }
 
       const vnodes = vm.proxy.$slots.default?.({
-        state: renderContext.externalState,
+        state: slotState(variant, renderContext.externalState),
       }) ?? null
 
       if (vnodes && !variant.autoPropsDisabled) {
@@ -157,7 +163,7 @@ export default defineComponent({
       }
 
       const vnodes = vm.proxy.$slots.default?.({
-        state: variant.state,
+        state: slotState(variant, variant.state),
       }) ?? null
 
       if (vnodes) {

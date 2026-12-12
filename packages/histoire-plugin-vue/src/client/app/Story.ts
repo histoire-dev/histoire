@@ -3,6 +3,7 @@ import type { PropType, VNode } from 'vue'
 import { omitInheritStoryProps } from '@histoire/shared'
 import { cloneVNode, computed, defineComponent, getCurrentInstance, h, isReadonly, isRef, provide, reactive, renderSlot, useAttrs } from 'vue'
 import { useRenderContext } from './render-context.js'
+import { slotState } from './slot-state.js'
 import Variant from './Variant'
 
 /** Vue sets this flag on component instances and values explicitly kept raw. */
@@ -190,7 +191,7 @@ export default defineComponent({
       renderContext.nextVariantIndex.value = 0
 
       const slotProps = {
-        state: renderContext.externalState,
+        state: slotState(renderContext.currentVariant, renderContext.externalState),
       }
 
       const children = []
