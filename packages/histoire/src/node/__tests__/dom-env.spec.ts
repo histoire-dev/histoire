@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { Blob as NodeBlob } from 'node:buffer'
+import { Buffer, Blob as NodeBlob } from 'node:buffer'
 import { expect, it, vi } from 'vitest'
 import { createDomEnv } from '../dom/env.js'
 
@@ -182,4 +182,14 @@ it('provides an in-memory IndexedDB for each collection window', async () => {
     env.destroy()
   }
   expect('indexedDB' in globalThis).toBe(false)
+})
+
+it('recognizes typed array backing stores in browser buffer libraries during collection', () => {
+  const env = createDomEnv()
+  try {
+    for (const bytes of [new Uint8Array([42]), Buffer.from([42])]) {
+      expect(bytes.subarray(0).buffer).toBeInstanceOf(ArrayBuffer)
+    }
+  }
+  finally { env.destroy() }
 })

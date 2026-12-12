@@ -166,7 +166,6 @@ const LIVING_KEYS = [
   'Headers',
   'AbortController',
   'AbortSignal',
-  'ArrayBuffer',
 
   // not specified in docs, but is available
   'Image',
