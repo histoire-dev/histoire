@@ -19,11 +19,10 @@ export default {
 
     const content = `<script${isTs ? ' lang="ts"' : ''}>
   ${isTs
-    ? `import type { Hst } from '@histoire/plugin-svelte'\n  
-  `
+    ? `import type { Hst as HistoireComponents } from '@histoire/plugin-svelte'\n  `
     : ''}import ${componentName} from './${component}'
 
-  export let Hst${isTs ? ': Hst' : ''}
+  export let Hst${isTs ? ': HistoireComponents' : ''}
 </script>
   
 <Hst.Story>

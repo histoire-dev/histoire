@@ -2,7 +2,7 @@ import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createHistoireProject } from 'histoire/node'
 import { describe, expect, it } from 'vitest'
-import { launchEmbedBrowser } from '../../utils/embed/browser.js'
+import { launchEmbedBrowser, STANDALONE_SELECTED_FRAME } from '../../utils/embed/browser.js'
 import { createEmbedHosts } from '../../utils/embed/hosts.js'
 import { mountPreview } from '../../utils/embed/mount-preview.js'
 import { createMcpFrameworkProject } from '../../utils/mcp/framework-project.js'
@@ -41,4 +41,47 @@ describe('isolated Svelte preview engine', () => {
       await fixture.close()
     }
   })
+})
+
+it('keeps Svelte 5 checkbox edits in sync across controls and canvas in a built book', async () => {
+  const fixture = await createMcpFrameworkProject('svelte5')
+  const browser = await launchEmbedBrowser()
+  let project: Awaited<ReturnType<typeof createHistoireProject>> | undefined
+  try {
+    await writeFile(join(fixture.root, 'Conformance.story.svelte'), `<script lang="ts">
+      import type { Hst as HistoireComponents } from '@histoire/plugin-svelte'
+      export let Hst: HistoireComponents
+      let disabled = false
+    </script>
+    <Hst.Story id="save">
+      <Hst.Variant id="ready" title="Ready">
+        <button {disabled}>Save</button>
+        <input type="checkbox" bind:checked={disabled} />
+        <svelte:fragment slot="controls">
+          <Hst.Checkbox title="Disabled" bind:value={disabled} />
+        </svelte:fragment>
+      </Hst.Variant>
+    </Hst.Story>`)
+    project = await createHistoireProject({ root: fixture.root })
+    await project.build()
+    const server = await project.preview({ host: '127.0.0.1', port: 0 })
+    await server.ready
+    const page = await browser.newPage({ viewport: { width: 1500, height: 940 } })
+    await page.goto(new URL('story/save?variantId=ready', server.url).href)
+    const canvas = page.frameLocator(STANDALONE_SELECTED_FRAME)
+    const button = canvas.getByRole('button', { name: 'Save' })
+    const control = page.frameLocator('iframe[title="Histoire custom controls"]').getByRole('checkbox', { name: 'Disabled' })
+    expect(await button.isEnabled({ timeout: 10000 })).toBe(true)
+    await control.click({ timeout: 10000 })
+    await expect.poll(() => button.isDisabled()).toBe(true)
+    expect(await control.isChecked()).toBe(true)
+    await canvas.getByRole('checkbox').uncheck()
+    await expect.poll(() => control.isChecked()).toBe(false)
+    expect(await button.isEnabled()).toBe(true)
+  }
+  finally {
+    await project?.close()
+    await browser.close()
+    await fixture.close()
+  }
 })

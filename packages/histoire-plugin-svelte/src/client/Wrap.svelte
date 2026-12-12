@@ -47,7 +47,7 @@ onMount(() => {
       }
 
       return _h(controlComponent, {
-        modelValue: value,
+        modelValue: state.value,
         ...state.attrs,
         ...finalListeners,
         key: 'component',

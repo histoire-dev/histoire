@@ -7,6 +7,7 @@ import generateStoryCommand from './commands/generate-story.server.js'
 import { isolateSvelteKit } from './util/kit.js'
 import { listComponentFiles } from './util/list-components.js'
 import { disableStoryComponentHmr } from './util/story-hmr.js'
+import { svelteStoryState } from './util/story-state.js'
 
 /**
  * Svelte entry points that must resolve to a single copy: the runtime keeps
@@ -62,6 +63,7 @@ export function HstSvelte(): Plugin {
             ...(base ? { base } : {}),
             plugins: [
               disableStoryComponentHmr(),
+              svelteStoryState(context?.root ?? process.cwd()),
               isolateSvelteKit(),
             ],
             resolve: {

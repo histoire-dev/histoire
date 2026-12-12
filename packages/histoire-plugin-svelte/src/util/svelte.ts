@@ -85,7 +85,11 @@ export async function mountSvelteComponent(
   }
 }
 
+/** Read compiled Svelte 5 story accessors or Svelte 4 runtime hooks. */
 export function getLegacyStateApi(app: any): LegacyStateApi | null {
+  if (app?.__histoireState) {
+    return app.__histoireState
+  }
   if (typeof app?.$capture_state !== 'function' || typeof app?.$inject_state !== 'function') {
     return null
   }
@@ -134,10 +138,9 @@ export function createWrappedComponent(Wrap: any, controlComponent: any) {
       })
     }
 
-    return Wrap(anchorOrOptions, {
-      ...props,
-      controlComponent,
-    })
+    // Svelte 5 implements bind:value using a getter/setter pair. Spreading
+    // props would replace it with a snapshot and disconnect the parent.
+    return Wrap(anchorOrOptions, Object.defineProperties({ controlComponent }, Object.getOwnPropertyDescriptors(props ?? {})))
   }
 
   if (Wrap?.element) {

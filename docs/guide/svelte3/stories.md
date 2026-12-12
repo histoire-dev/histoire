@@ -55,8 +55,8 @@ To get typings for the `Hst` prop, you can import the `Hst` type from `@histoire
 
 ```svelte [Meow.story.svelte]
 <script lang="ts">
-  import type { Hst } from '@histoire/plugin-svelte'
-  export let Hst: Hst
+  import type { Hst as HistoireComponents } from '@histoire/plugin-svelte'
+  export let Hst: HistoireComponents
 </script>
 
 <Hst.Story> <!-- Typed! -->
