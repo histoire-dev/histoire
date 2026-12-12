@@ -9,6 +9,7 @@ import { createNuxtFetch } from './fetch.js'
 import { createNuxtSetupContext } from './nuxt-context.js'
 import { assertStoryAppHooks, initializeNuxtPreviewLifecycle } from './nuxt-lifecycle.js'
 import { releaseRouterLink, selectStoryPlugins } from './plugins.js'
+import { adaptRouterLink } from './router-link.js'
 import { createUiAppWrapper } from './ui-app.js'
 
 /** A real Histoire Vue app gets its own Nuxt payload and plugin lifecycle. */
@@ -104,6 +105,7 @@ export async function setupNuxtApp(publicConfig: PublicRuntimeConfig, setupApi?:
     }, () => setupContext.setup(nuxt, async () => {
       releaseRouterLink(setupApi.app)
       await applyPlugins(nuxt, selectStoryPlugins(plugins, __HST_COLLECT__))
+      adaptRouterLink(setupApi.app)
       await nuxt.callHook('app:created', setupApi.app)
     }), stage => setupContext.setup(nuxt, () => originalRun(() => nuxt.callHook(stage, setupApi.app))))
   }

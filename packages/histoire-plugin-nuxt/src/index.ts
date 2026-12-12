@@ -217,7 +217,6 @@ async function useNuxtViteConfig(root: string, { buildDir, excludePlugins }: Nux
   const runtimeDir = fileURLToPath(new URL('../runtime', import.meta.url))
   nuxt.options.build.templates.push(
     { src: join(runtimeDir, 'composables.mjs'), filename: 'histoire/composables.mjs' },
-    { src: join(runtimeDir, 'components.mjs'), filename: 'histoire/components.mjs' },
   )
 
   nuxt.hook('app:resolve', (app) => {
@@ -251,16 +250,11 @@ async function useNuxtViteConfig(root: string, { buildDir, excludePlugins }: Nux
       let captured = false
       nuxt.hook('modules:done', () => {
         integrations.colorMode = hasNuxtModule('@nuxtjs/color-mode', nuxt)
-        const hasUi = hasNuxtModule('@nuxt/ui', nuxt)
-        nuxt.hook('components:extend', (components) => {
-          if (hasUi) integrations.uiApp = findUiAppComponent(components, (nuxt.options as { ui?: { prefix?: string } }).ui?.prefix)
-          for (const name of ['NuxtLink']) {
-            Object.assign(components.find(c => c.pascalName === name) || {}, {
-              export: name,
-              filePath: '#build/histoire/components.mjs',
-            })
-          }
-        })
+        if (hasNuxtModule('@nuxt/ui', nuxt)) {
+          nuxt.hook('components:extend', (components) => {
+            integrations.uiApp = findUiAppComponent(components, (nuxt.options as { ui?: { prefix?: string } }).ui?.prefix)
+          })
+        }
 
         nuxt.hook('vite:configResolved', (config, { isClient }) => {
           if (isClient && !captured) {

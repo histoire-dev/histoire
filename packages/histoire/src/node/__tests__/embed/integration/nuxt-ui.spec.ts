@@ -1,4 +1,4 @@
-import { cp, writeFile } from 'node:fs/promises'
+import { cp, readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { resolve } from 'node:path'
 import connect from 'connect'
@@ -22,6 +22,15 @@ describe('nuxt UI 4, Tailwind 4 and local rstore consumer', () => {
       cleanup.push(hosts.close)
       const fixture = await createMcpFrameworkProject('nuxt-ui')
       cleanup.push(fixture.close)
+      // Nuxt UI renders internal links through NuxtLink's custom scoped slot.
+      const story = resolve(fixture.root, 'app/components/Fixture.story.vue')
+      const source = await readFile(story, 'utf8')
+      await writeFile(story, source.replace('</Variant>', `
+        <output aria-label="Current path">{{ $route.path }}</output>
+        <NuxtLink to="/plain">Plain link</NuxtLink>
+        <UButton to="/docs">Read docs</UButton>
+        <ULink to="/guide">Open guide</ULink>
+      </Variant>`))
       await writeFile(resolve(fixture.root, 'embed.config.ts'), `import config from './histoire.config'; export default {...config, collectMaxThreads:1, mcp:false, embed:{enabled:true,allowedOrigins:[${JSON.stringify(hosts.hostOrigin)}]}}`)
       await writeFile(resolve(fixture.root, 'embed.node.config.ts'), `import config from './embed.config'; export default {...config,build:{target:'node'}}`)
       const browser = await launchEmbedBrowser()
@@ -63,6 +72,17 @@ describe('nuxt UI 4, Tailwind 4 and local rstore consumer', () => {
         await expect.poll(() => other.getByRole('list', { name: 'Fixture items' }).getByRole('listitem').allTextContents()).toEqual(['First item', 'Second item'])
         expect(await page.evaluate('[session.getSnapshot().settings.colorScheme,second.getSnapshot().settings.colorScheme]')).toEqual(['dark', 'light'])
         await other.locator('body').screenshot({ animations: 'disabled', path: `/tmp/histoire-sdk-nuxt-ui-${mode}-light.png` })
+        const hostUrl = page.url()
+        // Nuxt's router updates the frame URL. Keep the original frame and verify
+        // the mounted story sees the new route without a document navigation.
+        const frame = sandbox()
+        for (const [name, path] of [['Read docs', '/docs'], ['Open guide', '/guide'], ['Plain link', '/plain']]) {
+          const link = frame.getByRole('link', { name })
+          expect(await link.getAttribute('href')).toBe(path)
+          await link.click()
+          await expect.poll(() => frame.getByLabel('Current path').allTextContents()).toEqual([path])
+          expect(page.url()).toBe(hostUrl)
+        }
         await page.evaluate('Promise.all([session.dispose(),second.dispose()])')
         expect(await page.locator('iframe').count()).toBe(0)
         expect(errors).toEqual([])
