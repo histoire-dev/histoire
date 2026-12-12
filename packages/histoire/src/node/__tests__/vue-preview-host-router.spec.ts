@@ -37,7 +37,7 @@ async function renderRouterLink(setupApp?: Vue3StorySetupHandler) {
     el,
     getStory: () => story,
     getVariant: () => variant,
-    renderContext: { mode: 'render', slotName: 'default', currentVariant: variant, externalState: variant.state, nextVariantIndex: { value: 0 } },
+    renderContext: { mode: 'render', slotName: 'default', currentVariant: variant, externalState: variant.state },
     configureStory: true,
   })
   const warnings = vi.spyOn(console, 'warn')

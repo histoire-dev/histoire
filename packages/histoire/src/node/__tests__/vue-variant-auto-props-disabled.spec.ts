@@ -55,7 +55,7 @@ async function renderVariant(storyProps: Record<string, any>, variantProps: Reco
     el,
     getStory: () => story,
     getVariant: () => variant,
-    renderContext: { mode: 'render', slotName: 'default', currentVariant: variant, externalState: {}, nextVariantIndex: { value: 0 } } as any,
+    renderContext: { mode: 'render', slotName: 'default', currentVariant: variant, externalState: {} } as any,
     configureStory: true,
   })
   hosts.push(host)

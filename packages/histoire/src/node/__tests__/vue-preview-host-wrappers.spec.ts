@@ -34,7 +34,7 @@ async function mountHost(mode: 'mount' | 'render') {
     el,
     getStory: () => story,
     getVariant: () => null,
-    renderContext: { mode, slotName: 'default', currentVariant: null, externalState: null, nextVariantIndex: { value: 0 } } as any,
+    renderContext: { mode, slotName: 'default', currentVariant: null, externalState: null } as any,
   })
   hosts.push(host)
   await host.mount()

@@ -33,7 +33,7 @@ it('binds only public variant fields to a child and its generated source', async
     el,
     getStory: () => story,
     getVariant: () => variant,
-    renderContext: { mode: 'render', slotName: 'default', currentVariant: variant, externalState: variant.state, nextVariantIndex: { value: 0 } },
+    renderContext: { mode: 'render', slotName: 'default', currentVariant: variant, externalState: variant.state },
     configureStory: true,
   })
   try {

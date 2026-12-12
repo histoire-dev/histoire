@@ -67,9 +67,6 @@ export default _defineComponent({
       slotName: props.slotName,
       currentVariant: props.variant,
       externalState,
-      nextVariantIndex: {
-        value: 0,
-      },
     })
 
     function unmountVariant() {

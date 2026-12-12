@@ -7,9 +7,6 @@ export interface PreviewRenderContext {
   slotName: string
   currentVariant: Variant | null
   externalState: Variant['state'] | null
-  nextVariantIndex: {
-    value: number
-  }
 }
 
 const previewRenderContextKey: InjectionKey<PreviewRenderContext> = Symbol('histoire-preview-render-context')

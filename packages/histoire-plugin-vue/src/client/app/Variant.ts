@@ -5,7 +5,7 @@ import { computed, defineComponent, getCurrentInstance, inject, onBeforeUnmount,
 import { syncVariantAutoProps } from './auto-props.js'
 import { useRenderContext } from './render-context.js'
 import { registerSlotState, slotState } from './slot-state.js'
-import { applyStateToBindings, syncStateBundledAndExternal, toRawDeep } from './util.js'
+import { toRawDeep } from './util.js'
 
 // const logLocation = location.href.includes('__sandbox') ? '[Sandbox]' : '[Host]'
 
@@ -13,6 +13,8 @@ export default defineComponent({
 
   name: 'Variant',
   __histoireType: 'variant',
+
+  inheritAttrs: false,
 
   props: {
     initState: {
@@ -62,20 +64,23 @@ export default defineComponent({
     const storyAutoPropsDisabled = inject<() => boolean | undefined>('storyAutoPropsDisabled', () => undefined)
     const renderContext = useRenderContext()
     let lastPropsTypesSnapshot: string
-    let renderVariant: Variant
-    let renderStateSync: ReturnType<typeof syncStateBundledAndExternal>
+    let retired = false
 
     const mountVariant = computed(() => attrs.variant)
 
     // Lifecycle hooks must register before async initState suspends setup;
     // Vue clears active component context after first await.
     onBeforeUnmount(() => {
-      renderStateSync?.stop()
+      retired = true
     })
 
     let initialState: Record<string, unknown>
     if (renderContext?.mode !== 'render' && typeof props.initState === 'function' && mountVariant.value) {
       initialState = await props.initState()
+      // A conditional variant may have unmounted while its initializer ran.
+      if (retired) {
+        return
+      }
     }
 
     if (renderContext?.mode !== 'render' && mountVariant.value && implicitState) {
@@ -111,23 +116,6 @@ export default defineComponent({
           hasVariantChildComponents: true,
         })
       }
-    }
-
-    function resolveVariant() {
-      if (attrs.variant) {
-        return attrs.variant
-      }
-
-      if (renderContext?.mode !== 'render') {
-        return null
-      }
-
-      if (!renderVariant) {
-        renderVariant = story.value?.variants[renderContext.nextVariantIndex.value]
-        renderContext.nextVariantIndex.value++
-      }
-
-      return renderVariant
     }
 
     function renderVariantSlot(variant: Variant) {
@@ -176,24 +164,6 @@ export default defineComponent({
       }
     }
 
-    function syncRenderVariantState(variant: Variant) {
-      if (!implicitState) {
-        return
-      }
-
-      const shouldSync = renderContext?.mode === 'render'
-        && renderContext.currentVariant?.id === variant.id
-
-      if (shouldSync && !renderStateSync) {
-        // Implicit state is the story's own bindings, not a Histoire-owned copy.
-        renderStateSync = syncStateBundledAndExternal(variant.state, implicitState(), applyStateToBindings)
-      }
-      else if (!shouldSync && renderStateSync) {
-        renderStateSync.stop()
-        renderStateSync = null
-      }
-    }
-
     if (mountVariant.value) {
       updateVariant(mountVariant.value)
     }
@@ -201,22 +171,20 @@ export default defineComponent({
     return {
       renderContext,
       renderVariantSlot,
-      resolveVariant,
+      mountVariant,
       syncMountVariantAutoProps,
-      syncRenderVariantState,
       updateVariant,
     }
   },
 
   render() {
-    const variant = this.resolveVariant()
+    const variant = this.mountVariant
 
     if (!variant) {
       return null
     }
 
     this.updateVariant(variant)
-    this.syncRenderVariantState(variant)
 
     if (this.renderContext?.mode !== 'render') {
       this.syncMountVariantAutoProps(variant)

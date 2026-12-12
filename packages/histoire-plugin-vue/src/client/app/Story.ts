@@ -1,10 +1,12 @@
 import type { Story } from '@histoire/shared'
 import type { PropType, VNode } from 'vue'
 import { omitInheritStoryProps } from '@histoire/shared'
-import { cloneVNode, computed, defineComponent, getCurrentInstance, h, isReadonly, isRef, provide, reactive, renderSlot, useAttrs } from 'vue'
+import { cloneVNode, computed, defineComponent, getCurrentInstance, h, isReadonly, isRef, provide, reactive, renderSlot, useAttrs, watch } from 'vue'
 import { useRenderContext } from './render-context.js'
 import { slotState } from './slot-state.js'
+import { applyStateToBindings, syncStateBundledAndExternal } from './util.js'
 import Variant from './Variant'
+import { createVariantResolver } from './variant-resolver.js'
 
 /** Vue sets this flag on component instances and values explicitly kept raw. */
 function isLocalBinding(value: unknown): boolean {
@@ -112,6 +114,17 @@ export default defineComponent({
     }
     provide('implicitState', () => implicitState)
 
+    // Seed before child setup. Keep the bridge on the story so controls can
+    // restore a selected variant even after it hides itself with v-if.
+    if (renderContext?.mode === 'render') {
+      watch(() => renderContext.currentVariant, (variant, _, onCleanup) => {
+        if (variant) {
+          const sync = syncStateBundledAndExternal(variant.state, implicitState, applyStateToBindings)
+          onCleanup(sync.stop)
+        }
+      }, { immediate: true })
+    }
+
     function updateStory() {
       if (props.meta) {
         if (!attrs.story.meta) {
@@ -126,70 +139,46 @@ export default defineComponent({
       })
     }
 
+    const resolveVariants = createVariantResolver(attrs.story, renderContext?.mode)
+
     return {
       renderContext,
       story,
-      renderMountStory,
+      renderVariants,
       renderPreviewStory,
       updateStory,
     }
 
-    function renderMountStory() {
-      let index = 0
+    /** Attach catalog identities in both the configuration pass and the live slot. */
+    function renderVariants(slotProps?: Record<string, unknown>) {
+      const nodes = vm.proxy.$slots.default?.(slotProps) ?? []
+      return resolveVariants(nodes, attrs.story, (vnode: VNode, variant) => {
+        if (renderContext?.mode === 'render') {
+          return cloneVNode(vnode, { variant })
+        }
+        const nextProps: Record<string, unknown> = { variant }
 
-      const applyAttrs = (vnodes: VNode[]) => {
-        const result: VNode[] = []
-
-        for (const vnode of vnodes) {
-          // @ts-expect-error custom option
-          if (vnode.type?.__histoireType === 'variant') {
-            const variant = attrs.story.variants[index]
-            index++
-
-            if (!variant) {
-              continue
-            }
-
-            const nextProps: any = {
-              variant,
-            }
-
-            if (!vnode.props?.initState && !vnode.props?.['init-state']) {
-              nextProps.initState = props.initState
-            }
-
-            for (const attr in vm.proxy.$attrs) {
-              if (typeof vnode.props?.[attr] === 'undefined') {
-                nextProps[attr] = vm.proxy.$attrs[attr]
-              }
-            }
-
-            for (const attr in attrs.story) {
-              if (!omitInheritStoryProps.includes(attr) && typeof vnode.props?.[attr] === 'undefined') {
-                nextProps[attr] = attrs.story[attr]
-              }
-            }
-
-            result.push(cloneVNode(vnode, nextProps))
-            continue
-          }
-
-          if (Array.isArray(vnode.children)) {
-            vnode.children = applyAttrs(vnode.children as VNode[])
-          }
-
-          result.push(vnode)
+        if (!vnode.props?.initState && !vnode.props?.['init-state']) {
+          nextProps.initState = props.initState
         }
 
-        return result
-      }
+        for (const attr in vm.proxy.$attrs) {
+          if (typeof vnode.props?.[attr] === 'undefined') {
+            nextProps[attr] = vm.proxy.$attrs[attr]
+          }
+        }
 
-      return applyAttrs(vm.proxy.$slots.default?.() ?? [])
+        for (const attr in attrs.story) {
+          if (!omitInheritStoryProps.includes(attr) && typeof vnode.props?.[attr] === 'undefined') {
+            nextProps[attr] = attrs.story[attr]
+          }
+        }
+
+        return cloneVNode(vnode, nextProps)
+      })
     }
 
     function renderPreviewStory() {
-      renderContext.nextVariantIndex.value = 0
-
       const slotProps = {
         state: slotState(renderContext.currentVariant, renderContext.externalState),
       }
@@ -201,7 +190,7 @@ export default defineComponent({
       }
 
       if (renderContext.slotName === 'default' || attrs.story.meta?.hasVariantChildComponents) {
-        children.push(renderSlot(vm.proxy.$slots, 'default', slotProps))
+        children.push(renderSlot({ default: () => renderVariants(slotProps) }, 'default'))
       }
 
       return children
@@ -226,6 +215,6 @@ export default defineComponent({
       return this.renderPreviewStory()
     }
 
-    return this.renderMountStory()
+    return this.renderVariants()
   },
 })

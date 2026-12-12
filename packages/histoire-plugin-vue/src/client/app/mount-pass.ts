@@ -31,7 +31,6 @@ export function mountStoryPass(app: App, story: Story, parent: HTMLElement): Sto
     slotName: 'default',
     currentVariant: null,
     externalState: null,
-    nextVariantIndex: { value: 0 },
   })
   let resolveReady: () => void
   const ready = new Promise<void>((resolve) => {

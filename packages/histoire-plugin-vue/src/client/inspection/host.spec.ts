@@ -21,7 +21,7 @@ async function mountHost(enabled: boolean, mode: 'render' | 'mount' = 'render', 
   document.body.append(actor)
   const variant = { id: 'variant', state: {}, configReady: true } as any
   const story = { id: 'story', file: { component: defineComponent({ name: 'OwnedStory', setup: () => () => h('button', { 'data-inspect': '' }, 'Story') }) }, variants: [variant] } as any
-  const renderContext = { mode, slotName, currentVariant: variant, externalState: {}, nextVariantIndex: { value: 0 } }
+  const renderContext = { mode, slotName, currentVariant: variant, externalState: {} }
   const host = createPreviewHost({ name: 'InspectionHost', el: root, getStory: () => story, getVariant: () => variant, renderContext, enableInspection: enabled })
   hosts.push(host)
   await host.mount()

@@ -34,9 +34,6 @@ export default _defineComponent({
       slotName: 'default',
       currentVariant: null,
       externalState: null,
-      nextVariantIndex: {
-        value: 0,
-      },
     })
     let host: ReturnType<typeof createPreviewHost>
 
