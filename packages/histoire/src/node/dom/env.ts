@@ -7,7 +7,7 @@ import { restoreNativeEventGlobals } from './native-events.js'
 import { populateGlobal } from './util.js'
 
 /** Installs one collection window and owns its resources until teardown. */
-export function createDomEnv() {
+export function createDomEnv(base = '/') {
   const dom = new JSDOM(
     '<!DOCTYPE html>',
     {
@@ -19,6 +19,13 @@ export function createDomEnv() {
       contentType: 'text/html',
     },
   )
+
+  // Webpack discovers its public path from the document's entry script.
+  // jsdom does not execute module scripts or load external resources here.
+  const entry = dom.window.document.createElement('script')
+  entry.type = 'module'
+  entry.src = `${base}__histoire-collect.js`
+  dom.window.document.head.append(entry)
 
   // The worker must accept the same MessageEvent constructor that collection
   // exposes below. Capture Node's EventTarget before populating the globals.

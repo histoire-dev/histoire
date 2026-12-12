@@ -193,3 +193,13 @@ it('recognizes typed array backing stores in browser buffer libraries during col
   }
   finally { env.destroy() }
 })
+
+it('lets Webpack imports resolve chunks under the story base during collection', () => {
+  const env = createDomEnv('/book/')
+  try {
+    // Module scripts have no currentScript. Webpack falls back to the last script.
+    const entry = document.currentScript ?? document.scripts[document.scripts.length - 1]
+    expect(new URL('page.worker.js', entry?.src).href).toBe('http://localhost:3000/book/page.worker.js')
+  }
+  finally { env.destroy() }
+})

@@ -91,7 +91,7 @@ export default async (payload: Payload): Promise<ReturnData> => {
     },
   }))
 
-  const { destroy: destroyDomEnv } = createDomEnv()
+  const { destroy: destroyDomEnv } = createDomEnv(payload.base)
 
   try {
     const el = window.document.createElement('div')
