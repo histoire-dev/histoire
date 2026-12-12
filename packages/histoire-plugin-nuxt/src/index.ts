@@ -7,7 +7,7 @@ import { nuxtDevHandlersPlugin } from './dev-handlers.js'
 import { excludeAppPlugins, type NuxtPluginPattern } from './plugins.js'
 import { prebundleTranspiledDeps, resolveIncludeId } from './prebundle.js'
 import { layerAssetsPlugin } from './public.js'
-import { isolateNuxtResolver } from './resolve.js'
+import { isolateNuxtResolver, konvaClientPlugin } from './resolve.js'
 import { createSetupCode } from './setup-code.js'
 import { findUiAppComponent } from './ui-app.js'
 
@@ -126,6 +126,7 @@ export function HstNuxt(options: HstNuxtOptions = {}): Plugin {
           plugins: [
             nuxtDevHandlersPlugin(nuxt.options.devServerHandlers),
             layerAssetsPlugin(publicDirs.slice(1)),
+            konvaClientPlugin(),
             ...plugins,
             replace({
               values: {
