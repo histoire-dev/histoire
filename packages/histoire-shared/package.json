@@ -49,6 +49,11 @@
   "peerDependencies": {
     "vite": "^7.0.0 || ^8.0.0"
   },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  },
   "dependencies": {
     "@histoire/protocol": "workspace:^",
     "@histoire/vendors": "workspace:^",
