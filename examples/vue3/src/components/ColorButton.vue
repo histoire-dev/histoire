@@ -22,6 +22,15 @@ defineProps({
 
 <style scoped>
 .btn {
-    cursor: pointer;
+  cursor: pointer;
+}
+
+/* Tint the selected background even when it is pure black or white. */
+.btn:hover {
+  box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.btn:active {
+  box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor 28%, transparent);
 }
 </style>
