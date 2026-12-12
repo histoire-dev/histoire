@@ -603,7 +603,7 @@ export default defineConfig({
 
 `'browser' | 'hybrid'` - Default: `'hybrid'`
 
-Strategy used to collect stories during build. `'browser'` collects in a headless browser; `'hybrid'` keeps the Node collector for build-time metadata.
+Strategy used to collect stories during build. `'browser'` collects in a headless browser; `'hybrid'` keeps the Node collector for build-time metadata. The Node collector lets modules create Web Workers during import, but does not execute worker scripts or deliver messages. Use browser collection with Vitest installed if story metadata depends on a worker response.
 
 ```ts
 export default defineConfig({

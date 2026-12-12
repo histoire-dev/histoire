@@ -20,8 +20,22 @@ export function createDomEnv() {
     },
   )
 
+  // The worker must accept the same MessageEvent constructor that collection
+  // exposes below. Capture Node's EventTarget before populating the globals.
+  const useNativeEvents = typeof globalThis.BroadcastChannel === 'function'
+  const WorkerEventTarget = useNativeEvents ? globalThis.EventTarget : dom.window.EventTarget
+
   // Set on the window before populating, so teardown restores them with the rest.
   Object.assign(dom.window, {
+    // Some modules start a worker at import time, before any story renders.
+    // Keep metadata collection side-effect free, as with collection sockets.
+    Worker: dom.window.Worker ?? class CollectWorker extends WorkerEventTarget {
+      /** No script runs during collection, so retain ownership of transferables. */
+      postMessage() {}
+
+      /** No background thread or resources to release. */
+      terminate() {}
+    },
     WebSocket: createCollectWebSocket(dom.window.location.href),
     ...(dom.window.indexedDB ? {} : createCollectIndexedDb()),
   })
@@ -32,7 +46,7 @@ export function createDomEnv() {
   // Node's BroadcastChannel builds its delivery events from global constructors.
   // Replacing them with jsdom's incompatible classes makes message delivery throw
   // on Node 24. Keep Node's pair while the native channel is available.
-  if (typeof globalThis.BroadcastChannel === 'function') {
+  if (useNativeEvents) {
     restoreNativeEventGlobals()
   }
 

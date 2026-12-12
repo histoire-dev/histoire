@@ -36,6 +36,28 @@ it('lets story modules allocate distinct worker blob URLs during collection', ()
   expect(globalThis.URL.createObjectURL).toBe(nativeCreateObjectURL)
 })
 
+it('lets imports initialize a blob worker without transferring story data during collection', () => {
+  const original = globalThis.Worker
+  const env = createDomEnv()
+  try {
+    const url = URL.createObjectURL(new Blob(['self.onmessage = () => postMessage(42)']))
+    const worker = new Worker(url)
+    URL.revokeObjectURL(url)
+    const input = new Uint8Array([42])
+    const messages: unknown[] = []
+    worker.addEventListener('message', event => messages.push(event.data))
+    worker.postMessage(input, [input.buffer])
+    expect([...input]).toEqual([42])
+    worker.dispatchEvent(new MessageEvent('message', { data: 'local' }))
+    expect(messages).toEqual(['local'])
+    worker.terminate()
+  }
+  finally {
+    env.destroy()
+  }
+  expect(globalThis.Worker).toBe(original)
+})
+
 it('releases window timers and document before restoring globals, once', async () => {
   const nativeDelay = globalThis.setTimeout
   const env = createDomEnv()
