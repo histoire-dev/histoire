@@ -1,6 +1,7 @@
 import type { Plugin as VitePlugin } from 'vite'
 import type { Context } from '../context.js'
 import { createRequire } from 'node:module'
+import MagicString from 'magic-string'
 import { relative } from 'pathe'
 
 const require = createRequire(import.meta.url)
@@ -24,10 +25,7 @@ const DEV_VENDOR_ALIASES: Array<[name: string, entry: string]> = [
  * @param ctx The histoire context.
  */
 export function createFlagsPlugin(ctx: Context): VitePlugin {
-  const flags = {
-    '_ctx.__HISTOIRE_DEV__': JSON.stringify(ctx.mode === 'dev'),
-    '__HISTOIRE_DEV__': JSON.stringify(ctx.mode === 'dev'),
-  }
+  const value = JSON.stringify(ctx.mode === 'dev')
 
   return {
     name: 'histoire:flags',
@@ -35,13 +33,12 @@ export function createFlagsPlugin(ctx: Context): VitePlugin {
     transform(code, id) {
       // Source-development workbench helpers are TypeScript; bundled consumers
       // still enter through JavaScript. Both must share the same static gate.
-      if (id.match(/\.(vue|[cm]?[jt]sx?)($|\?)/)) {
-        const original = code
-        for (const flag in flags) {
-          code = code.replace(new RegExp(flag, 'g'), flags[flag])
-        }
-        if (original !== code) return code
-      }
+      if (!code.includes('__HISTOIRE_DEV__') || !/\.(?:vue|[cm]?[jt]sx?)(?:$|\?)/.test(id)) return
+      // Replace compiled Vue member access and bare flags in one pass so each
+      // edit uses offsets in the original source, even on a shared line.
+      const source = new MagicString(code)
+      source.replace(/(?:_ctx\.)?__HISTOIRE_DEV__/g, value)
+      return { code: source.toString(), map: source.generateMap({ source: id, hires: 'boundary' }) }
     },
   }
 }
@@ -81,9 +78,9 @@ export function createFileNamePlugin(ctx: Context): VitePlugin {
       if (exclude.some(r => r.test(id))) return
       if (include.some(r => r.test(id))) {
         const file = relative(ctx.resolvedViteConfig.root, id)
-        const index = code.indexOf('export default')
-        const result = `${code.substring(0, index)}_sfc_main.__file = '${file}'\n${code.substring(index)}`
-        return result
+        // Append so every existing position stays valid. A null map tells the
+        // bundler to preserve the Vue compiler's mappings for the original code.
+        return { code: `${code}\n;_sfc_main.__file = ${JSON.stringify(file)}\n`, map: null }
       }
     },
   }

@@ -120,6 +120,7 @@
     "gray-matter": "^4.0.3",
     "jiti": "^2.7.0",
     "jsdom": "^27.4.0",
+    "magic-string": "^0.30.21",
     "magicast": "^0.5.1",
     "markdown-it": "^14.1.0",
     "markdown-it-anchor": "^9.2.0",

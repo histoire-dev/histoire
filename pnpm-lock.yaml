@@ -805,6 +805,9 @@ importers:
       jsdom:
         specifier: ^27.4.0
         version: 27.4.0
+      magic-string:
+        specifier: ^0.30.21
+        version: 0.30.21
       magicast:
         specifier: ^0.5.1
         version: 0.5.1
