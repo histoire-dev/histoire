@@ -10,6 +10,8 @@ const knownUiLibraries = [
   '@ionic/vue',
   '@ionic/core',
   'ant-design-vue',
+  // Standalone @nuxt/ui/vite resolves #imports inside its runtime plugins.
+  '@nuxt/ui',
 ]
 
 /** Escape a string for use inside a RegExp. */
