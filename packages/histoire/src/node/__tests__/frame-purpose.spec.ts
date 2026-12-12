@@ -1,13 +1,12 @@
 import type { PreviewStoryCallback } from '@histoire/shared'
 import { getFramePurpose } from '@histoire/shared'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { createControlsReplicaUrl, createRuntimeFrameUrl, createTestWorkerUrl } from '../../../../histoire-app/src/embed/adapters/sandbox-urls.js'
 import { renderPreviewStories } from '../build/collect.js'
 import { createPreviewHostRegistry } from '../runtime/browser/preview-host.js'
 import { previewInitialSelection } from '../virtual/preview-runtime/preamble.js'
 
-// Build-time `previewStory` callbacks load documents from a served build output.
-vi.mock('../preview.js', () => ({ startPreview: async () => ({ baseUrl: 'http://book.test/nested/', close: async () => {} }) }))
+import { createMcpProjectFixture } from './utils/mcp/project.js'
 
 const target = { storyId: 'story', variantId: 'variant' }
 const book = 'http://book.test/nested/'
@@ -37,8 +36,12 @@ async function previewStoryCallbackUrl() {
     urls.push(url)
   }
   const story = { id: target.storyId, title: 'Story', variants: [{ id: target.variantId, title: 'Variant' }] }
-  await renderPreviewStories({ config: {}, storyFiles: [{ path: '/story.js', story }] } as any, [callback], '/out')
-  return urls[0]
+  const fixture = await createMcpProjectFixture()
+  try {
+    await renderPreviewStories({ resolvedViteConfig: { base: '/nested/' }, storyFiles: [{ path: '/story.js', story }] } as any, [callback], fixture.root)
+    return urls[0]
+  }
+  finally { await fixture.close() }
 }
 
 /** Primary runtime document URL as the embed runtime frame emits it. */

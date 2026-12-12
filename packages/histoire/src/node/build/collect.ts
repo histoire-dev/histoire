@@ -1,10 +1,14 @@
 import type { PreviewStoryCallback } from '@histoire/shared'
 import type { ViteDevServer } from 'vite'
 import type { Context } from '../context.js'
+import { createServer } from 'node:http'
 import { setFramePurpose } from '@histoire/shared'
+import connect from 'connect'
 import pc from 'picocolors'
+import sirv from 'sirv'
 import { useCollectStories } from '../collect/index.js'
-import { startPreview } from '../preview.js'
+import { normalizeNodeBase } from '../deploy/base.js'
+import { closeOwnedServer, listenOwnedServer } from '../runtime/hosting/listener.js'
 import { hasProjectVitest } from '../util/has-vitest.js'
 
 /**
@@ -48,8 +52,13 @@ export async function renderPreviewStories(ctx: Context, previewStoryCallbacks: 
     return
   }
 
-  const { baseUrl, close } = await startPreview(null, ctx, outputRoot)
+  // The build still owns the output. Standalone hosting can only acquire it
+  // once plugin writes finish and the final capture identity is published.
+  const base = normalizeNodeBase(ctx.resolvedViteConfig.base ?? '/')
+  const server = createServer(connect().use(base, sirv(outputRoot, { dev: true })))
   try {
+    const origin = await listenOwnedServer(server, 0, '127.0.0.1')
+    const baseUrl = new URL(base, origin)
     for (const storyFile of ctx.storyFiles) {
       const story = storyFile.story
       if (!story) continue
@@ -71,5 +80,5 @@ export async function renderPreviewStories(ctx: Context, previewStoryCallbacks: 
       }
     }
   }
-  finally { await close() }
+  finally { await closeOwnedServer(server) }
 }
