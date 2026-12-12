@@ -28,25 +28,29 @@ describe('markdown startup browser acceptance', () => {
     function route(path: string) {
       return `${fixture.bookUrl}${mode === 'static' ? '#' : ''}${path}`
     }
+    /** A visible heading alone does not guarantee the code block is present. */
+    async function expectFence(body: string) {
+      await expect.poll(() => page.locator('code').allTextContents()).toContain(body)
+    }
     try {
       await page.goto(route('story/guide?tab=docs'))
       await page.getByRole('heading', { name: 'Grammar docs', exact: true }).waitFor()
-      expect(await page.locator('code').allTextContents()).toContain('const count: number = 1\n')
+      await expectFence('const count: number = 1\n')
       await page.getByRole('link', { name: 'Open book', exact: true }).click()
       await page.getByRole('heading', { name: 'Sibling documentation', exact: true }).waitFor()
       const location = new URL(page.url())
       const currentRoute = mode === 'static' ? new URL(location.hash.slice(1), location.origin) : location
       expect(currentRoute.pathname).toContain('/story/book')
-      expect(await page.locator('code').allTextContents()).toContain('<template><button>Safe code</button></template>\n')
+      await expectFence('<template><button>Safe code</button></template>\n')
       await page.goto(route('story/inline?variantId=one&tab=docs'))
       await page.getByRole('heading', { name: 'Inline documentation', exact: true }).waitFor()
-      expect(await page.locator('code').allTextContents()).toContain('puts "inline code"\n')
+      await expectFence('puts "inline code"\n')
       if (mode === 'dev') {
         await page.goto(route('story/guide?tab=docs'))
         await page.getByRole('heading', { name: 'Grammar docs', exact: true }).waitFor()
         await writeFile(join(fixture.root, 'Guide.story.md'), '---\nid: guide\ntitle: Guide\n---\n# Updated grammar docs\n\n```python\nprint("hot update")\n```')
         await page.getByRole('heading', { name: 'Updated grammar docs', exact: true }).waitFor()
-        expect(await page.locator('code').allTextContents()).toContain('print("hot update")\n')
+        await expectFence('print("hot update")\n')
       }
       expect(errors).toEqual([])
     }
