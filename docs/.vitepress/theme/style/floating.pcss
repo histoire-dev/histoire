@@ -1,2 +1,3 @@
-/* Layered so the controls' floating styles (layer components) can override vendor defaults. */
-@import 'floating-vue/dist/style.css' layer(components);
+/* Keep vendor defaults below controls without using Tailwind's reserved components layer. */
+@layer floating-vue, components;
+@import 'floating-vue/dist/style.css' layer(floating-vue);

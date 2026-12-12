@@ -39,7 +39,7 @@ export async function probeConsumerExamples(origin: string, bookUrl: string, mod
           await page.getByRole('textbox', { name: 'Host field', exact: true }).fill('Host remains reactive')
           expect(await page.getByRole('textbox', { name: 'Host field', exact: true }).inputValue()).toBe('Host remains reactive')
           await page.getByRole('textbox', { name: 'Host Vue control', exact: true }).first().fill('Host peer Vue')
-          expect(await page.getByText('Host peer Vue', { exact: true }).count()).toBe(1)
+          await expect.poll(() => page.getByText('Host peer Vue', { exact: true }).count()).toBe(1)
           await page.screenshot({ path: '/tmp/histoire-sdk15-packed-native.png', fullPage: true })
         }
         else {

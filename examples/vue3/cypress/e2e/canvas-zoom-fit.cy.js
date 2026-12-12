@@ -176,7 +176,18 @@ describe('canvas zoom and fit', () => {
       zoomAction('Fit to canvas')
       cy.get('button[aria-label="Zoom level"]').should('contain', 'Fit')
       zoomAction('Zoom to selection')
-      cy.get('button[aria-label="Zoom level"]').should('contain', 'Selection')
+      // Grid fits once and saves the scale. List keeps following the selection.
+      if (arrange === 'grid') {
+        cy.window().should((window) => {
+          expect(storedCanvasZoom(window)).to.be.a('number').and.be.greaterThan(0)
+        }).then((window) => {
+          const percent = Math.round(storedCanvasZoom(window) * 100)
+          cy.get('button[aria-label="Zoom level"]').should('contain', `${percent}%`)
+        })
+      }
+      else {
+        cy.get('button[aria-label="Zoom level"]').should('contain', 'Selection')
+      }
       assertSelectedVisible()
     })
   }
