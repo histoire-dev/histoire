@@ -52,8 +52,16 @@ export function HstSvelte(): Plugin {
           'vite-plugin-sveltekit-compile',
         ],
         vite: async (config) => {
-          const plugins = (await Promise.all(config.plugins ?? [])).flat().filter(Boolean)
-          const kit = plugins.find(plugin => typeof plugin === 'object' && 'name' in plugin && plugin.name === 'vite-plugin-sveltekit-setup') as { api?: { options?: { paths?: { base?: string } } } } | undefined
+          // Vite presets can nest promises of plugin arrays at any depth.
+          let plugins = await Promise.all(config.plugins ?? [])
+          while (plugins.some(Array.isArray)) {
+            plugins = await Promise.all(plugins.flat())
+          }
+          const kit = plugins.find(plugin => plugin && typeof plugin === 'object' && 'name' in plugin && plugin.name === 'vite-plugin-sveltekit-setup') as { api?: { options?: { paths?: { base?: string } } } } | undefined
+          if (kit) {
+            // Expose the compile plugin to Histoire's viteIgnorePlugins filter too.
+            config.plugins = plugins
+          }
           // Kit's app compiler uses './' for relative assets. Histoire's catalog
           // and portable preview require the canonical deployment path instead.
           const base = kit && (!config.base || config.base === './' || config.base === '')
@@ -64,7 +72,7 @@ export function HstSvelte(): Plugin {
             plugins: [
               disableStoryComponentHmr(),
               svelteStoryState(context?.root ?? process.cwd()),
-              isolateSvelteKit(),
+              kit && isolateSvelteKit(),
             ],
             resolve: {
               // This plugin's own client modules import `svelte` by bare
