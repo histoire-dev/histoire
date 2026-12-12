@@ -43,19 +43,21 @@ describe('isolated Svelte preview engine', () => {
   })
 })
 
-it('keeps Svelte 5 checkbox edits in sync across controls and canvas in a built book', async () => {
-  const fixture = await createMcpFrameworkProject('svelte5')
+it.each(['svelte4', 'svelte5'] as const)('keeps %s controls in sync without cloning circular imports', async (framework) => {
+  const fixture = await createMcpFrameworkProject(framework)
   const browser = await launchEmbedBrowser()
   let project: Awaited<ReturnType<typeof createHistoireProject>> | undefined
   try {
+    await writeFile(join(fixture.root, 'library.js'), 'export const library = { label: \'Save\' }; library.self = library')
     await writeFile(join(fixture.root, 'Conformance.story.svelte'), `<script lang="ts">
       import type { Hst as HistoireComponents } from '@histoire/plugin-svelte'
+      import { library } from './library.js'
       export let Hst: HistoireComponents
       let disabled = false
     </script>
     <Hst.Story id="save">
       <Hst.Variant id="ready" title="Ready">
-        <button {disabled}>Save</button>
+        <button {disabled}>{library.label}</button>
         <input type="checkbox" bind:checked={disabled} />
         <svelte:fragment slot="controls">
           <Hst.Checkbox title="Disabled" bind:value={disabled} />
@@ -63,8 +65,9 @@ it('keeps Svelte 5 checkbox edits in sync across controls and canvas in a built 
       </Hst.Variant>
     </Hst.Story>`)
     project = await createHistoireProject({ root: fixture.root })
-    await project.build()
-    const server = await project.preview({ host: '127.0.0.1', port: 0 })
+    const options = { host: '127.0.0.1', port: 0 }
+    if (framework === 'svelte5') await project.build()
+    const server = framework === 'svelte5' ? await project.preview(options) : await project.startDev({ ...options, mcp: false, open: false })
     await server.ready
     const page = await browser.newPage({ viewport: { width: 1500, height: 940 } })
     await page.goto(new URL('story/save?variantId=ready', server.url).href)

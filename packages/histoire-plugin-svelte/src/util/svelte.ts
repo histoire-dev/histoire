@@ -94,8 +94,22 @@ export function getLegacyStateApi(app: any): LegacyStateApi | null {
     return null
   }
 
+  // Svelte 4 emits an `if (key in props)` guard per writable binding. Record
+  // those keys once, reporting every property absent so no assignments run.
+  const writable: string[] = []
+  app.$inject_state(new Proxy({}, {
+    has(_, key) {
+      if (typeof key === 'string') writable.push(key)
+      return false
+    },
+  }))
+
   return {
-    captureState: () => app.$capture_state(),
+    /** Keep imports and constants out of the state cloned between frames. */
+    captureState() {
+      const state = app.$capture_state()
+      return Object.fromEntries(writable.map(key => [key, state[key]]))
+    },
     injectState: (state) => {
       app.$inject_state(state)
     },
