@@ -53,7 +53,8 @@
     "network.d.ts",
     "network.js",
     "plugin.d.ts",
-    "plugin.js"
+    "plugin.js",
+    "skills"
   ],
   "engines": {
     "node": ">=22.12.0"

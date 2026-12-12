@@ -20,6 +20,18 @@ Choose your framework to install Histoire and write your first story.
   <DemoLinks framework="svelte3" />
 </div>
 
+## Coding agent skills
+
+The `histoire` package includes skills for project setup (`histoire`), story tests and mocks (`histoire-testing`), and browser inspection (`histoire-mcp`). The Vue, React, Svelte, Nuxt and Quasar plugins each ship their own skill, such as `histoire-vue` in `@histoire/plugin-vue`.
+
+After installing your packages, run [Skills CLI](https://github.com/vercel-labs/skills) from the project root to discover skills from installed dependencies:
+
+```sh
+npx skills sync
+```
+
+You can also read a skill directly, for example `node_modules/histoire/skills/histoire-testing/SKILL.md`.
+
 ## Supported frameworks
 
 | Framework | Version | Story support | Generated source | Automatic docs |

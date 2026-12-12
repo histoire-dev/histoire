@@ -30,7 +30,8 @@
   "types": "./dist/index.node.d.ts",
   "files": [
     "assets",
-    "dist"
+    "dist",
+    "skills"
   ],
   "scripts": {
     "build": "rimraf dist && vite build && tsc --emitDeclarationOnly",
