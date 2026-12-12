@@ -81,9 +81,11 @@ describe('node project SDK', () => {
     }
   }, 60_000)
 
-  it('completes ordinary static build and closes captured collection server exactly once', async () => {
+  it('completes a one-shot static build and closes collection even for a watched library', async () => {
     const fixture = await createEmbedVueProject('Successful build')
     await fixture.setTitle('Successful build')
+    await writeFile(join(fixture.root, 'vite.config.ts'), `import vue from '@vitejs/plugin-vue'
+      export default { plugins: [vue()], build: { lib: { entry: 'library.ts' }, watch: {} } }`)
     const project = await createHistoireProject({ root: fixture.root, configFile: 'custom.ts' })
     const interrupt = process.listeners('SIGINT')
     const terminate = process.listeners('SIGTERM')

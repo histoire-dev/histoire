@@ -138,6 +138,8 @@ export async function createBuildViteConfig(ctx: Context, collectServer: ViteDev
       Object.assign(config.build, {
         outDir: outputRoot,
         emptyOutDir: true,
+        // A watched project returns a watcher instead of the bundle needed to write HTML.
+        watch: null,
         cssCodeSplit: false,
         minify: false,
         // Don't build in SSR mode
