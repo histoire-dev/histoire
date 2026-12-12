@@ -2,6 +2,16 @@
 
 Histoire has built-in [visual testing](./visual-testing.md). To use a hosted or self-managed service instead, integrate Percy or Lost Pixel with your built book.
 
+## Check a deployed variant on first load {#check-a-deployed-variant}
+
+Before comparing screenshots, check what a reviewer sees when they open a variant link for the first time.
+
+1. Set `embed.enabled: true` in your Histoire config, run `histoire build`, and deploy the full static output under the base path configured in Vite.
+2. In the deployed book, right-click the variant and choose [Embed this variant](./embedding.md#embed-selected-variant-or-story). Clear all panels, choose **Open embed**, and copy the URL from the new tab.
+3. Open the URL in a fresh browser profile. Check the state defined in the story. Unsaved workbench edits don't carry over. For example, an unavailable checkout variant should show a disabled “Ordering unavailable” button and no “Place order” button.
+
+If the variant doesn't load, check that the URL includes the base path (for example, `/stories/__embed.html`) and that `__sandbox.html` and the built assets load under the same path. A 404 for the optional `histoire-embed-origins.json` file is expected when you haven't configured an override.
+
 ## Percy
 
 You need the [Percy CLI](https://docs.percy.io/docs/cli-overview) installed to be able to send snapshots to Percy.
