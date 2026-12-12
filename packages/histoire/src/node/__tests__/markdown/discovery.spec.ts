@@ -1,7 +1,8 @@
-import { mkdir, writeFile } from 'node:fs/promises'
+import { writeFileSync } from 'node:fs'
+import { mkdir, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
-import { createMarkdownFilesWatcher } from '../../markdown/watcher.js'
+import { describe, expect, it, vi } from 'vitest'
+import { createMarkdownFilesWatcher, scanMarkdownFiles } from '../../markdown.js'
 import { findAllStories, watchStories } from '../../stories.js'
 import { createStoryIgnore } from '../../util/story-ignore.js'
 import { createMarkdownProject } from '../utils/markdown-project.js'
@@ -38,6 +39,86 @@ describe('project source discovery', () => {
         expect(project.ctx.markdownFiles.every(file => file.html?.includes('<h1'))).toBe(true)
       }
       finally { await stories.close() }
+    }
+    finally { await project.close() }
+  })
+
+  it.each(['dev', 'build'])('loads only matched external siblings during %s', async (mode) => {
+    const project = await createMarkdownProject()
+    const { ctx } = project
+    const components = join(ctx.root, 'packages/src')
+    ctx.root = join(ctx.root, 'apps/book')
+    ctx.config.storyMatch.push('../../packages/src/**/*.story.vue')
+    const story = join(components, 'Button.story.vue')
+    const docs = join(components, 'Button.story.md')
+    try {
+      await mkdir(ctx.root, { recursive: true })
+      await mkdir(components, { recursive: true })
+      await writeFile(story, '<template />')
+      await writeFile(docs, '# Button docs')
+      await writeFile(join(components, 'Other.story.md'), '# Unrelated docs')
+      const stories = mode === 'dev' ? await watchStories(ctx) : undefined
+      try {
+        if (stories) {
+          await stories.ready
+          await createMarkdownFilesWatcher(ctx)
+        }
+        else {
+          await findAllStories(ctx)
+          await scanMarkdownFiles(ctx)
+        }
+        expect(ctx.storyFiles.map(file => file.relativePath)).toEqual(['../../packages/src/Button.story.vue'])
+        const button = ctx.storyFiles[0]
+        expect(button.markdownFile?.html).toContain('Button docs')
+
+        if (!stories) {
+          return
+        }
+        writeFileSync(docs, '# Updated docs')
+        await vi.waitFor(() => expect(button.markdownFile?.html).toContain('Updated docs'))
+        await unlink(docs)
+        await vi.waitFor(() => expect(button.markdownFile).toBeUndefined())
+        await writeFile(docs, '# New docs')
+        await vi.waitFor(() => expect(button.markdownFile?.html).toContain('New docs'))
+
+        await unlink(story)
+        await vi.waitFor(() => expect(ctx.markdownFiles).toHaveLength(0))
+        expect(ctx.storyFiles).toHaveLength(0)
+        await writeFile(story, '<template />')
+        await vi.waitFor(() => expect(ctx.storyFiles[0]?.markdownFile?.html).toContain('New docs'))
+      }
+      finally { await stories?.close() }
+    }
+    finally { await project.close() }
+  })
+
+  it('pairs external docs by the final .story. marker even when another document shares the prefix', async () => {
+    const project = await createMarkdownProject()
+    const { ctx } = project
+    try {
+      await project.write('<template />', 'Button.story.example.story.vue')
+      await project.write('# Example docs', 'Button.story.example.story.md')
+      await project.write('# Unrelated docs', 'Button.story.md')
+      ctx.root = join(ctx.root, 'book')
+      await mkdir(ctx.root)
+      ctx.config.storyMatch = ['../*.story.vue']
+      await findAllStories(ctx)
+      await scanMarkdownFiles(ctx)
+      expect(ctx.storyFiles[0].markdownFile?.html).toContain('Example docs')
+      expect(ctx.markdownFiles.map(file => file.relativePath)).toEqual(['../Button.story.example.story.md'])
+    }
+    finally { await project.close() }
+  })
+
+  it('keeps standalone docs alongside a longer story name sharing the same prefix', async () => {
+    const project = await createMarkdownProject()
+    try {
+      await project.write('<template />', 'Button.story.example.story.vue')
+      await project.write('# Guide', 'Button.story.md')
+      await findAllStories(project.ctx)
+      await scanMarkdownFiles(project.ctx)
+      expect(project.ctx.markdownFiles[0].storyFile?.relativePath).toBe('Button.story.js')
+      expect(project.ctx.storyFiles.find(file => !file.virtual)?.markdownFile).toBeUndefined()
     }
     finally { await project.close() }
   })

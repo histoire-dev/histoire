@@ -7,6 +7,7 @@ import { getContextRegistry } from '../runtime/registry.js'
 import { waitForRuntimeWork } from '../runtime/wait.js'
 import { onStoryChange, onStoryListChange } from '../stories.js'
 import { createStoryIgnore } from '../util/story-ignore.js'
+import { watchExternalSiblings } from './external-siblings.js'
 import { createMarkdownFileManager } from './files.js'
 import { assertMarkdownActive } from './highlighter.js'
 import { createMarkdownRendererWithPlugins } from './renderer.js'
@@ -62,21 +63,30 @@ export async function createMarkdownFilesWatcher(ctx: Context, signal?: AbortSig
   }
   /** Invalidates an in-flight edit when a newer event for its path is admitted. */
   function changed(file: string, removed = false) {
-    if (!active() || !micromatch.isMatch(file, '**/*.story.md')) return
+    if (!active()) return
     const revision = (revisions.get(file) ?? 0) + 1
     revisions.set(file, revision)
     const current = () => active() && revisions.get(file) === revision
     enqueue(() => current() && (removed ? manager.remove(file) : manager.update(file, current)))
   }
+  const external = watchExternalSiblings(ctx, isIgnored, changed)
   const offStoryChange = onStoryChange(ctx, (file) => {
-    if (file) enqueue(manager.reconcile)
+    if (!file) {
+      return
+    }
+    external.include(file)
+    enqueue(manager.reconcile)
   })
-  const offStoryList = onStoryListChange(ctx, () => enqueue(manager.reconcile))
+  const offStoryList = onStoryListChange(ctx, () => {
+    external.refresh()
+    enqueue(manager.reconcile)
+  })
   /** Closes admission and listeners before draining already owned asynchronous work. */
   function stop() {
     if (!closing) {
       stopped = true
       revisions.clear()
+      external.stop()
       offStoryChange()
       offStoryList()
       signal?.removeEventListener('abort', onAbort)
@@ -91,9 +101,15 @@ export async function createMarkdownFilesWatcher(ctx: Context, signal?: AbortSig
   }
   getContextRegistry(ctx).cleanup.add(stop)
   signal?.addEventListener('abort', onAbort, { once: true })
-  watcher.on('add', file => changed(file))
-    .on('change', file => changed(file))
-    .on('unlink', file => changed(file, true))
+  /** Rename and unlink notifications can arrive without scan stats. */
+  function projectChanged(file: string, removed = false) {
+    if (micromatch.isMatch(file, '**/*.story.md')) {
+      changed(file, removed)
+    }
+  }
+  watcher.on('add', file => projectChanged(file))
+    .on('change', file => projectChanged(file))
+    .on('unlink', file => projectChanged(file, true))
     .on('error', report)
   try {
     await waitForRuntimeWork(scanned, signal)

@@ -4,13 +4,21 @@ import fs from 'fs-extra'
 import path from 'pathe'
 import { addStory, removeStory } from '../stories.js'
 
+/** Match the last story marker, preserving dotted names and compound extensions. */
+export function siblingMarkdownPath(file: string) {
+  const marker = file.lastIndexOf('.story.')
+  if (marker <= file.lastIndexOf('/') || file.endsWith('.md')) {
+    return
+  }
+  return `${file.slice(0, marker)}.story.md`
+}
+
 /** Resolves sibling precedence before either watcher has completed discovery. */
 function sibling(ctx: Context, file: ServerMarkdownFile) {
-  const stem = path.basename(file.absolutePath, '.md')
-  const searchPath = path.join(path.dirname(file.relativePath), stem)
-  const physical = ctx.storyFiles.find(story => !story.virtual && story.relativePath.startsWith(searchPath))
+  const physical = ctx.storyFiles.find(story => !story.virtual && siblingMarkdownPath(story.relativePath) === file.relativePath)
   const directory = path.dirname(file.absolutePath)
-  const exists = !!physical || (fs.existsSync(directory) && fs.readdirSync(directory).some(name => !name.endsWith('.md') && name.startsWith(stem)))
+  const filename = path.basename(file.absolutePath)
+  const exists = !!physical || (fs.existsSync(directory) && fs.readdirSync(directory).some(name => siblingMarkdownPath(name) === filename))
   return { physical, exists }
 }
 

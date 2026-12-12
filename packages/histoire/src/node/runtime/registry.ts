@@ -1,4 +1,5 @@
 import type { PluginConfigContext } from '@histoire/shared'
+import type { FSWatcher } from 'chokidar'
 import type { Context } from '../context.js'
 import type { ScreenshotSetupOwner } from './browser/setup/types.js'
 import type { ExecutionService } from './execution-service.js'
@@ -59,7 +60,7 @@ function createRegistry(ctx: Context) {
     /** Trusted root/cleanup access available during configuration hooks. */
     pluginContext,
     /** At most one filesystem story watcher per context, without process exclusion. */
-    storyWatcher: undefined as object | undefined,
+    storyWatcher: undefined as FSWatcher | undefined,
     /** Dev owner captured before Vite plugins configure finite execution routes. */
     execution: undefined as { service: ExecutionService, isActive: () => boolean } | undefined,
     /** One browser setup owner for this exact captured context/configuration. */

@@ -59,6 +59,11 @@ export async function watchStories(context: Context) {
       if (isIgnored(path)) {
         return true
       }
+      // The Markdown watcher only scans the project root. Share external
+      // directory watches so sibling edits do not require a second traversal.
+      if (path.endsWith('.story.md') && !isPathWithinRoot(context.root, path)) {
+        return false
+      }
       if (resolveStoryMatch.some(pattern => micromatch.isMatch(path, pattern))) {
         return false
       }
