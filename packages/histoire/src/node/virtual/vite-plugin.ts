@@ -1,13 +1,14 @@
 import type { Plugin as VitePlugin } from 'vite'
 import type { Context } from '../context.js'
 import { readFile } from 'node:fs/promises'
-import { resolve } from 'pathe'
+import { getContextRegistry } from '../runtime/registry.js'
 import { generateDocSearchData, generateTitleSearchData, getSearchDataJS } from '../search.js'
 import { resolveAccessibilityRuntime } from '../util/resolve-accessibility-runtime.js'
 import { createAxeEngineModule } from './axe-engine.js'
 import { EMBED_SOURCE_ID, embedSourceModule, LOCAL_SOURCE_ID, RESOLVED_EMBED_SOURCE_ID, RESOLVED_LOCAL_SOURCE_ID } from './embed/virtual.js'
 import * as VirtualFiles from './index.js'
 import { MARKETPLACE_OFFICIAL_ID, RESOLVED_MARKETPLACE_OFFICIAL_ID, resolvedMarketplaceOfficial } from './resolved-marketplace-official.js'
+import { resolveSetup } from './setup.js'
 import { ID_SEPARATOR } from './util.js'
 
 export function createVirtualFilesPlugin(ctx: Context, isServer: boolean) {
@@ -30,25 +31,11 @@ export function createVirtualFilesPlugin(ctx: Context, isServer: boolean) {
         return VirtualFiles.RESOLVED_STORIES_ID
       }
       if (id.startsWith(VirtualFiles.SETUP_ID)) {
-        const setupFileConfig = ctx.config.setupFile
-        if (setupFileConfig) {
-          let file: string
-          if (typeof setupFileConfig === 'string') {
-            file = setupFileConfig
-          }
-          else if (isServer && 'server' in setupFileConfig) {
-            file = setupFileConfig.server
-          }
-          else if (!isServer && 'browser' in setupFileConfig) {
-            file = setupFileConfig.browser
-          }
-          if (file) {
-            return this.resolve(resolve(ctx.root, file), importer, {
-              skipSelf: true,
-            })
-          }
+        const setup = await resolveSetup(ctx, isServer, file => this.resolve(file, importer, { skipSelf: true }))
+        if (isServer && command === 'serve' && typeof setup !== 'string') {
+          getContextRegistry(ctx).events.emit('collectionSetupResolved', setup.id)
         }
-        return VirtualFiles.NOOP_ID
+        return setup
       }
       if (id.startsWith(VirtualFiles.CONFIG_ID)) {
         return VirtualFiles.RESOLVED_CONFIG_ID

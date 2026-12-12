@@ -13,7 +13,9 @@ import path from 'pathe'
 import pc from 'picocolors'
 import { ViteNodeServer } from 'vite-node/server'
 import { getContextRegistry } from '../runtime/registry.js'
+import { notifyStoryChange } from '../stories.js'
 import { slash } from '../util/fs.js'
+import { watchCollectionSetup } from '../virtual/setup.js'
 import { readStorySourceSha256 } from './catalog-cache.js'
 import { formatThrown } from './errors.js'
 import { finalizeCollectedStoryFile } from './finalize.js'
@@ -62,7 +64,8 @@ export function useCollectStories(options: UseCollectStoriesOptions, ctx: Contex
   let stopped = false
   let destroying: Promise<void> | undefined
   let invalidationRevision = 0
-  let invalidateAll = false
+  let resetRevision = 0
+  const setup = mainServer && watchCollectionSetup(ctx, server, mainServer.watcher)
   const invalidatedFiles = new Set<string>()
 
   /** Clears Vite transforms for this collection server only. */
@@ -95,27 +98,31 @@ export function useCollectStories(options: UseCollectStoriesOptions, ctx: Contex
     }
   }
 
-  /** Invalidates only this pool; removed when its owning collector stops. */
-  function invalidate(file: string) {
-    if (!stopped) {
-      file = slash(file)
-      invalidationRevision++
-      // Every pool worker receives its own captured revision at task admission.
-      // Parent-port messages alone can be delayed by Tinypool's idle Atomics.wait.
-      if (!invalidateAll) {
-        invalidatedFiles.add(file)
-        if (invalidatedFiles.size > 4096) {
-          invalidateAll = true
-          invalidatedFiles.clear()
-        }
-      }
-      threadPool.broadcastMessage({
-        kind: 'hst:invalidate',
-        file,
-      })
+  /** A failed setup import has no resolved dependency edge to invalidate. */
+  function invalidate(event: string, file: string) {
+    if (stopped) {
+      return
+    }
+    file = slash(file)
+    const setupChanged = setup?.paths.has(file) && ['add', 'change', 'unlink'].includes(event)
+    if (!setupChanged && event !== 'change') {
+      return
+    }
+    invalidationRevision++
+    invalidatedFiles.add(file)
+    // Each idle worker must observe a reset once, even if it missed intervening edits.
+    if (setupChanged || invalidatedFiles.size > 4096) {
+      resetRevision = invalidationRevision
+      invalidatedFiles.clear()
+    }
+    if (setupChanged) {
+      notifyStoryChange(ctx)
+    }
+    else {
+      threadPool.broadcastMessage({ kind: 'hst:invalidate', file })
     }
   }
-  mainServer?.watcher.on('change', invalidate)
+  mainServer?.watcher.on('all', invalidate)
 
   /** Executes registered source and records success without trusting stale metadata. */
   async function executeStoryFile(storyFile: ServerStoryFile): Promise<StoryCollectionOutcome> {
@@ -130,7 +137,7 @@ export function useCollectStories(options: UseCollectStoriesOptions, ctx: Contex
         base: server.config.base,
         storyFile,
         port: workerPort,
-        invalidation: { revision: invalidationRevision, files: [...invalidatedFiles], all: invalidateAll },
+        invalidation: { revision: invalidationRevision, files: [...invalidatedFiles], resetRevision },
       }
       const { storyData } = await threadPool.run(payload, {
         transferList: [
@@ -177,7 +184,8 @@ export function useCollectStories(options: UseCollectStoriesOptions, ctx: Contex
   function destroy() {
     if (!destroying) {
       stopped = true
-      mainServer?.watcher.off('change', invalidate)
+      setup?.stop()
+      mainServer?.watcher.off('all', invalidate)
       destroying = (async () => {
         try {
           await threadPool.destroy()

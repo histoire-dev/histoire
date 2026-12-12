@@ -67,7 +67,8 @@ export function createStoryCollector(options: StoryCollectorOptions) {
 
   // onStoryChange debouncing
   let queued = false
-  let queuedFiles: ServerStoryFile[] = []
+  let fullRefresh = false
+  let queuedFiles = new Set<ServerStoryFile>()
   let currentFiles: ServerStoryFile[] = []
   let queueTimer
   let collecting = false
@@ -92,49 +93,33 @@ export function createStoryCollector(options: StoryCollectorOptions) {
     }
   }
 
-  const offStoryChange = onStoryChange(ctx, async (changedFile) => {
-    if (!isActive()) return
-    if (changedFile && !didAllStoriesYet && !collecting) {
+  /** Keep edited sources for HMR even when a setup or inventory change expands the batch. */
+  function queue(changedFile?: ServerStoryFile) {
+    if (!isActive() || (changedFile && !didAllStoriesYet && !collecting)) {
       return
     }
-
     if (changedFile) {
-      if (!queuedFiles.includes(changedFile)) {
-        queuedFiles.push(changedFile)
-      }
+      queuedFiles.add(changedFile)
     }
     else {
-      queuedFiles = []
+      fullRefresh = true
     }
+    if (queued) {
+      return
+    }
+    queued = true
+    // Block admission during the debounce while published metadata may be stale.
+    void announce({ phase: 'started', files: changedFile ? [changedFile] : ctx.storyFiles.slice() }).catch(error => console.error(error))
+    if (!collecting) {
+      clearTimeout(queueTimer)
+      queueTimer = setTimeout(() => {
+        void collect().catch(error => console.error(error))
+      }, 100)
+    }
+  }
 
-    if (!queued) {
-      queued = true
-      // Block admission during the debounce as well as worker execution. The
-      // previously published metadata may no longer match files on disk.
-      void announce({ phase: 'started', files: changedFile ? [changedFile] : ctx.storyFiles.slice() }).catch(error => console.error(error))
-      if (!collecting) {
-        clearTimeout(queueTimer)
-        // Debounce
-        queueTimer = setTimeout(() => {
-          void collect().catch(error => console.error(error))
-        }, 100)
-      }
-    }
-  })
-
-  const offStoryListChange = onStoryListChange(ctx, () => {
-    if (isActive()) {
-      queuedFiles = []
-      queued = true
-      void announce({ phase: 'started', files: ctx.storyFiles.slice() }).catch(error => console.error(error))
-      if (!collecting) {
-        clearTimeout(queueTimer)
-        queueTimer = setTimeout(() => {
-          void collect().catch(error => console.error(error))
-        }, 100)
-      }
-    }
-  })
+  const offStoryChange = onStoryChange(ctx, queue)
+  const offStoryListChange = onStoryListChange(ctx, () => queue())
 
   /** Refreshes the virtual modules that bake story metadata at transform time. */
   function invalidateCatalogModules() {
@@ -150,8 +135,10 @@ export function createStoryCollector(options: StoryCollectorOptions) {
 
     clearCache()
 
-    currentFiles = queuedFiles.slice()
-    queuedFiles = []
+    const edited = queuedFiles
+    currentFiles = fullRefresh ? [] : [...edited]
+    fullRefresh = false
+    queuedFiles = new Set()
     queued = false
     const files = currentFiles.length ? currentFiles : ctx.storyFiles.slice()
     const paths = new Set(ctx.storyFiles.map(file => file.path))
@@ -161,14 +148,6 @@ export function createStoryCollector(options: StoryCollectorOptions) {
     const flag = revalidate ? { revalidate } : {}
     const before = revalidate ? serializeStories(ctx.storyFiles) : undefined
     await announce({ phase: 'started', files, ...flag })
-    /** Records typed outcomes while keeping legacy injected executors compatible. */
-    async function execute(file: ServerStoryFile) {
-      const outcome = await executeStoryFile(file)
-      outcomes.set(file.path, outcome ?? { status: file.story ? 'collected' : 'empty' })
-    }
-
-    console.log('Collect stories start', currentFiles.length ? currentFiles.map(f => f.fileName).join(', ') : 'all')
-    const time = performance.now()
     // Buffered instead of sent inline: the app reloads the preview iframe on
     // this event and the fresh iframe re-imports the preview runtime virtual
     // module, which bakes story metadata at transform time. Sending here would
@@ -177,19 +156,27 @@ export function createStoryCollector(options: StoryCollectorOptions) {
     // intentionally silent nothing would re-trigger a reload afterwards. This
     // is reproducible as soon as two story files change in one batch.
     const changedStories: HistoireStoryChangedPayload[] = []
+    /** Records typed outcomes while keeping legacy injected executors compatible. */
+    async function execute(file: ServerStoryFile) {
+      const previousId = file.story?.id
+      const outcome = await executeStoryFile(file)
+      outcomes.set(file.path, outcome ?? { status: file.story ? 'collected' : 'empty' })
+      if (!isActive() || !edited.has(file)) {
+        return
+      }
+      if (previousId && previousId !== file.story?.id) {
+        invalidateModule(VirtualFiles.getResolvedStorySourceId(previousId))
+      }
+      if (file.story) {
+        invalidateModule(VirtualFiles.getResolvedStorySourceId(file.story.id))
+        changedStories.push({ storyId: file.story.id, hasVitestMocks: fileHasVitestMocks(file) })
+      }
+    }
+
+    console.log('Collect stories start', currentFiles.length ? currentFiles.map(f => f.fileName).join(', ') : 'all')
+    const time = performance.now()
     if (currentFiles.length) {
-      await Promise.all(currentFiles.map(async (storyFile) => {
-        const previousId = storyFile.story?.id
-        await execute(storyFile)
-        if (isActive() && previousId && previousId !== storyFile.story?.id) invalidateModule(VirtualFiles.getResolvedStorySourceId(previousId))
-        if (isActive() && storyFile.story) {
-          invalidateModule(VirtualFiles.getResolvedStorySourceId(storyFile.story.id))
-          changedStories.push({
-            storyId: storyFile.story.id,
-            hasVitestMocks: fileHasVitestMocks(storyFile),
-          })
-        }
-      }))
+      await Promise.all(currentFiles.map(execute))
     }
     else {
       // Full update

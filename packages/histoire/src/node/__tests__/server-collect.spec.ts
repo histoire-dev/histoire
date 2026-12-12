@@ -188,6 +188,35 @@ describe('createStoryCollector', () => {
     await collector.stop()
   })
 
+  it.each(['setup first', 'story first'])('refreshes all stories and publishes the edited source once (%s)', async (order) => {
+    const file = { fileName: 'a', path: '/a.vue', relativePath: 'a.vue', virtual: true, moduleCode: '', story: { id: 'a' } }
+    const { collector, ctx, invalidated } = createCollector(file)
+    ctx.storyFiles.push({ ...file, path: '/b.vue', story: { id: 'b' } } as any)
+    try {
+      await collector.collect()
+      invalidated.length = 0
+      const batches: string[][] = []
+      collector.onCollection((event) => {
+        if (event.phase === 'completed') {
+          batches.push(event.files.map(file => file.path))
+        }
+      })
+      if (order === 'setup first') {
+        notifyStoryChange(ctx)
+      }
+      notifyStoryChange(ctx, ctx.storyFiles[0])
+      if (order === 'story first') {
+        notifyStoryChange(ctx)
+      }
+      await vi.waitFor(() => expect(batches).toEqual([['/a.vue', '/b.vue']]))
+      expect(invalidated).toContain(VirtualFiles.getResolvedStorySourceId('a'))
+      expect(server.sent.filter(message => message.event === STORY_CHANGED_EVENT).map(message => message.payload.storyId)).toEqual(['a'])
+    }
+    finally {
+      await collector.stop()
+    }
+  })
+
   it('publishes unlinked membership after invalidation and never executes removed files', async () => {
     const file = { fileName: 'a', path: '/project/a.js', relativePath: 'a.js', story: { id: 'a' } }
     const ctx = createTestContext({ storyFiles: [file] })

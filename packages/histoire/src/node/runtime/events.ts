@@ -2,6 +2,8 @@ import type { ServerStoryFile } from '@histoire/shared'
 
 /** Internal inventory notifications; every subscriber belongs to one context. */
 export interface ProjectEvents {
+  /** Vite's actual collection setup file, including resolved extensions and directory indexes. */
+  collectionSetupResolved: string
   /** Changed registered source, or a full collection request. */
   storyChanged: ServerStoryFile | undefined
   /** Registered story add/remove inventory changed. */

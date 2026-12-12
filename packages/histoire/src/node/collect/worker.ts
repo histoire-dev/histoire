@@ -29,8 +29,8 @@ export interface Payload {
     revision: number
     /** Bounded set of changed project modules. */
     files: string[]
-    /** Full eviction once the bounded inventory overflows. */
-    all: boolean
+    /** Last revision requiring a full reset, including unresolved setup imports. */
+    resetRevision: number
   }
 }
 
@@ -100,8 +100,12 @@ export default async (payload: Payload): Promise<ReturnData> => {
     // Tinypool may defer parentPort invalidations while its idle worker blocks.
     // Apply the task's captured changes first, including importing story modules.
     if (payload.invalidation && payload.invalidation.revision !== _invalidationRevision) {
-      if (payload.invalidation.all) _moduleCache.clear()
-      else _moduleCache.invalidateDepTree(payload.invalidation.files)
+      if (_invalidationRevision < payload.invalidation.resetRevision) {
+        _moduleCache.clear()
+      }
+      else {
+        _moduleCache.invalidateDepTree(payload.invalidation.files)
+      }
       _invalidationRevision = payload.invalidation.revision
     }
     // Explicit recollection and virtual Markdown updates also require fresh target

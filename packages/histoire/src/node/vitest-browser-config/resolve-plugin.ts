@@ -8,7 +8,6 @@ import {
   BROWSER_COLLECTOR_ID,
   GENERATED_GLOBAL_SETUP,
   GENERATED_SETUP_CODE,
-  NOOP_ID,
   PREVIEW_RUNTIME_ID,
   RESOLVED_BROWSER_COLLECTOR_ID,
   RESOLVED_GENERATED_GLOBAL_SETUP,
@@ -18,6 +17,7 @@ import {
   SETUP_ID,
   TEST_HARNESS_ID,
 } from '../virtual/index.js'
+import { resolveSetup } from '../virtual/setup.js'
 import { ID_SEPARATOR } from '../virtual/util.js'
 
 const require = createRequire(import.meta.url)
@@ -108,29 +108,7 @@ export function createVitestBrowserResolvePlugin(ctx?: Context, isServer = false
       }
 
       if (id.startsWith(SETUP_ID)) {
-        const setupFileConfig = ctx?.config.setupFile
-        if (!setupFileConfig) {
-          return NOOP_ID
-        }
-
-        let file: string | undefined
-        if (typeof setupFileConfig === 'string') {
-          file = setupFileConfig
-        }
-        else if (isServer && 'server' in setupFileConfig) {
-          file = setupFileConfig.server
-        }
-        else if (!isServer && 'browser' in setupFileConfig) {
-          file = setupFileConfig.browser
-        }
-
-        if (!file || !ctx) {
-          return NOOP_ID
-        }
-
-        return await this.resolve(resolve(ctx.root, file), importer, {
-          skipSelf: true,
-        })
+        return resolveSetup(ctx, isServer, file => this.resolve(file, importer, { skipSelf: true }))
       }
     },
     load(id) {
