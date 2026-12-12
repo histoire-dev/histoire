@@ -49,3 +49,15 @@ export function getHistoireColorChannels(parsed: HistoireParsedColor): { channel
   }
   return { channels: channels.map(value => String(Math.round(Math.max(0, Math.min(255, value)) * 1000) / 1000)).join(' '), alpha: String(Math.max(0, Math.min(1, opacity))) }
 }
+
+/**
+ * Resolve palette entries for rgb(channels / alpha). Relative RGB lets the
+ * browser read a live host color and its alpha without parsing it at build time.
+ */
+export function resolveHistoireColorChannels(input: unknown) {
+  if (typeof input === 'string' && /^var\(\s*--[\w-]+\s*\)$/.test(input.trim())) {
+    return { channels: `from ${input.trim()} r g b`, alpha: 'alpha' }
+  }
+  const parsed = parseColor(input)
+  return parsed ? getHistoireColorChannels(parsed) : null
+}

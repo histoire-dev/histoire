@@ -1,5 +1,5 @@
 import type { Context } from '../context.js'
-import { getHistoireColorChannels, parseColor } from '@histoire/protocol'
+import { resolveHistoireColorChannels } from '@histoire/protocol'
 import { DEFAULT_THEME_FONTS } from '@histoire/shared'
 import { resolvedWorkbenchPalette } from './workbench-palette.js'
 
@@ -9,9 +9,8 @@ export function resolvedTheme(ctx: Context) {
   // Colors
   for (const color in ctx.config.theme?.colors ?? {}) {
     for (const key in ctx.config.theme.colors[color]) {
-      const parsed = parseColor(ctx.config.theme.colors[color][key])
-      if (!parsed) continue
-      const value = getHistoireColorChannels(parsed)
+      const value = resolveHistoireColorChannels(ctx.config.theme.colors[color][key])
+      if (!value) continue
       const name = `--_histoire-color-${color}-${key}`
       css += `${name}: ${value.channels};${name}-alpha: ${value.alpha};`
     }

@@ -1,4 +1,4 @@
-import { parseColor } from './color.js'
+import { resolveHistoireColorChannels } from './color.js'
 
 /** Default source neutral palette, distinct from authored C1 semantic surfaces. */
 export const histoireDefaultNeutralColors = {
@@ -50,7 +50,7 @@ export function getHistoireSemanticThemeOverrides(colors: Record<string, Record<
     const defaults: Readonly<Record<string, string>> = color === 'primary' ? histoireDefaultAccentColors : histoireDefaultNeutralColors
     for (const [semantic, shade] of Object.entries(shades[color])) {
       const input = colors[color]?.[shade]
-      if (!input || !parseColor(input) || input === defaults[shade]) continue
+      if (!input || !resolveHistoireColorChannels(input) || input === defaults[shade]) continue
       variables[`--histoire-${semantic}-rgb`] = `var(--_histoire-color-${color}-${shade})`
       if (semantic !== 'accent-soft' || !dark) variables[`--histoire-${semantic}-alpha`] = `var(--_histoire-color-${color}-${shade}-alpha, 1)`
     }

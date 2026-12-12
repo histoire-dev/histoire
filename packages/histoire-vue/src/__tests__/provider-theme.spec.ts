@@ -25,3 +25,12 @@ it('maps only customized semantic shades with shared workbench roles and alpha',
   expect(dark['--histoire-input']).toBe('rgb(var(--histoire-input-rgb) / var(--histoire-input-alpha, 1))')
   expect(dark).not.toHaveProperty('--histoire-border')
 })
+
+it('keeps host palette references live for semantic colors and rejects extra declarations', () => {
+  const source = config({ gray: { 100: 'var(--host-bg)', 50: 'var(--host-bg); color:red' } })
+  const variables = getHistoireThemeVariables(source, false)
+  expect(variables['--_histoire-color-gray-100']).toBe('from var(--host-bg) r g b')
+  expect(variables['--_histoire-color-gray-100-alpha']).toBe('alpha')
+  expect(variables['--histoire-canvas-rgb']).toBe('var(--_histoire-color-gray-100)')
+  expect(variables).not.toHaveProperty('--histoire-surface')
+})
