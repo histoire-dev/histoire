@@ -45,7 +45,6 @@ export function useCollectStories(options: UseCollectStoriesOptions, ctx: Contex
         ...ctx.config.viteNodeInlineDeps ?? [],
         new RegExp(path.resolve(getContextRegistry(ctx).tempDir, 'plugins').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
       ],
-      fallbackCJS: true,
     },
     transformMode: ctx.config.viteNodeTransformMode,
   })
