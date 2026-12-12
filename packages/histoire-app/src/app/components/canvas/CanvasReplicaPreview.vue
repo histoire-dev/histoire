@@ -2,12 +2,11 @@
 import type { StoryFrameStatus } from './frames/acquire-story-frame.js'
 import { useHistoireSession, useHistoireSnapshot } from '@histoire/vue'
 import { useHistoireContext } from '@histoire/vue/internal'
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useCanvasFrames, useCanvasFrameState, useCanvasStore } from '../../composables/canvas-settings.js'
 import { useMatrixStore } from '../../stores/matrix.js'
 import { useCanvasStartupCoordinator } from './frame-startup-coordinator.js'
 import { acquireStoryFrame } from './frames/acquire-story-frame.js'
-import { useFrameSnapshot } from './snapshots/useFrameSnapshot.js'
 import { useCanvasContentSizing } from './useCanvasContentSizing.js'
 
 const props = defineProps<{
@@ -27,7 +26,7 @@ const props = defineProps<{
   /** Matrix cell prop projection; never writes into canonical session. */
   propsOverride?: Record<string, unknown>
 }>()
-const emit = defineEmits<{ status: [status: 'loading' | 'ready' | 'error', error?: unknown], snapshot: [shown: boolean] }>()
+const emit = defineEmits<{ status: [status: 'loading' | 'ready' | 'error', error?: unknown] }>()
 const canonical = useHistoireSession()
 const context = useHistoireContext()
 const snapshot = useHistoireSnapshot()
@@ -37,9 +36,6 @@ const container = ref<HTMLElement>()
 const ready = ref(false)
 // eslint-disable-next-line ts/no-use-before-define -- prop acknowledgement is awaited only after startup.
 const contentSizing = useCanvasContentSizing({ canvas: store, canonical, snapshot, container, ready, target: () => props, wait: () => frame.wait() })
-// Last rendering of this cell, shown until its live frame is ready.
-const frameSnapshot = useFrameSnapshot({ canvas: store, snapshot, target: () => props, previewBase: () => props.previewBase, container, ready, content: contentSizing })
-watch(() => !!frameSnapshot.document.value && !ready.value, shown => emit('snapshot', shown), { immediate: true })
 const frame = acquireStoryFrame({
   canonical,
   frames: useCanvasFrames(),
@@ -76,13 +72,11 @@ function status(value: StoryFrameStatus, error?: unknown): void {
 
 onMounted(() => void frame.start())
 onBeforeUnmount(frame.release)
-defineExpose({ retry: frame.start, getSource: frame.getSource })
+defineExpose({ container, retry: frame.start, getSource: frame.getSource })
 </script>
 
 <template>
   <div class="htw:relative htw:w-full htw:h-full">
     <div ref="container" class="histoire-canvas-replica htw:data-[interactive=false]:[&_iframe]:pointer-events-none htw:group-data-[panning=true]/viewport:[&_iframe]:pointer-events-none htw:w-full htw:h-full htw:[color-scheme:normal]" :data-interactive="interactive ?? true" :aria-busy="!ready" :inert="!ready ? true : undefined" />
-    <!-- Script-less copy of the last rendering; same origin only so fonts and assets load. -->
-    <iframe v-if="frameSnapshot.document.value && !ready" class="htw:absolute htw:inset-0 htw:w-full htw:h-full htw:border-0 htw:[color-scheme:normal] htw:pointer-events-none" :srcdoc="frameSnapshot.document.value" sandbox="allow-same-origin" tabindex="-1" aria-hidden="true" />
   </div>
 </template>

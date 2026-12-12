@@ -1,10 +1,11 @@
-import type { HistoireSession } from '@histoire/sdk'
 import type { Ref } from 'vue'
 import type { CanvasStore } from '../../../stores/canvas.js'
-import type { CanvasSize } from '../pan/usePanZoom.js'
+import type { CanvasFrameLayout } from '../frame-layout.js'
+import { useHistoireSnapshot } from '@histoire/vue'
 import { computed, onBeforeUnmount, shallowRef, watch } from 'vue'
 import { isColorSchemeDark } from '../../../../embed/color-scheme.js'
 import { whenCanvasStartupIdle } from '../canvas-startup-activity.js'
+import { canvasContentKey } from '../content-sizes.js'
 import { captureFrameSnapshot } from './capture.js'
 import { renderFrameSnapshot } from './document.js'
 import { createFrameSnapshotStore } from './store.js'
@@ -26,50 +27,56 @@ function getStore() {
 export function useFrameSnapshot(options: {
   /** Nearest workbench: content sizes and auto-fit mode. */
   canvas: CanvasStore
-  /** Current snapshot supplied by provider. */
-  snapshot: Ref<ReturnType<HistoireSession['getSnapshot']>>
-  /** Current exact rendered cell/variant target. */
-  target: () => { frameId: string, storyId: string, variantId: string, propsOverride?: Record<string, unknown>, viewport?: unknown }
+  /** Visible variant, including frames awaiting live admission. */
+  target: () => CanvasFrameLayout
+  /** Single uses native viewport dimensions. */
+  single: Ref<boolean>
   /** Configured standalone source base, resolving the snapshot's relative URLs. */
   previewBase: () => string
   /** Replica container holding the same-origin sandbox iframe. */
-  container: Ref<HTMLElement | undefined>
+  container: () => HTMLElement | undefined
   /** Runtime restoration completed for current actor. */
   ready: Ref<boolean>
-  /** Content size cache key of the cell, and its measured size. */
-  content: { key: Ref<string>, size: Ref<CanvasSize | undefined> }
 }) {
+  const snapshot = useHistoireSnapshot()
+  const contentKey = computed(() => canvasContentKey(snapshot.value, options.target()))
+  const size = computed(() => options.canvas.autoFitContent ? options.canvas.contentSizes.get(options.target().id, contentKey.value) : undefined)
   /** `srcdoc` of the stored snapshot, until the live frame is ready. */
   const document = shallowRef<string>()
   const key = computed(() => {
-    const value = options.snapshot.value
+    const value = snapshot.value
     const target = options.target()
-    if (target.propsOverride || !value.source || typeof window === 'undefined') return ''
+    if (!value.source || typeof window === 'undefined') return ''
     return JSON.stringify([value.source.sourceId, target.storyId, target.variantId, isColorSchemeDark(value.settings.colorScheme, window)])
   })
   let cancelCapture = () => {}
 
-  watch(key, async (current) => {
+  watch([key, options.ready], async ([current, ready], _, onCleanup) => {
     document.value = undefined
-    if (!current || options.ready.value) return
+    if (!current || ready) return
+    // A fast pan can retire the frame before IndexedDB answers.
+    let retired = false
+    onCleanup(() => {
+      retired = true
+    })
     const stored = await getStore()?.get(current).catch(() => undefined)
-    if (!stored || key.value !== current || options.ready.value) return
+    if (retired || !stored || key.value !== current || options.ready.value) return
     document.value = renderFrameSnapshot(stored, stored.css, new URL('__sandbox.html', options.previewBase()).href)
     // The stored size gives the cell its final height before the frame measures it.
     const target = options.target()
-    const width = options.snapshot.value.settings.responsiveWidth
-    if (stored.size && stored.width === width && !target.viewport && options.canvas.autoFitContent && !options.content.size.value && options.content.key.value) {
-      options.canvas.contentSizes.set(target.frameId, options.content.key.value, stored.size)
+    const width = snapshot.value.settings.responsiveWidth
+    if (stored.size && stored.width === width && !options.single.value && options.canvas.autoFitContent && !size.value && contentKey.value) {
+      options.canvas.contentSizes.set(target.id, contentKey.value, stored.size)
     }
   }, { immediate: true })
 
   /** Records the cell as currently rendered. */
   function capture(current: string): void {
-    const frameDocument = options.container.value?.querySelector('iframe')?.contentDocument
+    const frameDocument = options.container()?.querySelector('iframe')?.contentDocument
     if (!options.ready.value || key.value !== current || !frameDocument?.body) return
     try {
-      const size = options.content.size.value
-      void getStore()?.put(current, captureFrameSnapshot(frameDocument), size ? { size, width: options.snapshot.value.settings.responsiveWidth } : {}).catch(() => {})
+      const measured = size.value
+      void getStore()?.put(current, captureFrameSnapshot(frameDocument), measured ? { size: measured, width: snapshot.value.settings.responsiveWidth } : {}).catch(() => {})
     }
     catch {
       // Unreadable document (cross-origin embed): no snapshot.
@@ -79,7 +86,6 @@ export function useFrameSnapshot(options: {
   watch(options.ready, (ready) => {
     cancelCapture()
     if (!ready) return
-    document.value = undefined
     const current = key.value
     if (!current) return
     // Capturing serializes the cell: wait until frames stopped loading.
@@ -94,5 +100,5 @@ export function useFrameSnapshot(options: {
   }, { immediate: true })
   onBeforeUnmount(() => cancelCapture())
 
-  return { document }
+  return document
 }

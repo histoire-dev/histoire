@@ -1,9 +1,12 @@
+import { createRequire } from 'node:module'
+import { resolve } from 'node:path'
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import CanvasFrame from '../../../histoire-app/src/app/components/canvas/CanvasFrame.vue'
 import CanvasMatrixPrimary from '../../../histoire-app/src/app/components/canvas/CanvasMatrixPrimary.vue'
 import { layoutCanvasFrames, visibleCanvasFrames } from '../../../histoire-app/src/app/components/canvas/frame-layout.js'
 import { clientToCanvas } from '../../../histoire-app/src/app/components/canvas/pan/usePanZoom.js'
+import { createFrameSnapshotStore } from '../../../histoire-app/src/app/components/canvas/snapshots/store.js'
 import { deferred } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
 import { canvasLifetimeFixture } from './fixtures/canvas-lifetime.js'
 import { replica } from './fixtures/frame-replica.js'
@@ -203,8 +206,15 @@ describe('canvas frame runtime lifetime', () => {
     expect(test.wrapper.getComponent(CanvasMatrixPrimary).props('active')).toBe(true)
   })
 
-  it('bounds frame DOM to viewport plus selected inspector owner for large stories', async () => {
+  it('bounds large stories to visible frames and selected owner while restoring cached variants during pan', async () => {
     const test = await lifetimeFixture(2, 1000, 0.1)
+    // Reuse the IndexedDB emulator installed for the snapshot store tests.
+    const require = createRequire(resolve(__dirname, '../../../histoire/package.json'))
+    vi.stubGlobal('indexedDB', require('fake-indexeddb').indexedDB)
+    const key = JSON.stringify([test.canonical.getSnapshot().source!.sourceId, 'a:b', 'variant-999', false])
+    await createFrameSnapshotStore().put(key, { htmlAttributes: {}, bodyAttributes: {}, body: '<p>Cached last variant</p>', css: '' })
+    test.canvas.panning = true
+    await flushPromises()
     const firstWindow = test.wrapper.findAllComponents(CanvasFrame)
 
     expect(firstWindow.length).toBeGreaterThan(0)
@@ -226,6 +236,11 @@ describe('canvas frame runtime lifetime', () => {
     expect(finalWindow.some(frame => frame.props('frame').variantId === 'variant-999')).toBe(true)
     expect(finalWindow.some(frame => frame.props('frame').variantId === 'c')).toBe(true)
 
+    const last = finalWindow.find(frame => frame.props('frame').variantId === 'variant-999')!
+    await vi.waitFor(() => expect(last.element.querySelector('iframe[srcdoc]')?.getAttribute('srcdoc')).toContain('Cached last variant'), { timeout: 1500 })
+    expect(last.find('iframe:not([srcdoc])').exists()).toBe(false)
+    expect(last.text()).toBe('Variant 999')
+
     const allFrames = layoutCanvasFrames('a:b', variants.map(variant => variant.id), {
       width: first.props('width'),
       height: first.props('height'),
@@ -239,5 +254,14 @@ describe('canvas frame runtime lifetime', () => {
     const expected = new Set(visible.map(frame => frame.variantId))
     expected.add('c')
     expect(new Set(finalWindow.map(frame => frame.props('frame').variantId))).toEqual(expected)
+    test.prepareChild.mockImplementation((child) => {
+      child.source.descriptor.catalog.stories[0].variants = variants
+    })
+    test.canvas.panning = false
+    await last.get('button').trigger('click')
+    await vi.waitFor(() => {
+      expect(last.find('iframe:not([srcdoc])').exists()).toBe(true)
+      expect(last.find('iframe[srcdoc]').exists()).toBe(false)
+    })
   })
 })

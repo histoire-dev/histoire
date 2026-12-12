@@ -16,6 +16,7 @@ import { useFrameBadges } from './frame-badges.js'
 import { CANVAS_FRAME_LABEL_HEIGHT, type CanvasFrameLayout } from './frame-layout.js'
 import { isFrameMenuShortcut, openFrameMenu } from './frame-menu.js'
 import FramePaddingAligners from './FramePaddingAligners.vue'
+import { useFrameSnapshot } from './snapshots/useFrameSnapshot.js'
 
 const props = defineProps<{
   /** Complete canvas target and logical bounds. */
@@ -57,16 +58,28 @@ const frameActions = useFrameActions()
 const test = computed(() => tests?.rows.value.find(row => row.target.storyId === props.frame.storyId && row.target.variantId === props.frame.variantId))
 /** Plugin badges of this frame's header. */
 const badges = useFrameBadges(() => ({ key: props.frame.id, target: { storyId: props.frame.storyId, variantId: props.frame.variantId } }))
-const replica = ref<{ retry: () => Promise<void> }>()
+const replica = ref<InstanceType<typeof CanvasReplicaPreview>>()
 const status = ref<'loading' | 'ready' | 'error'>('loading')
-const loadingVisible = useLoadingDelay(() => status.value === 'loading', () => props.frame.id)
+const loadingVisible = useLoadingDelay(() => props.live && status.value === 'loading', () => props.frame.id)
 const testRunningVisible = useLoadingDelay(() => !!test.value?.running, () => props.frame.id)
-/** A previous rendering stands in while the cell loads. */
-const snapshotShown = ref(false)
 const error = ref<unknown>()
 const single = computed(() => props.presentation === 'single')
+// Visible frames own the snapshot across admission, so panning never starts a runtime.
+const snapshotDocument = useFrameSnapshot({
+  canvas,
+  target: () => props.frame,
+  single,
+  previewBase: () => props.previewBase,
+  container: () => replica.value?.container,
+  ready: computed(() => props.live && status.value === 'ready'),
+})
+watch(() => props.live, (live) => {
+  if (!live) {
+    updateStatus('loading')
+  }
+})
 /** Snapshots need the title row to tell they aren't live yet; Single has none. */
-const showSnapshot = computed(() => snapshotShown.value && !single.value)
+const showSnapshot = computed(() => !!snapshotDocument.value && !single.value)
 /** Keep the visible indicator and the frame button's description in sync. */
 const indicator = computed(() => {
   const row = test.value
@@ -210,10 +223,12 @@ function openMenu(event: MouseEvent | KeyboardEvent) {
     </span>
     <div class="htw:relative htw:w-full htw:overflow-hidden htw:border htw:border-solid htw:border-border htw:rounded-[7px] htw:bg-white htw:group-data-[single=true]/frame:border-0 htw:group-data-[selected=true]/frame:border-accent htw:group-data-[highlighted=true]/frame:border-accent htw:group-data-[selected=true]/frame:after:content-[''] htw:after:hidden htw:group-data-[selected=true]/frame:after:block htw:after:absolute htw:after:inset-0 htw:after:rounded-[inherit] htw:after:pointer-events-none htw:after:z-[3] htw:after:shadow-[inset_0_0_0_1px_var(--histoire-accent)] htw:group-data-[single=true]/frame:after:shadow-[inset_0_0_0_1px_var(--histoire-border)]" data-test-id="responsive-preview-bg" :style="bodyStyle" @click="selectFromBody">
       <div class="histoire-frame-content htw:origin-top-left htw:group-data-[dimmed=true]/frame:group-data-[selected=true]/frame:opacity-35 htw:group-data-[stale=true]/frame:opacity-40 htw:group-data-[stale=true]/frame:pointer-events-none" :style="previewStyle" :aria-busy="status !== 'ready'" :inert="status !== 'ready' || stale ? true : undefined">
-        <CanvasReplicaPreview v-if="live" ref="replica" :interactive="!dragging" :frame-id="frame.id" :story-id="frame.storyId" :variant-id="frame.variantId" :preview-base="previewBase" :viewport="single ? { width, height } : undefined" :declared-size="fixedSize ? { width, height } : undefined" @status="updateStatus" @snapshot="snapshotShown = $event" />
+        <CanvasReplicaPreview v-if="live" ref="replica" :interactive="!dragging" :frame-id="frame.id" :story-id="frame.storyId" :variant-id="frame.variantId" :preview-base="previewBase" :viewport="single ? { width, height } : undefined" :declared-size="fixedSize ? { width, height } : undefined" @status="updateStatus" />
+        <!-- Script-less copy of the last rendering; same origin only so fonts and assets load. -->
+        <iframe v-if="snapshotDocument" class="htw:absolute htw:inset-0 htw:w-full htw:h-full htw:border-0 htw:[color-scheme:normal] htw:pointer-events-none" :srcdoc="snapshotDocument" sandbox="allow-same-origin" tabindex="-1" aria-hidden="true" />
       </div>
       <FramePaddingAligners v-if="padding > 0" :width="width * scale" :height="height * scale" :padding="padding * scale" :background="background" />
-      <div v-if="!live" class="htw:absolute htw:inset-0 htw:flex htw:flex-col htw:items-center htw:justify-center htw:gap-3 htw:p-4 htw:text-[12px] htw:text-center htw:text-muted htw:bg-input">
+      <div v-if="!live && !showSnapshot" class="htw:absolute htw:inset-0 htw:flex htw:flex-col htw:items-center htw:justify-center htw:gap-3 htw:p-4 htw:text-[12px] htw:text-center htw:text-muted htw:bg-input">
         {{ variant.title }}
       </div>
       <div v-else-if="loadingVisible && !showSnapshot" class="htw:absolute htw:inset-0 htw:flex htw:flex-col htw:items-center htw:justify-center htw:gap-3 htw:p-4 htw:text-[12px] htw:text-center htw:text-muted htw:bg-input" role="status" aria-label="Loading variant">
