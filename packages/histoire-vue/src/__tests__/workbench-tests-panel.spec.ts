@@ -1,5 +1,6 @@
 import type { HistoireProjectTestCollectionResult } from '@histoire/protocol'
 import type { WorkbenchTestsOptions } from '../../../histoire-app/src/app/components/panes/tests/types.js'
+import { HistoireSdkError } from '@histoire/protocol'
 import { createHistoireSessionWithAdapters } from '@histoire/sdk/internal'
 import { HistoireProvider } from '@histoire/vue'
 import { mount } from '@vue/test-utils'
@@ -160,6 +161,45 @@ describe('workbench Tests pane loading', () => {
       again.resolve(test.collection(true))
       await test.close()
     }
+  })
+
+  it('keeps transport diagnostics behind details and allows retry after timeout', async () => {
+    const message = 'Histoire dev event "collectStoryTests" timed out after 140s without a result.'
+    const retry = deferred<HistoireProjectTestCollectionResult>()
+    const test = await mountPanel(true, { collectProject: async (_, __, options) => {
+      if (!options?.force) throw new HistoireSdkError('TIMEOUT', message)
+      return retry.promise
+    } })
+    try {
+      await vi.waitFor(() => expect(test.wrapper.get('[role="alert"] details').text()).toContain(message))
+      const details = test.wrapper.get('details')
+      expect((details.element as HTMLDetailsElement).open).toBe(false)
+      await test.wrapper.get('[role="alert"] button').trigger('click')
+      retry.resolve(test.collection(true))
+      await vi.waitFor(() => expect(test.model.discoveryStatus.value).toBe('completed'))
+      expect(test.wrapper.find('[role="alert"]').exists()).toBe(false)
+    }
+    finally { await test.close() }
+  })
+
+  it('offers setup and restores execution after retrying missing dependencies', async () => {
+    const installed = deferred<HistoireProjectTestCollectionResult>()
+    let ready = false
+    const test = await mountPanel(true, { collectProject: async () => {
+      if (!ready) throw new HistoireSdkError('DEPENDENCY_MISSING', 'Install browser dependencies in your project.\nnpm install -D playwright')
+      return installed.promise
+    } })
+    try {
+      await vi.waitFor(() => expect(test.wrapper.get('[role="alert"] code').text()).toBe('npm install -D playwright'))
+      expect(test.wrapper.get('[role="alert"] a').attributes('href')).toBe('https://histoire.dev/guide/testing.html')
+      expect(test.model.canRun.value).toBe(false)
+      ready = true
+      await test.wrapper.get('[role="alert"] button').trigger('click')
+      installed.resolve(test.collection(true))
+      await vi.waitFor(() => expect(test.wrapper.find('[aria-label="Project tests"]').exists()).toBe(true))
+      expect(test.model.canRun.value).toBe(true)
+    }
+    finally { await test.close() }
   })
 
   it('reports one collection error when no target could be collected', async () => {

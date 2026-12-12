@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import Module from 'node:module'
 import { join } from 'pathe'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ensureBrowserTestDepsInstalled } from '../test/preflight.js'
 import { hasProjectVitest } from '../util/has-vitest.js'
 import { useTempDirSync } from './utils/with-temp-dir.js'
 
@@ -43,10 +44,10 @@ describe('vitest peer contract', () => {
 /**
  * Installs a minimal `vitest` package under `directory/node_modules`.
  */
-function installVitest(directory: string) {
+function installVitest(directory: string, version = '5.0.0') {
   const packageRoot = join(directory, 'node_modules', 'vitest')
   fs.mkdirSync(packageRoot, { recursive: true })
-  fs.writeFileSync(join(packageRoot, 'package.json'), JSON.stringify({ name: 'vitest', version: '5.0.0', exports: { '.': './index.js', './node': './node.js' } }), 'utf8')
+  fs.writeFileSync(join(packageRoot, 'package.json'), JSON.stringify({ name: 'vitest', version, exports: { '.': './index.js', './node': './node.js' } }), 'utf8')
   fs.writeFileSync(join(packageRoot, 'index.js'), '', 'utf8')
   fs.writeFileSync(join(packageRoot, 'node.js'), '', 'utf8')
 }
@@ -99,4 +100,22 @@ describe('hasProjectVitest', () => {
 
     expect(hasProjectVitest(root)).toBe(false)
   })
+})
+
+it('repairs unsupported hoisted Vitest in the book and accepts the installed browser peers on retry', async () => {
+  const workspace = createProjectRoot({ packageManager: 'pnpm@10.0.0', workspaces: ['packages/*'] })
+  installVitest(workspace, '3.2.4')
+  const root = join(workspace, 'packages', 'book')
+  fs.mkdirSync(root, { recursive: true })
+  await expect(ensureBrowserTestDepsInstalled(root)).rejects.toMatchObject({
+    code: 'DEPENDENCY_MISSING',
+    message: expect.stringContaining('pnpm add -D vitest@5.1.1 @vitest/browser-playwright@5.1.1 playwright'),
+  })
+  installVitest(root, '5.1.1')
+  for (const name of ['@vitest/browser-playwright', 'playwright']) {
+    const dir = join(root, 'node_modules', name)
+    fs.mkdirSync(dir, { recursive: true })
+    fs.writeFileSync(join(dir, 'index.js'), 'module.exports = {}')
+  }
+  await expect(ensureBrowserTestDepsInstalled(root)).resolves.toBeUndefined()
 })

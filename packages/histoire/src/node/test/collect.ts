@@ -52,13 +52,14 @@ async function collectProjectTests(ctx: Context, options: CollectHistoireTestsOp
   try {
     if (!stories.some(file => file.story!.variants.length)) return { execution, variants: [] }
     if (!remaining.some(file => file.story!.variants.length)) return { execution, variants: [...completed.values()] }
+    // Proven-empty stories require no browser. Report missing peers before booting an isolated project.
+    await ensureBrowserTestDepsInstalled(ctx.root)
+    ensureProjectVitest(ctx)
+    throwIfTestAborted(options.signal)
     if (options.isolate) {
       const { collectIsolatedHistoireTests } = await import('./isolated.js')
       return await collectIsolatedHistoireTests(ctx, { ...options, collectionRunId: execution.runId })
     }
-    ensureProjectVitest(ctx)
-    await ensureBrowserTestDepsInstalled(ctx.root)
-    throwIfTestAborted(options.signal)
     const generationStarted = performance.now()
     const specs = await generateSpecFiles(remaining, root, 'collect', execution.runId)
     debugVitestBrowser('collection:specs', { runId: execution.runId, duration: performance.now() - generationStarted, variants: specs.length })

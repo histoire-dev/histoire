@@ -1,8 +1,14 @@
 import type { Context } from '../context.js'
 import { createRequire } from 'node:module'
 import { HistoireSdkError } from '@histoire/protocol'
-import { join } from 'pathe'
+import { displayCommand, packageCommandArgs } from '@histoire/shared'
+import { satisfies } from 'semver'
+import { detectPackageManager, readPackage } from '../marketplace/changes/package-manager.js'
 import { hasProjectVitest } from '../util/has-vitest.js'
+import { tryResolveDependency } from '../util/resolve-package.js'
+
+/** Use Histoire's tested pair when the book has no compatible Vitest. */
+const { peerDependencies, devDependencies } = createRequire(import.meta.url)('../../../package.json')
 
 /**
  * Checks that the project (not Histoire) provides the browser test provider
@@ -12,25 +18,27 @@ import { hasProjectVitest } from '../util/has-vitest.js'
  */
 export async function ensureBrowserTestDepsInstalled(root: string) {
   const missing = missingBrowserTestDependencies(root)
-  if (missing.length) {
-    throw new HistoireSdkError('DEPENDENCY_MISSING', `\`histoire test\` runs stories in a browser and requires ${missing.join(' and ')} in the project. `
-      + `Install with: pnpm add -D ${missing.join(' ')}`)
+  if (!missing.length) return
+
+  // Keep the provider aligned with supported project Vitest, including hoisted installs.
+  const manifest = tryResolveDependency(root, 'vitest/package.json', { fallback: false })
+  const version = manifest && (await readPackage(manifest)).version
+  const supported = typeof version === 'string' && satisfies(version, peerDependencies.vitest)
+  const target = supported ? version : devDependencies.vitest
+  const packages = supported ? [] : [`vitest@${target}`]
+  if (!supported || missing.includes('@vitest/browser-playwright')) {
+    packages.push(`@vitest/browser-playwright@${target}`)
   }
+  if (missing.includes('playwright')) packages.push('playwright')
+  const manager = await detectPackageManager(root, 'auto').catch(() => undefined)
+  const command = packageCommandArgs(manager ?? { name: 'pnpm', workspaceRoot: false })
+  const install = displayCommand([...command, ...packages])
+  throw new HistoireSdkError('DEPENDENCY_MISSING', `Install browser test dependencies in your project.\n${install}`)
 }
 
-/** Resolve optional browser peers from target project exactly as runner preflight does. */
+/** Ignore Histoire's own dependencies exposed by package manager bin shims. */
 export function missingBrowserTestDependencies(root: string): string[] {
-  const projectRequire = createRequire(join(root, 'package.json'))
-  const missing: string[] = []
-  for (const dependency of ['@vitest/browser-playwright', 'playwright']) {
-    try {
-      projectRequire.resolve(dependency)
-    }
-    catch {
-      missing.push(dependency)
-    }
-  }
-  return missing
+  return ['@vitest/browser-playwright', 'playwright'].filter(id => !tryResolveDependency(root, id, { fallback: false }))
 }
 
 /**

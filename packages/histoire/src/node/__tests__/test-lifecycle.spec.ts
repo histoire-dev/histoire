@@ -1,7 +1,4 @@
 import type { Context } from '../context.js'
-import fs from 'node:fs'
-import os from 'node:os'
-import { join } from 'pathe'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readNodeSource } from './utils/node-source.js'
 import {
@@ -247,30 +244,6 @@ describe('runHistoireTests lifecycle', () => {
     const ctx = createRunTestsContext([story], { test: { runStallTimeout: 40 } } as Partial<Context['config']>)
 
     await expect(runHistoireTests(ctx)).resolves.toMatchObject({ ok: true })
-  })
-
-  it('resolves browser test deps from the project root', async () => {
-    const { ensureBrowserTestDepsInstalled } = await import('../test/index.js')
-
-    // Project with both provider packages installed locally: the check must
-    // resolve them from the given root (not from histoire's own context).
-    const okRoot = fs.mkdtempSync(join(os.tmpdir(), 'histoire-deps-'))
-    for (const name of ['@vitest/browser-playwright', 'playwright']) {
-      const dir = join(okRoot, 'node_modules', name)
-      fs.mkdirSync(dir, { recursive: true })
-      fs.writeFileSync(join(dir, 'package.json'), JSON.stringify({ name, version: '0.0.0', main: 'index.js' }))
-      fs.writeFileSync(join(dir, 'index.js'), 'module.exports = {}')
-    }
-    fs.writeFileSync(join(okRoot, 'package.json'), JSON.stringify({ name: 'fixture' }))
-    await expect(ensureBrowserTestDepsInstalled(okRoot)).resolves.toBeUndefined()
-
-    // The missing-deps path cannot be exercised with the real package names
-    // here (pnpm exposes them via NODE_PATH even from an empty root), so pin
-    // the actionable message at the source level instead of a raw
-    // ERR_MODULE_NOT_FOUND stack.
-    const source = readNodeSource('test/preflight.ts')
-    expect(source).toContain('Install with: pnpm add -D')
-    expect(source).toContain('missing.push(dependency)')
   })
 
   it('checks the optional Vitest peer before loading the test runner', () => {

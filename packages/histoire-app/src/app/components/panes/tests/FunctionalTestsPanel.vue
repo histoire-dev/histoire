@@ -8,6 +8,7 @@ import { useHistoireContext, useHistoireResource } from '@histoire/vue/internal'
 import { computed, ref, useId } from 'vue'
 import WorkbenchEmptyState from '../../shell/WorkbenchEmptyState.vue'
 import WorkbenchErrorState from '../../shell/WorkbenchErrorState.vue'
+import WorkbenchGuideLink from '../../shell/WorkbenchGuideLink.vue'
 import WorkbenchLoadingState from '../../shell/WorkbenchLoadingState.vue'
 import WorkbenchPaneHeader from '../../shell/WorkbenchPaneHeader.vue'
 import WorkbenchPanelAction from '../../shell/WorkbenchPanelAction.vue'
@@ -29,14 +30,25 @@ let active = true
 useHistoireResource(() => {
   active = false
 })
+const timedOut = computed(() => (model?.discoveryError.value as { code?: string } | null)?.code === 'TIMEOUT')
+const details = computed(() => {
+  const error = model?.discoveryError.value
+  return error instanceof Error ? error.message : String(error ?? '')
+})
+const setup = computed(() => {
+  const [message, command] = details.value.split('\n')
+  return { message, command }
+})
 const issue = computed(() => {
-  const error = model?.error.value ?? model?.discoveryError.value
-  return error ? (error instanceof Error ? error.message : String(error)).split('\n')[0] : null
+  const error = model?.error.value
+  if (error) return (error instanceof Error ? error.message : String(error)).split('\n')[0]
+  if (timedOut.value) return 'Test collection timed out. Check the dev server and retry.'
+  return model?.missingDependencies.value ? details.value : details.value.split('\n')[0]
 })
 /** Keep partial collection rows usable; replace only failed empty collection. */
 const collectionFailure = computed(() => {
   if (!model) return null
-  if (model.discoveryStatus.value === 'error' && !model.visibleRows.value.length) return issue.value ?? ''
+  if (model.discoveryStatus.value === 'error' && !model.visibleRows.value.length) return details.value.split('\n')[0]
   return model.discoveryStatus.value === 'collecting' ? null : getCollectionFailure(model.visibleRows.value)
 })
 const collectionFailed = computed(() => collectionFailure.value !== null)
@@ -75,12 +87,28 @@ async function select(row: WorkbenchTestRow) {
       <HstButton v-if="model.discoveryStatus.value === 'error' && !collectionFailed" color="flat" type="button" class="htw:my-2.5 htw:mx-pane-gutter htw:self-start" @click="model.retryCollection()">
         Retry collection
       </HstButton>
-      <WorkbenchErrorState v-if="collectionFailed" title="Test collection failed">
-        {{ collectionFailure }}
+      <WorkbenchErrorState v-if="collectionFailed" fill :title="model.missingDependencies.value ? 'Test setup required' : timedOut ? 'Test collection timed out' : 'Test collection failed'">
+        <template v-if="model.missingDependencies.value">
+          {{ setup.message }}
+          <code v-if="setup.command" class="htw:block htw:mt-3 htw:p-3 htw:rounded-lg htw:bg-chip htw:text-text htw:text-left htw:select-all">{{ setup.command }}</code>
+        </template>
+        <template v-else-if="timedOut">
+          Check the dev server and retry.
+        </template>
+        <template v-else>
+          {{ collectionFailure }}
+        </template>
         <template #actions>
           <HstButton color="flat" tone="danger" type="button" @click="model.retryCollection()">
             Retry collection
           </HstButton>
+          <WorkbenchGuideLink v-if="model.missingDependencies.value" href="https://histoire.dev/guide/testing.html" label="Setup guide" />
+          <details v-if="timedOut" class="htw:w-full htw:min-w-0 htw:wrap-anywhere">
+            <summary class="htw:cursor-pointer">
+              Details
+            </summary>
+            {{ details }}
+          </details>
         </template>
       </WorkbenchErrorState>
       <WorkbenchLoadingState v-else-if="model.discoveryStatus.value === 'collecting' && !model.discoveryProgress.value.completed && !model.visibleRows.value.length" title="Collecting tests…" />

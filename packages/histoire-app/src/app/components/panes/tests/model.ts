@@ -60,7 +60,6 @@ export function createWorkbenchTestsModel(session: HistoireSession, selected?: H
   const rows = computed(() => projectTestRows(catalog.value, entries.value))
   const visibleRows = computed(() => rows.value.filter(isVisibleTestRow))
   const summary = computed(() => ({ ...summarizeTestRows(visibleRows.value), ...(executionDuration.value === null ? {} : { duration: executionDuration.value }) }))
-  const canRun = computed(() => !!(options.run || options.runProject || options.runStory) && snapshot.value.source?.mode === 'dev' && snapshot.value.status === 'ready' && !snapshot.value.stale && (snapshot.value.capabilities.serverTests.available || snapshot.value.capabilities.serverTests.reason === 'SELECTION_REQUIRED'))
   /** Copy map on publication so reactive subscribers see one coherent target update. */
   function update(target: HistoireTarget, patch: Partial<WorkbenchTestEntry>) {
     updateTargets([target], () => patch)
@@ -96,6 +95,8 @@ export function createWorkbenchTestsModel(session: HistoireSession, selected?: H
       updateTargets(variants.map(entry => entry.target), target => ({ collection: collections.get(getHistoireTargetKey(target))!, error: collections.get(getHistoireTargetKey(target))!.error ?? null }))
     },
   })
+  const missingDependencies = computed(() => (discovery.error.value as { code?: string } | null)?.code === 'DEPENDENCY_MISSING')
+  const canRun = computed(() => !missingDependencies.value && !!(options.run || options.runProject || options.runStory) && snapshot.value.source?.mode === 'dev' && snapshot.value.status === 'ready' && !snapshot.value.stale && (snapshot.value.capabilities.serverTests.available || snapshot.value.capabilities.serverTests.reason === 'SELECTION_REQUIRED'))
   /** Detect catalog-only executable changes when an exact HMR story event is absent. */
   function invalidateChangedExecutableStories(catalog: HistoireCatalog) {
     const next = executableStoryProvenance(catalog)
@@ -269,7 +270,7 @@ export function createWorkbenchTestsModel(session: HistoireSession, selected?: H
     if (!value) pending.clear()
   }
   discovery.refresh()
-  return { discoveryStatus: discovery.status, discoveryError: discovery.error, discoveryProgress: discovery.progress, retryCollection: discovery.retry,
+  return { missingDependencies, discoveryStatus: discovery.status, discoveryError: discovery.error, discoveryProgress: discovery.progress, retryCollection: discovery.retry,
     /** Explicit refresh is available only while an idle ready dev publication owns discovery. */
     canRefresh: computed(() => !!options.collectProject && snapshot.value.source?.mode === 'dev' && snapshot.value.status === 'ready' && !snapshot.value.stale && !running.value && discovery.status.value !== 'collecting'), session, rows, visibleRows, summary, entries, running, error, completed, total, runProgress, watchTests, canRun, cancel, invalidate, setWatch,
     /** Pause only this provider's background definitions while an interactive capture owns work. */
