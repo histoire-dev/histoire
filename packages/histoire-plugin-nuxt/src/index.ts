@@ -6,6 +6,7 @@ import replace from '@rollup/plugin-replace'
 import { nuxtDevHandlersPlugin } from './dev-handlers.js'
 import { excludeAppPlugins, type NuxtPluginPattern } from './plugins.js'
 import { prebundleTranspiledDeps, resolveIncludeId } from './prebundle.js'
+import { layerAssetsPlugin } from './public.js'
 import { isolateNuxtResolver } from './resolve.js'
 import { createSetupCode } from './setup-code.js'
 import { findUiAppComponent } from './ui-app.js'
@@ -96,7 +97,7 @@ export function HstNuxt(options: HstNuxtOptions = {}): Plugin {
         }
         throw error
       }
-      const { viteConfig, integrations } = nuxtViteConfig
+      const { viteConfig, integrations, publicDirs } = nuxtViteConfig
 
       nuxt = nuxtViteConfig.nuxt // We save it to close it later
       const plugins = viteConfig.plugins.filter((p: any) => p && !ignorePlugins.includes(p.name)).map(plugin => isolateNuxtResolver(plugin as VitePlugin))
@@ -124,6 +125,7 @@ export function HstNuxt(options: HstNuxtOptions = {}): Plugin {
           },
           plugins: [
             nuxtDevHandlersPlugin(nuxt.options.devServerHandlers),
+            layerAssetsPlugin(publicDirs.slice(1)),
             ...plugins,
             replace({
               values: {
@@ -134,7 +136,7 @@ export function HstNuxt(options: HstNuxtOptions = {}): Plugin {
             }),
           ],
           css: viteConfig.css,
-          publicDir: viteConfig.publicDir,
+          publicDir: viteConfig.publicDir || publicDirs[0],
           optimizeDeps: prebundleTranspiledDeps({
             ...viteConfig.optimizeDeps,
             exclude: [
@@ -189,7 +191,7 @@ interface NuxtLoadOptions {
 
 /** Registers Nuxt before later template/config steps can fail. */
 async function useNuxtViteConfig(root: string, { buildDir, excludePlugins }: NuxtLoadOptions, onAcquire: (nuxt: Nuxt) => void) {
-  const { loadNuxt, buildNuxt, hasNuxtModule } = await import('@nuxt/kit')
+  const { loadNuxt, buildNuxt, hasNuxtModule, getLayerDirectories } = await import('@nuxt/kit')
   const nuxt = await loadNuxt({
     cwd: root,
     ready: false,
@@ -276,6 +278,7 @@ async function useNuxtViteConfig(root: string, { buildDir, excludePlugins }: Nux
     }),
     nuxt,
     integrations,
+    publicDirs: getLayerDirectories(nuxt).map(layer => layer.public),
   }
 }
 

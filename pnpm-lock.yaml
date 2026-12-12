@@ -1381,7 +1381,7 @@ importers:
   packages/histoire-plugin-nuxt:
     dependencies:
       '@nuxt/kit':
-        specifier: ^3.14.1592
+        specifier: ^3.20.2
         version: 3.20.2(magicast@0.5.1)
       '@rollup/plugin-replace':
         specifier: ^6.0.1
@@ -1395,6 +1395,9 @@ importers:
       ofetch:
         specifier: ^1.4.1
         version: 1.5.1
+      sirv:
+        specifier: ^3.0.0
+        version: 3.0.2
       unenv:
         specifier: ^1.10.0
         version: 1.10.0
