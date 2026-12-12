@@ -6,3 +6,8 @@ declare module '@histoire/shared' {
     hasVariantChildComponents?: boolean
   }
 }
+
+/** Read template metadata after the asynchronous story component has mounted. */
+export function getSourceLanguage(component: any): string | undefined {
+  return (component?.__asyncResolved ?? component)?.__histoireTemplateLang
+}

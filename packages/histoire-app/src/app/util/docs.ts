@@ -4,11 +4,14 @@ import { getDynamicSourceCode as deriveDynamicSource } from './dynamic-source.js
 
 /** Resolve support plugin only inside existing story runtime/standalone adapter. */
 export async function getDynamicSourceCode(story: Story, variant: Variant) {
-  return deriveDynamicSource(variant, async (target) => {
+  let language: string | undefined
+  const result = await deriveDynamicSource(variant, async (target) => {
     const clientPlugin = clientSupportPlugins[story.file?.supportPluginId]
     const pluginModule = clientPlugin ? await clientPlugin() : null
-    return pluginModule?.generateSourceCode(target)
+    language = pluginModule?.getSourceLanguage?.(story.file?.component)
+    return pluginModule?.generateSourceCode(target, language)
   })
+  return result?.origin === 'generated' && language ? { ...result, language } : result
 }
 
 /** Legacy copy action retains raw fallback; SDK dynamic mode uses helper above. */

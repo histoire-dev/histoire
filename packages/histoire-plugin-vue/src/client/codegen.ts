@@ -2,25 +2,31 @@
 
 import type { Variant } from '@histoire/shared'
 import type { VNode } from 'vue'
-import { createAutoBuildingObject, indent, serializeJs, voidElements } from '@histoire/shared'
+import { createAutoBuildingObject, indent, serializeJs } from '@histoire/shared'
 import { camelCase, pascalCase } from 'change-case'
 import { Text, vModelCheckbox, vModelDynamic, vModelRadio, vModelSelect, vModelText } from 'vue'
 
 import { slotState } from './app/slot-state.js'
 
-export async function generateSourceCode(variant: Variant) {
+import { htmlTag, pugTag, pugText } from './codegen-tags.js'
+
+/** Print current slot state in the story template language. */
+export async function generateSourceCode(variant: Variant, language?: string) {
   const vnode = variant.slots().default?.({ state: slotState(variant, variant.state ?? {}) }) ?? []
   const list = Array.isArray(vnode) ? vnode : [vnode]
   const lines: string[] = []
   for (const n in list) {
     const vnode = list[n]
-    lines.push(...(await printVNode(vnode, variant.state?._hPropState?.[n])).lines)
+    lines.push(...(await printVNode(vnode, language === 'pug', variant.state?._hPropState?.[n])).lines)
   }
   return lines.join('\n')
 }
 
-async function printVNode(vnode: VNode, propsOverrides: Record<string, any> = null): Promise<{ lines: string[], isText?: boolean }> {
+async function printVNode(vnode: VNode, pug: boolean, propsOverrides: Record<string, any> = null): Promise<{ lines: string[], isText?: boolean }> {
   if (vnode.type === Text) {
+    if (pug) {
+      return { lines: String(vnode.children).split('\n').map(line => `| ${pugText(line)}`) }
+    }
     return {
       // @ts-expect-error TODO
       lines: [vnode.children],
@@ -233,7 +239,7 @@ async function printVNode(vnode: VNode, propsOverrides: Record<string, any> = nu
     let isChildText = false
     const childLines: string[] = []
     if (typeof vnode.children === 'string') {
-      if (tagName === 'pre') {
+      if (!pug && tagName === 'pre') {
         childLines.push(vnode.children)
       }
       else {
@@ -245,7 +251,7 @@ async function printVNode(vnode: VNode, propsOverrides: Record<string, any> = nu
       let isAllChildText
       for (const child of vnode.children) {
         // @ts-expect-error TODO
-        const result = await printVNode(child)
+        const result = await printVNode(child, pug)
         if (result.isText) {
           if (isAllChildText === undefined) {
             isAllChildText = true
@@ -283,10 +289,14 @@ async function printVNode(vnode: VNode, propsOverrides: Record<string, any> = nu
           const children = vnode.children[key](autoObject.proxy)
           const slotLines: string[] = []
           for (const child of children) {
-            slotLines.push(...(await printVNode(child)).lines)
+            slotLines.push(...(await printVNode(child, pug)).lines)
           }
           const slotProps = Object.keys(autoObject.cache)
-          if (slotProps.length) {
+          if (pug && (slotProps.length || key !== 'default')) {
+            const binding = slotProps.length ? `{ ${slotProps.join(', ')} }` : ''
+            childLines.push(`template(#${key}="${binding}")`, ...indent(slotLines))
+          }
+          else if (slotProps.length) {
             childLines.push(`<template #${key}="{ ${slotProps.join(', ')} }">`)
             childLines.push(...indent(slotLines))
             childLines.push('</template>')
@@ -303,49 +313,14 @@ async function printVNode(vnode: VNode, propsOverrides: Record<string, any> = nu
       }
     }
 
-    // Template
-    const tag = [`<${tagName}`]
-    if (multilineAttrs) {
-      for (const attrLines of attrs) {
-        tag.push(...indent(attrLines))
-      }
-      if (childLines.length > 0) {
-        tag.push('>')
-      }
-    }
-    else {
-      if (attrs.length === 1) {
-        tag[0] += ` ${attrs[0]}`
-      }
-      if (childLines.length > 0) {
-        tag[0] += '>'
-      }
-    }
-
-    const isVoid = voidElements.includes(tagName.toLowerCase())
-
-    if (childLines.length > 0) {
-      if (childLines.length === 1 && tag.length === 1 && !attrs.length && isChildText) {
-        lines.push(`${tag[0]}${childLines[0]}</${tagName}>`)
-      }
-      else {
-        lines.push(...tag)
-        lines.push(...indent(childLines))
-        lines.push(`</${tagName}>`)
-      }
-    }
-    else if (tag.length > 1) {
-      lines.push(...tag)
-      lines.push(isVoid ? '>' : '/>')
-    }
-    else {
-      lines.push(`${tag[0]}${isVoid ? '' : ' /'}>`)
-    }
+    lines.push(...(pug
+      ? pugTag(tagName, attrs, childLines, isChildText)
+      : htmlTag(tagName, attrs, childLines, isChildText, multilineAttrs)))
   }
   else if (vnode?.shapeFlag & 1 << 4) {
     // @ts-expect-error TODO
     for (const child of vnode.children) {
-      lines.push(...(await printVNode(child)).lines)
+      lines.push(...(await printVNode(child, pug)).lines)
     }
   }
 

@@ -3,6 +3,7 @@ import type { Plugin } from 'histoire'
 import generateStoryCommand from './commands/generate-story.server.js'
 import { collectVaporPlugin } from './util/collect-vapor.js'
 import { listComponentFiles } from './util/list-components.js'
+import { templateLanguagePlugin } from './util/template-language.js'
 import { getUiLibraryInlineDeps } from './util/ui-libraries.js'
 
 export function HstVue(): Plugin {
@@ -42,6 +43,7 @@ export function HstVue(): Plugin {
               },
             },
             collectVaporPlugin(),
+            templateLanguagePlugin(),
           ],
         },
       }

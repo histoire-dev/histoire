@@ -46,3 +46,17 @@ it('binds only public variant fields to a child and its generated source', async
     host.unmount()
   }
 })
+
+it('prints Pug bindings and named slots using the current variant state', async () => {
+  const variant: any = {
+    state: { count: 2 },
+    slots: () => ({
+      default: ({ state }) => h({ name: 'Counter' }, { count: state.count }, {
+        label: () => [h('span', { title: '"quoted"' }, 'Press #{now}')],
+      }),
+    }),
+  }
+  expect(await generateSourceCode(variant, 'pug')).toBe(String.raw`Counter(:count="2")
+  template(#label="")
+    span(title="\"quoted\"") Press &#35;{now}`)
+})
