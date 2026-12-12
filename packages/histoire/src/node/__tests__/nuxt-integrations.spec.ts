@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { parseSync } from 'vite'
 import { describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, nextTick } from 'vue'
 import { createNuxtFetch } from '../../../../histoire-plugin-nuxt/src/runtime/fetch.js'
@@ -38,9 +39,11 @@ describe('plugin-nuxt integrations', () => {
   })
 
   it('generates the setup code with the detected integrations only', () => {
-    const base = { css: ['~/main.css'], publicConfig: { a: 1 }, appConfig: { baseURL: '/' } }
+    const base = { css: ['~/main.css', String.raw`C:\users\O'Brien\theme.css`], publicConfig: { a: 1 }, appConfig: { baseURL: '/' } }
     const [css, plain] = createSetupCode(base)
-    expect(css).toBe(`import '~/main.css'`)
+    const { program, errors } = parseSync('css.js', css)
+    expect(errors).toEqual([])
+    expect(program.body.filter(node => node.type === 'ImportDeclaration').map(node => node.source.value)).toEqual(base.css)
     expect(plain).not.toContain('color-mode-options')
     expect(plain).toContain('await setupNuxtApp({"a":1}, setupApi, { ...{"baseURL":"/"}, baseURL: import.meta.env.BASE_URL }, {})')
 

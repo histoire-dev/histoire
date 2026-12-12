@@ -26,7 +26,7 @@ export function createSetupCode(options: NuxtSetupCodeOptions): string[] {
     integrations.push('uiApp: UiApp')
   }
   return [
-    options.css.map(file => `import '${file}'`).join('\n'),
+    options.css.map(file => `import ${JSON.stringify(file)}`).join('\n'),
     `${imports.join('\n')}
 export async function setupVue3 (setupApi) {
   await setupNuxtApp(${JSON.stringify(options.publicConfig)}, setupApi, { ...${JSON.stringify(options.appConfig)}, baseURL: import.meta.env.BASE_URL }, ${integrations.length ? `{ ${integrations.join(', ')} }` : '{}'})
