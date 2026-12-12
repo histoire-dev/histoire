@@ -6,6 +6,7 @@ import { defineComponent, h, nextTick, reactive } from 'vue'
 import CanvasFrame from '../../../histoire-app/src/app/components/canvas/CanvasFrame.vue'
 import CanvasReplicaPreview from '../../../histoire-app/src/app/components/canvas/CanvasReplicaPreview.vue'
 import { layoutCanvasFrames } from '../../../histoire-app/src/app/components/canvas/frame-layout.js'
+import { createWorkbenchTestsModel, provideWorkbenchTestsModel } from '../../../histoire-app/src/app/components/panes/tests/model.js'
 import { createCanvasFrames, provideCanvas } from '../../../histoire-app/src/app/composables/canvas-settings.js'
 import { createContextMenu, provideContextMenu } from '../../../histoire-app/src/app/composables/context-menu.js'
 import { createCanvasStore } from '../../../histoire-app/src/app/stores/canvas.js'
@@ -24,6 +25,9 @@ async function frameFixture(selected = false) {
   const source = sourceFixture()
   const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, source.adapters)
   await session.connect()
+  const tests = createWorkbenchTestsModel(session, undefined, {
+    run: async () => { throw new Error('Runner disconnected') },
+  })
   const canvas = createCanvasStore()
   const frames = createCanvasFrames(canvas)
   const menu = createContextMenu()
@@ -33,6 +37,7 @@ async function frameFixture(selected = false) {
   const props = reactive({ frame, variant, selected, live: true, stale: false, previewBase: 'https://book.example/', width: 208, height: 180 })
   const Host = defineComponent({
     setup() {
+      provideWorkbenchTestsModel(tests)
       provideCanvas(canvas, frames)
       provideContextMenu(menu)
       return () => h(CanvasFrame, props)
@@ -47,11 +52,12 @@ async function frameFixture(selected = false) {
   dispose = async () => {
     wrapper.unmount()
     wrapper.element.remove()
+    tests.close()
     await session.dispose()
   }
   const component = wrapper.getComponent(CanvasFrame)
   const header = component.get<HTMLButtonElement>('button')
-  return { component, header, props, menu,
+  return { component, header, props, menu, tests,
     /** Publish runtime readiness through the same event as the passive preview. */
     async ready() {
       component.getComponent(CanvasReplicaPreview).vm.$emit('status', 'ready')
@@ -60,6 +66,18 @@ async function frameFixture(selected = false) {
 }
 
 describe('canvas frame header interaction', () => {
+  it('replaces the accessible run error with rerun guidance after a story change', async () => {
+    const { header, props, tests } = await frameFixture()
+    const { storyId, variantId } = props.frame
+    await tests.run({ storyId, variantId })
+    await nextTick()
+    expect(header.attributes('aria-description')).toContain('Test run failed')
+
+    tests.invalidate(storyId)
+    await nextTick()
+    expect(header.attributes('aria-description')).toBe('Test results outdated. Run tests again.')
+  })
+
   it('selects exact ready frame without changing runtime ownership', async () => {
     const test = await frameFixture()
     await test.ready()

@@ -55,7 +55,6 @@ const menu = useContextMenu()
 const tests = useWorkbenchTestsModel()
 const frameActions = useFrameActions()
 const test = computed(() => tests?.rows.value.find(row => row.target.storyId === props.frame.storyId && row.target.variantId === props.frame.variantId))
-const testIcon = computed(() => test.value?.failed || test.value?.error ? 'error-filled' : test.value?.stale ? 'warning-alt-filled' : test.value?.summary ? 'checkmark-filled' : props.variant.hasTests ? 'subtract' : null)
 /** Plugin badges of this frame's header. */
 const badges = useFrameBadges(() => ({ key: props.frame.id, target: { storyId: props.frame.storyId, variantId: props.frame.variantId } }))
 const replica = ref<{ retry: () => Promise<void> }>()
@@ -68,6 +67,27 @@ const error = ref<unknown>()
 const single = computed(() => props.presentation === 'single')
 /** Snapshots need the title row to tell they aren't live yet; Single has none. */
 const showSnapshot = computed(() => snapshotShown.value && !single.value)
+/** Keep the visible indicator and the frame button's description in sync. */
+const indicator = computed(() => {
+  const row = test.value
+  if (status.value === 'error') {
+    return { icon: 'error-filled', color: 'htw:text-danger', label: 'Variant failed to load' }
+  }
+  if (testRunningVisible.value || (showSnapshot.value && loadingVisible.value)) {
+    return { icon: null, color: 'htw:text-muted', label: row?.running ? 'Running tests' : 'Loading variant' }
+  }
+  if (row?.failed || row?.error) {
+    return { icon: 'error-filled', color: 'htw:text-danger', label: row.error ? 'Test run failed. See Tests for details.' : 'Tests failed. See Tests for details.' }
+  }
+  if (row?.stale) {
+    return { icon: 'warning-alt-filled', color: 'htw:text-warn', label: 'Test results outdated. Run tests again.' }
+  }
+  if (row?.summary) {
+    const { passed, skipped } = row.summary
+    return { icon: 'checkmark-filled', color: 'htw:text-accent', label: `Tests completed. ${passed} passed, ${skipped} skipped.` }
+  }
+  return props.variant.hasTests ? { icon: 'subtract', color: 'htw:text-muted', label: 'Tests not run' } : null
+})
 const scale = computed(() => canvas.effectiveZoom)
 const padding = computed(() => props.padding ?? 0)
 const position = computed(() => ({
@@ -174,8 +194,13 @@ function openMenu(event: MouseEvent | KeyboardEvent) {
 <template>
   <!-- Unscaled frame chrome owns selection; group state never restarts its runtime. -->
   <section class="histoire-canvas-frame htw:group/frame htw:absolute htw:min-w-0 htw:pointer-events-auto htw:data-[single=true]:relative htw:data-[single=true]:overflow-hidden htw:data-[single=true]:rounded-[7px] htw:data-[dimmed=true]:data-[selected=false]:opacity-35" :class="{ 'is-selected': selected }" :data-single="single" :data-selected="selected" :data-highlighted="highlighted ?? false" :data-dimmed="dimmed ?? false" :data-stale="stale ?? false" :style="position" :data-frame-id="frame.id" @contextmenu="openMenu">
-    <button v-if="!single" type="button" class="histoire-frame-label htw:box-border htw:w-full htw:min-w-0 htw:data-[remount=true]:pe-6 htw:h-(--histoire-frame-label-height) htw:flex htw:items-center htw:justify-between htw:gap-2 htw:m-0 htw:pt-0 htw:px-0 htw:pb-2 htw:border-0 htw:bg-transparent htw:text-muted htw:[font-family:inherit] htw:text-[13px] htw:leading-5 htw:text-left htw:cursor-pointer htw:group-data-[selected=false]/frame:group-data-[highlighted=false]/frame:enabled:hover:text-text htw:focus-visible:outline-2 htw:focus-visible:outline-solid htw:focus-visible:outline-accent htw:focus-visible:outline-offset-2 htw:disabled:opacity-45 htw:disabled:cursor-default htw:group-data-[selected=true]/frame:text-accent htw:group-data-[selected=true]/frame:font-bold htw:group-data-[highlighted=true]/frame:text-accent" data-canvas-overlay-occluder :data-remount="remountSlot" :aria-pressed="selected" :disabled="!canSelect" @click="select" @keydown="onKeyDown">
-      <span class="histoire-frame-title htw:flex-1 htw:min-w-0 htw:overflow-hidden htw:text-ellipsis htw:whitespace-nowrap" :title="variant.title">{{ variant.title }}</span><span v-for="badge in badges" :key="badge.id" class="histoire-frame-badge htw:flex-none htw:min-w-[18px] htw:h-[18px] htw:px-[5px] htw:box-border htw:inline-flex htw:items-center htw:justify-center htw:rounded-full htw:text-[11px] htw:font-semibold htw:leading-none htw:tabular-nums htw:data-[tone=neutral]:bg-chip htw:data-[tone=neutral]:text-muted htw:data-[tone=accent]:bg-accent-soft htw:data-[tone=accent]:text-accent-text htw:data-[tone=warning]:bg-warn/20 htw:data-[tone=warning]:text-warn htw:data-[tone=danger]:bg-danger-soft htw:data-[tone=danger]:text-danger-text" :data-tone="badge.tone" :title="badge.label"><span :aria-hidden="badge.label ? 'true' : undefined">{{ badge.text }}</span><span v-if="badge.label" class="htw:sr-only">{{ badge.label }}</span></span><BuiltinIcon v-if="status === 'error'" icon="error-filled" :size="16" class="htw:flex-none htw:text-danger" /><HstPulsatingDisc v-else-if="testRunningVisible || (showSnapshot && loadingVisible)" immediate :size="14" class="htw:flex-none htw:mx-px htw:text-muted" /><BuiltinIcon v-else-if="testIcon" :icon="testIcon" :size="16" class="htw:flex-none" :class="test?.failed || test?.error ? 'htw:text-danger' : 'htw:text-accent'" />
+    <button v-if="!single" type="button" class="histoire-frame-label htw:group/label htw:relative htw:box-border htw:w-full htw:min-w-0 htw:data-[remount=true]:pe-6 htw:h-(--histoire-frame-label-height) htw:flex htw:items-center htw:justify-between htw:gap-2 htw:m-0 htw:pt-0 htw:px-0 htw:pb-2 htw:border-0 htw:bg-transparent htw:text-muted htw:[font-family:inherit] htw:text-[13px] htw:leading-5 htw:text-left htw:cursor-pointer htw:group-data-[selected=false]/frame:group-data-[highlighted=false]/frame:enabled:hover:text-text htw:focus-visible:outline-2 htw:focus-visible:outline-solid htw:focus-visible:outline-accent htw:focus-visible:outline-offset-2 htw:disabled:opacity-45 htw:disabled:cursor-default htw:group-data-[selected=true]/frame:text-accent htw:group-data-[selected=true]/frame:font-bold htw:group-data-[highlighted=true]/frame:text-accent" data-canvas-overlay-occluder :data-remount="remountSlot" :aria-pressed="selected" :aria-description="indicator?.label" :disabled="!canSelect" @click="select" @keydown="onKeyDown">
+      <span class="histoire-frame-title htw:flex-1 htw:min-w-0 htw:overflow-hidden htw:text-ellipsis htw:whitespace-nowrap" :title="variant.title">{{ variant.title }}</span><span v-for="badge in badges" :key="badge.id" class="histoire-frame-badge htw:flex-none htw:min-w-[18px] htw:h-[18px] htw:px-[5px] htw:box-border htw:inline-flex htw:items-center htw:justify-center htw:rounded-full htw:text-[11px] htw:font-semibold htw:leading-none htw:tabular-nums htw:data-[tone=neutral]:bg-chip htw:data-[tone=neutral]:text-muted htw:data-[tone=accent]:bg-accent-soft htw:data-[tone=accent]:text-accent-text htw:data-[tone=warning]:bg-warn/20 htw:data-[tone=warning]:text-warn htw:data-[tone=danger]:bg-danger-soft htw:data-[tone=danger]:text-danger-text" :data-tone="badge.tone" :title="badge.label"><span :aria-hidden="badge.label ? 'true' : undefined">{{ badge.text }}</span><span v-if="badge.label" class="htw:sr-only">{{ badge.label }}</span></span>
+      <span v-if="indicator" aria-hidden="true" class="htw:flex htw:flex-none" :class="indicator.color" :title="indicator.label">
+        <BuiltinIcon v-if="indicator.icon" :icon="indicator.icon" :size="16" />
+        <HstPulsatingDisc v-else immediate :size="14" class="htw:mx-px" />
+        <span class="htw:hidden htw:group-focus-visible/label:block htw:absolute htw:end-0 htw:top-full htw:z-10 htw:rounded-md htw:bg-surface htw:px-2 htw:py-1 htw:text-body htw:text-xs htw:font-normal htw:shadow-md htw:pointer-events-none">{{ indicator.label }}</span>
+      </span>
     </button>
     <!-- Wrapped so the label stays the frame's only direct button child. -->
     <span v-if="!single && canRemount" class="htw:absolute htw:top-0 htw:end-0 htw:flex" data-canvas-overlay-occluder>
