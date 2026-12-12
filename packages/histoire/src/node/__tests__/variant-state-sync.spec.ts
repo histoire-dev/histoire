@@ -1,6 +1,7 @@
-import { reactive, ref, toRaw } from '@histoire/vendors/vue'
+import { nextTick as bundledTick, reactive, ref, toRaw } from '@histoire/vendors/vue'
 import { describe, expect, it } from 'vitest'
-import { _toRawDeep, applyStateToBindings } from '../../../../histoire-plugin-vue/src/client/app/util.js'
+import { nextTick, reactive as storyReactive } from 'vue'
+import { _toRawDeep, applyStateToBindings, syncStateBundledAndExternal } from '../../../../histoire-plugin-vue/src/client/app/util.js'
 import { applyVariantStateUpdate, createVariantStateSyncGuards, getVariantStateKey } from '../../../../histoire-shared/src/variant-state.js'
 
 describe('variant state sync guards', () => {
@@ -100,5 +101,88 @@ describe('applyStateToBindings', () => {
     expect(bindings.count).toBe(2)
     expect(bindings.cycle.label).toBe('changed')
     expect(toRaw(bindings.cycle.self)).toBe(cycle)
+  })
+})
+
+describe('vue state bridge', () => {
+  it('replaces single selection and clears it in both story and controls', async () => {
+    const variant = reactive({ selection: { a: true }, label: 'Keep' })
+    const story = storyReactive<{ selection: Record<string, boolean> }>({ selection: { a: true } })
+    const controls = storyReactive<{ selection?: Record<string, boolean> }>({})
+    const bindings = syncStateBundledAndExternal(variant, story, applyStateToBindings)
+    const panel = syncStateBundledAndExternal(variant, controls)
+    try {
+      story.selection = { b: true }
+      await nextTick()
+      await bundledTick()
+      expect(controls.selection).toEqual({ b: true })
+      controls.selection = {}
+      await nextTick()
+      await bundledTick()
+      expect(story.selection).toEqual({})
+      expect(variant).toEqual({ selection: {}, label: 'Keep' })
+    }
+    finally {
+      panel.stop()
+      bindings.stop()
+    }
+  })
+
+  it('restores a retained selection instead of merging it with fresh story defaults', async () => {
+    const variant = reactive({ selection: { a: true } })
+    const story = storyReactive<{ selection: Record<string, boolean> }>({ selection: { a: true } })
+    const first = syncStateBundledAndExternal(variant, story, applyStateToBindings)
+    try {
+      story.selection = { b: true }
+      await nextTick()
+      await bundledTick()
+      expect(variant.selection).toEqual({ b: true })
+    }
+    finally {
+      first.stop()
+    }
+
+    const fresh = storyReactive({ selection: { a: true }, local: 'Keep' })
+    const remount = syncStateBundledAndExternal(variant, fresh, applyStateToBindings)
+    try {
+      expect(fresh).toEqual({ selection: { b: true }, local: 'Keep' })
+    }
+    finally {
+      remount.stop()
+    }
+  })
+
+  it('keeps the selected record when a story replaces options that shared it', async () => {
+    const first = { label: 'A' }
+    const variant = reactive({ options: [first, { label: 'B' }], selected: first })
+    const story = storyReactive({ options: [] as { label: string }[], selected: { label: '' } })
+    const bridge = syncStateBundledAndExternal(variant, story, applyStateToBindings)
+    try {
+      story.options = [{ label: 'B' }, { label: 'A' }]
+      await nextTick()
+      await bundledTick()
+      const expected = { options: [{ label: 'B' }, { label: 'A' }], selected: { label: 'A' } }
+      expect(variant).toEqual(expected)
+      expect(story).toEqual(expected)
+    }
+    finally {
+      bridge.stop()
+    }
+  })
+
+  it('keeps the first edit after a snapshot with no reactive changes', async () => {
+    const variant = reactive({ options: { enabled: true }, text: 'initial' })
+    const story = storyReactive({ options: { enabled: true }, text: 'initial' })
+    const bridge = syncStateBundledAndExternal(variant, story, applyStateToBindings)
+    try {
+      variant.options = { enabled: true }
+      await bundledTick()
+      story.text = 'edited'
+      await nextTick()
+      expect(variant.text).toBe('edited')
+    }
+    finally {
+      bridge.stop()
+    }
   })
 })

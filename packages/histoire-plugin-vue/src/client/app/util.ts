@@ -1,4 +1,3 @@
-import { applyState } from '@histoire/shared'
 import {
   isRef as _isRef,
   unref as _unref,
@@ -92,81 +91,90 @@ function isPlainObject(value: unknown): value is Record<string, any> {
 }
 
 /**
- * Applies a serialized state snapshot to a story's own `<script setup>` /
- * `data` bindings. Unlike `applyState`, bindings may hold objects the story
- * only references (module singletons, mocked exports, stores): serialization
- * turned their Dates, Maps or class instances into plain copies, so those
- * values are never overwritten. Plain objects are merged recursively, equal
- * values are skipped and read-only properties are left as they are.
- * @param target Bindings to update, e.g. the Vue story's implicit state
- * @param state Serialized snapshot, e.g. from the controls panel
- * @param merged Target/state pairs already merged; structured-clone state can be
- * cyclic, so each pair is visited once instead of recursing forever.
+ * Reconcile a local Vue snapshot in place. Only remove keys that disappeared
+ * since this producer's previous snapshot. Other bindings and partial patches
+ * may share the same target. Keep snapshots detached from reactive writes.
  */
-export function applyStateToBindings(target: Record<string, any>, state: Record<string, any>, merged = new WeakMap<object, WeakSet<object>>()) {
-  const mergedStates = merged.get(target) ?? new WeakSet<object>()
-  if (mergedStates.has(state)) return
-  mergedStates.add(state)
-  merged.set(target, mergedStates)
-  for (const key in state) {
-    const current = target[key]
-    const value = state[key]
-    if (Object.is(current, value)) continue
-    if (isObject(current) && !Array.isArray(current) && !isPlainObject(current)) continue
-    if (isPlainObject(current) && isPlainObject(value)) {
-      applyStateToBindings(current, value, merged)
+function reconcileState(
+  target: Record<string, any>,
+  state: Record<string, any>,
+  previous?: Record<string, any>,
+  graph = { targets: new WeakMap<object, object>(), claimed: new WeakSet<object>() },
+  bindings = false,
+) {
+  graph.targets.set(state, target)
+  graph.claimed.add(target)
+  // Top-level story bindings are accessors. Only their contents belong to sync.
+  if (!bindings && previous) {
+    for (const key of Object.keys(previous)) {
+      if (!Object.hasOwn(state, key)) {
+        Reflect.deleteProperty(target, key)
+      }
+    }
+  }
+
+  for (const key of Object.keys(state)) {
+    if (key === '__proto__' || (bindings && !Object.hasOwn(target, key))) {
       continue
     }
-    try {
-      target[key] = value
+    const current = target[key]
+    const value = state[key]
+    if (Object.is(current, value) || (previous && Object.hasOwn(previous, key) && Object.is(previous[key], value))) {
+      continue
     }
-    catch {
-      // Getter-only or readonly (e.g. computed) binding
+    if (isObject(current) && !Array.isArray(current) && !isPlainObject(current)) {
+      continue
     }
+
+    let next = value
+    if (isObject(value)) {
+      if (graph.targets.has(value)) {
+        next = graph.targets.get(value)
+      }
+      else {
+        const array = Array.isArray(value)
+        // Two fields may have shared a record before an options replacement.
+        // Reusing that target twice would overwrite one field with the other.
+        const compatible = !graph.claimed.has(current) && (array ? Array.isArray(current) : isPlainObject(current))
+        next = compatible ? current : array ? [] : {}
+        reconcileState(next, value, compatible ? previous?.[key] : undefined, graph)
+      }
+    }
+    if (!Object.is(current, next)) {
+      Reflect.set(target, key, next)
+    }
+  }
+  if (Array.isArray(target) && Array.isArray(state) && target.length !== state.length) {
+    target.length = state.length
   }
 }
 
+/** Update only bindings owned by this story, preserving local instances and read-only values. */
+export function applyStateToBindings(target: Record<string, any>, state: Record<string, any>, previous?: Record<string, any>) {
+  reconcileState(target, state, previous, undefined, true)
+}
+
 /**
- * Synchronize states between the bundled and external/user versions of Vue
- * @param bundledState Reactive state created with the bundled Vue
- * @param externalState Reactive state created with the external/user Vue
- * @param applyExternal Applies bundled snapshots to `externalState`
+ * Watch detached snapshots so each side can reconcile its own edits. An echo
+ * already matches its destination and makes no writes. No change event is
+ * reserved for suppression, so a no-op cannot swallow the next user edit.
  */
-export function syncStateBundledAndExternal(bundledState, externalState, applyExternal: (target: any, state: any) => void = applyState) {
-  let syncing = false
+export function syncStateBundledAndExternal(bundledState, externalState, applyExternal: typeof applyStateToBindings = reconcileState) {
+  const stopBundled = _watch(() => _toRawDeep(bundledState), (value, previous) => {
+    // On remount the retained variant supersedes the new story's defaults.
+    // Use those defaults as the baseline for pruning stale nested selections.
+    applyExternal(externalState, value, previous ?? toRawDeep(externalState))
+  }, { immediate: true })
 
-  const _stop = _watch(() => bundledState, (value) => {
-    if (value == null) return
-    if (!syncing) {
-      syncing = true
-      applyExternal(externalState, _toRawDeep(value))
-    }
-    else {
-      syncing = false
-    }
-  }, {
-    deep: true,
-    immediate: true,
-  })
-
-  const stop = watch(() => externalState, (value) => {
-    if (value == null) return
-    if (!syncing) {
-      syncing = true
-      applyState(bundledState, toRawDeep(value))
-    }
-    else {
-      syncing = false
-    }
-  }, {
-    deep: true,
-    immediate: true,
+  const stopExternal = watch(() => toRawDeep(externalState), (value, previous) => {
+    reconcileState(bundledState, value, previous)
   })
 
   return {
+    /** Stop both watchers before their variant is retired. */
     stop() {
-      _stop()
-      stop()
+      stopBundled()
+      stopExternal()
     },
   }
 }
