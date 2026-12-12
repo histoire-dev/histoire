@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { DesignInput } from '@histoire/plugin-designs'
+import { logEvent } from 'histoire/client'
 import BaseButton from './BaseButton.vue'
 
 // Functions, unlike top-level arrays, are not picked up as editable story state.
@@ -49,6 +50,7 @@ function initState() {
             :disabled="state.disabled"
             :color="state.color"
             :size="state.size"
+            @click="logEvent('Click', $event)"
           >
             Click me
           </BaseButton>
@@ -90,6 +92,7 @@ function initState() {
           class="example-button"
           color="green"
           size="big"
+          @click="logEvent('Click', $event)"
         >
           Click me
         </BaseButton>
@@ -106,6 +109,7 @@ function initState() {
           class="example-button"
           color="red"
           size="small"
+          @click="logEvent('Click', $event)"
         >
           Click me!
         </BaseButton>

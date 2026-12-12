@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { logEvent } from 'histoire/client'
 import ColorButton from './ColorButton.vue'
 
 /** Creates independent editable values for each variant. */
@@ -26,6 +27,7 @@ function initState() {
             class="example-button"
             :bgcolorselect="state.bgcolorselect"
             :txtcolorselect="state.txtcolorselect"
+            @click="logEvent('Click', $event)"
           >
             Click me
           </ColorButton>
