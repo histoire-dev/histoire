@@ -94,7 +94,9 @@ To enable the global components types in your project, create an `env.d.ts` file
 /// <reference types="@histoire/plugin-vue/components" />
 ```
 
-Then add `env.d.ts` to the `include` field of your `tsconfig.json`.
+If your TypeScript project has an explicit `include` list that excludes `env.d.ts`, add the file to that list.
+
+Nuxt already includes root declaration files. Keep Nuxt’s generated TypeScript configuration intact. Overriding `include` in a project that extends it can remove auto-import types.
 
 ## Nuxt, Quasar and other libraries
 
