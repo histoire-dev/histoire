@@ -35,11 +35,11 @@ export async function writeSourceContent(source: EmbedSource, outputRoot: string
 }
 
 /** Emits identity-free content/search/bootstrap before immutable build identity is calculated. */
-export async function prepareEmbedOutput(ctx: Context, source: EmbedSource, outputRoot: string, bundleFile: string, styleFile?: string): Promise<PreparedEmbedOutput | undefined> {
+export async function prepareEmbedOutput(ctx: Context, source: EmbedSource, outputRoot: string, bundleFile: string, ...styles: string[]): Promise<PreparedEmbedOutput | undefined> {
   if (!resolveEmbedConfig(ctx.config.embed).enabled) return
   const descriptor = source.getDescriptor()
   await writeSourceContent(source, outputRoot)
-  await writeFile(join(outputRoot, '__embed.html'), generateEmbedHtml(bundleFile, ctx, styleFile), 'utf8')
+  await writeFile(join(outputRoot, '__embed.html'), generateEmbedHtml(bundleFile, ctx, styles), 'utf8')
   await writeFile(join(outputRoot, 'histoire-embed-headers.txt'), `Apply on ${ctx.resolvedViteConfig.base}index.html, __embed.html, __sandbox.html, and error responses:
 Content-Security-Policy: ${createEmbedFrameAncestors(descriptor.embed.allowedOrigins)}
 

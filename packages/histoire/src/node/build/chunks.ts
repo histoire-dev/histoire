@@ -1,5 +1,5 @@
 import type { Context } from '../context.js'
-import { version as viteVersion } from 'vite'
+import { isCSSRequest, version as viteVersion } from 'vite'
 import { isLazyBrowserDependency } from './lazy-dependencies.js'
 import { hasVendorDependencyClosure } from './vendor-graph.js'
 
@@ -17,6 +17,8 @@ export function createBuildChunkOutput(ctx: Context) {
   /** Generated project imports cannot safely join a shared framework chunk. */
   const isVendorCandidate = (id: string) => !isLazyBrowserDependency(id) && !isEmbedData(id)
     && !id.includes('@histoire/app') && id.includes('node_modules')
+    // Keep package styles and their importers with the chunks that load them.
+    && !isCSSRequest(id)
     && !(ctx.config.build?.excludeFromVendorsChunk ?? []).some(test => typeof test === 'string' ? id.includes(test) : test.test(id))
 
   /** Missing or project-owned dependencies keep their natural execution boundaries. */

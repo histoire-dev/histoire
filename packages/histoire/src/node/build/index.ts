@@ -38,6 +38,7 @@ import { includesEmbeddedTestRuntime, resolveBuildBrowserDriver } from './node/r
 import { captureNodeBuildInputs, createNodeBuildSnapshot } from './node/snapshot.js'
 import { resolveBuildTarget } from './node/target.js'
 import { writeFile, writeMswWorker } from './output.js'
+import { createEntryStyles } from './styles.js'
 import { createBuildViteConfig } from './vite-config.js'
 
 const PRELOAD_MODULES = [
@@ -138,7 +139,7 @@ export async function build(ctx: Context, options: BuildOptions = {}) {
     await closeCollectionServer()
     const result = (Array.isArray(results) ? results[0] : results) as Rolldown.RolldownOutput
 
-    const styleOutput = result.output.find(o => o.name === 'style.css' && o.type === 'asset')
+    const entryStyles = createEntryStyles(result)
 
     // Preload
     const preloadOutputs = result.output.filter(o => PRELOAD_MODULES.includes(o.name) && o.type === 'chunk')
@@ -150,14 +151,14 @@ export async function build(ctx: Context, options: BuildOptions = {}) {
 
     // Index
     const indexOutput = result.output.find(o => o.name === 'bundle-main' && o.type === 'chunk')
-    const indexHtml = generateEntryHtml(indexOutput.fileName, styleOutput.fileName, {
+    const indexHtml = generateEntryHtml(indexOutput.fileName, entryStyles(indexOutput.fileName), {
       HEAD: `${preloadHtml}${prefetchHtml}`,
     }, ctx)
     await writeFile('index.html', indexHtml, ctx, outputRoot)
 
     // Sandbox
     const sandboxOutput = result.output.find(o => o.name === 'bundle-sandbox' && o.type === 'chunk')
-    const sandboxHtml = generateEntryHtml(sandboxOutput.fileName, styleOutput.fileName, {}, ctx)
+    const sandboxHtml = generateEntryHtml(sandboxOutput.fileName, entryStyles(sandboxOutput.fileName), {}, ctx)
     await writeFile('__sandbox.html', sandboxHtml, ctx, outputRoot)
     if (hasProjectVitest(ctx.root)) {
       await writeMswWorker(ctx, outputRoot)
@@ -183,7 +184,7 @@ export async function build(ctx: Context, options: BuildOptions = {}) {
     const source = await captureEmbedSource(ctx)
     const localSource = createEmbedSource(ctx, source.catalog, 'local')
     await prepareLocalSourceOutput(localSource, outputRoot)
-    const preparedEmbed = embedEnabled ? await prepareEmbedOutput(ctx, source, outputRoot, embedOutput.fileName, styleOutput.fileName) : undefined
+    const preparedEmbed = embedEnabled ? await prepareEmbedOutput(ctx, source, outputRoot, embedOutput.fileName, ...entryStyles(embedOutput.fileName)) : undefined
     const serialized = { ...getSerializedStoryData(ctx), buildInfo: await collectWorkbenchBuildInfo(ctx) }
     const capture = await createStaticCaptureMetadata(ctx, serialized, outputRoot)
     await writeFile('histoire.json', JSON.stringify({ ...serialized, capture }, null, 2), ctx, outputRoot)

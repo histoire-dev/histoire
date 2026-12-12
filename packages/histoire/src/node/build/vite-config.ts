@@ -48,7 +48,7 @@ function configureVueBuildAssets(plugin: VitePlugin) {
 /**
  * Builds the Vite config of the final bundle: the histoire app entries plus the
  * overrides that must win over anything a user plugin sets (no externals, a
- * dependency-closed vendor chunk, no code splitting of the CSS…).
+ * dependency-closed vendor chunk…).
  *
  * @param ctx Histoire context holding the resolved user config.
  * @param collectServer The dev server used for story collection: `@vitejs/plugin-vue`
@@ -140,7 +140,6 @@ export async function createBuildViteConfig(ctx: Context, collectServer: ViteDev
         emptyOutDir: true,
         // A watched project returns a watcher instead of the bundle needed to write HTML.
         watch: null,
-        cssCodeSplit: false,
         minify: false,
         // Don't build in SSR mode
         ssr: false,
