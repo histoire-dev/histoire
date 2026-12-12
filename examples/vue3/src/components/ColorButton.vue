@@ -23,5 +23,26 @@ defineProps({
 <style scoped>
 .btn {
     cursor: pointer;
+    transition: filter 150ms ease, transform 100ms ease;
+}
+
+.btn:hover {
+    filter: brightness(1.15);
+}
+
+.btn:active {
+    filter: brightness(0.9);
+    transform: translateY(1px);
+}
+
+.btn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn {
+        transition: none;
+    }
 }
 </style>
