@@ -32,6 +32,17 @@ npm i -D histoire @histoire/plugin-vue
 yarn add -D histoire @histoire/plugin-vue
 ```
 
+Histoire uses your Vite configuration to compile `.vue` files. If your project or framework already configures Vue for Vite, skip this step. Otherwise, install `vite` and `@vitejs/plugin-vue` as dev dependencies and add `vue()` to your Vite plugins.
+
+```ts [vite.config.ts]
+import vue from '@vitejs/plugin-vue'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [vue()],
+})
+```
+
 Create an `histoire.config.js` or `histoire.config.ts` file in your project root to enable the Vue plugin:
 
 ```ts [histoire.config.ts]
