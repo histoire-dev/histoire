@@ -37,7 +37,7 @@ export async function processConfig(ctx: Context) {
   }
 
   const fileCheck = (file: string, resolvedFile: string, configPathForError: string) => {
-    if (!file.startsWith('http') && !file.startsWith('@') && !fs.existsSync(resolvedFile)) {
+    if (!/^(?:https?:|data:|\/\/|@)/i.test(file) && !fs.existsSync(resolvedFile.split(/[?#]/, 1)[0])) {
       console.warn(pc.yellow(`Histoire config: ${configPathForError} file ${file} does not exist (resolved to ${resolvedFile}), check for typos in the path`))
     }
   }

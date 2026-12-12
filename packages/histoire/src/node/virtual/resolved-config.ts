@@ -1,5 +1,6 @@
 import type { Context } from '../context.js'
 import { pluginInventoryFlags } from '../marketplace/inventory/package-resolve.js'
+import { slash } from '../util/fs.js'
 
 /**
  * Generates the `virtual:$histoire-config` module code served to the browser.
@@ -32,7 +33,14 @@ export function resolvedConfig(ctx: Context) {
   js += `export const installedPlugins = ${JSON.stringify(installedPlugins)}\n`
   if (ctx.config.theme?.logo) {
     for (const key in ctx.config.theme.logo) {
-      js += `import Logo_${key} from '${ctx.config.theme.logo[key]}'\n`
+      const file = ctx.config.theme.logo[key]
+      if (/^(?:https?:|data:|\/\/)/i.test(file)) {
+        js += `const Logo_${key} = ${JSON.stringify(file)}\n`
+        continue
+      }
+      // SVG loaders may otherwise return a framework component instead of an image URL.
+      const id = /^[^?#]+\.svg$/i.test(file) ? `${slash(file)}?url&no-inline` : slash(file)
+      js += `import Logo_${key} from ${JSON.stringify(id)}\n`
     }
   }
   js += `export const logos = {${Object.keys(ctx.config.theme?.logo ?? {}).map(key => `${key}: Logo_${key}`).join(', ')}}\n`
