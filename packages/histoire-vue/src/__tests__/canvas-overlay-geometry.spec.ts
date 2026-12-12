@@ -100,6 +100,24 @@ function assertSelectionFits(test: Awaited<ReturnType<typeof canvasFixture>>) {
 }
 
 describe('canvas overlay geometry', () => {
+  it('leaves wheel scrolling available inside collection errors while the canvas handles background wheels', async () => {
+    const { fixture, wrapper } = await canvasFixture()
+    fixture.descriptor.catalog = {
+      ...fixture.descriptor.catalog,
+      diagnostics: [{ code: 'COLLECTION_FAILED', message: 'Broken story\n'.repeat(100), severity: 'error', storyId: 'a:b' }],
+    }
+    fixture.emitCatalog()
+    await flushPromises()
+
+    const wheel = new WheelEvent('wheel', { deltaY: 100, cancelable: true, bubbles: true })
+    wrapper.get('[role="alert"]').element.dispatchEvent(wheel)
+    expect(wheel.defaultPrevented).toBe(false)
+
+    const background = new WheelEvent('wheel', { deltaY: 100, cancelable: true, bubbles: true })
+    wrapper.get('[aria-label="Story canvas"]').element.dispatchEvent(background)
+    expect(background.defaultPrevented).toBe(true)
+  })
+
   it.each(['grid', 'list'] as const)('gives story-only navigation a canonical List fit target from initial %s', async (initialArrangement) => {
     const test = await canvasFixture('fit', 900, false, initialArrangement, null)
     if (initialArrangement === 'grid') {

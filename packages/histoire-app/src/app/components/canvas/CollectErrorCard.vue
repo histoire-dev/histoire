@@ -9,7 +9,7 @@ defineProps<{
 </script>
 
 <template>
-  <section class="htw:absolute htw:left-9 htw:bottom-[54px] htw:flex htw:items-start htw:gap-3 htw:max-w-[min(560px,_calc(100%_-_72px))] htw:max-h-[35%] htw:overflow-auto htw:p-4 htw:border htw:border-solid htw:border-danger htw:rounded-[12px] htw:bg-danger-soft htw:text-danger htw:text-[13px]" role="alert">
+  <section class="htw:absolute htw:left-9 htw:bottom-[54px] htw:flex htw:items-start htw:gap-3 htw:max-w-[min(560px,_calc(100%_-_72px))] htw:max-h-[35%] htw:overflow-auto htw:p-4 htw:border htw:border-solid htw:border-danger htw:rounded-[12px] htw:bg-danger-soft htw:text-danger htw:text-[13px]" role="alert" @wheel.stop>
     <BuiltinIcon icon="error-filled" :size="18" />
     <div>
       <strong class="htw:block htw:mb-2">Story collection failed</strong><div v-for="(error, index) in errors" :key="index">
