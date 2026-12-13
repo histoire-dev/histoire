@@ -1,3 +1,97 @@
+## v1.0.0-beta.7
+
+[compare changes](https://github.com/Akryum/histoire/compare/v1.0.0-beta.6...v1.0.0-beta.7)
+
+### 🚀 Enhancements
+
+- **docs:** Restyle docs shell with the workbench design language ([238f45fc](https://github.com/Akryum/histoire/commit/238f45fc))
+- **docs:** Switch to local search ([9d1a8545](https://github.com/Akryum/histoire/commit/9d1a8545))
+- **docs:** Blog post back button, display font for titles, and nav active state ([83be0218](https://github.com/Akryum/histoire/commit/83be0218))
+- **sdk:** Add presets option to hide the controls state toolbar ([6df40ad4](https://github.com/Akryum/histoire/commit/6df40ad4))
+- **docs:** Live headline controls, startup screen and latest post on the homepage ([e519c2e1](https://github.com/Akryum/histoire/commit/e519c2e1))
+- **docs:** Terminal-style install line and keycap buttons in the homepage hero ([61e4cb5b](https://github.com/Akryum/histoire/commit/61e4cb5b))
+- **docs:** Use real workbench icons and loader in homepage demos ([1ded4c38](https://github.com/Akryum/histoire/commit/1ded4c38))
+- **measure:** Show margin, border, padding and radius values ([9dd28535](https://github.com/Akryum/histoire/commit/9dd28535))
+- **canvas:** Show cached variant DOM snapshots while panning ([c8b8eeeb](https://github.com/Akryum/histoire/commit/c8b8eeeb))
+- **skills:** Bundle coding agent guidance with Histoire and framework plugins ([4366fbc6](https://github.com/Akryum/histoire/commit/4366fbc6))
+
+### 🩹 Fixes
+
+- **docs:** Align sidebar titles and separators with item text ([02d42d1b](https://github.com/Akryum/histoire/commit/02d42d1b))
+- **docs:** Share nav layout and content width between home and docs ([2ed4545d](https://github.com/Akryum/histoire/commit/2ed4545d))
+- **docs:** Center nav search icon and chevron ([0d292a4e](https://github.com/Akryum/histoire/commit/0d292a4e))
+- **docs:** Align header controls with outline and style nav dropdowns like sidebar ([c3a2f449](https://github.com/Akryum/histoire/commit/c3a2f449))
+- **docs:** Align blog pages with docs layout and fix nav fade and card hover ([9eeb5b07](https://github.com/Akryum/histoire/commit/9eeb5b07))
+- **docs:** Hide blog title anchor and align heading anchors ([de3fe1fc](https://github.com/Akryum/histoire/commit/de3fe1fc))
+- **ci:** Update BaseButton grid test and ignore optional embed origins 404 ([b3036b0b](https://github.com/Akryum/histoire/commit/b3036b0b))
+- **ci:** Build inspection example plugin and show its tab in built workbench ([53cb50fc](https://github.com/Akryum/histoire/commit/53cb50fc))
+- **app:** Watch non-ts assets with chokidar 4 ([3285b796](https://github.com/Akryum/histoire/commit/3285b796))
+- **ci:** Align docs badge check and MCP guide parsing with restructured docs ([c0d7926a](https://github.com/Akryum/histoire/commit/c0d7926a))
+- **ci:** Match docs demo link with keycap hint ([a90d87a4](https://github.com/Akryum/histoire/commit/a90d87a4))
+- **docs:** Remove click scale on home email frame and change email ([c48c467c](https://github.com/Akryum/histoire/commit/c48c467c))
+- **docs:** Layer floating-vue styles so control menus keep one border ([a9daddf4](https://github.com/Akryum/histoire/commit/a9daddf4))
+- **ci:** Restore docs build and stabilize canvas and embed checks ([cab47de6](https://github.com/Akryum/histoire/commit/cab47de6))
+- **app:** Allow wheel scrolling in story collection errors ([11d2c600](https://github.com/Akryum/histoire/commit/11d2c600))
+- **canvas:** Explain frame status icons on hover and keyboard focus ([40fa1fb9](https://github.com/Akryum/histoire/commit/40fa1fb9))
+- **svelte:** Synchronize bound story controls across Svelte 5 frames ([36b485bd](https://github.com/Akryum/histoire/commit/36b485bd))
+- **collect:** Recover from late setup files and preserve concurrent story edits ([0cae4e3b](https://github.com/Akryum/histoire/commit/0cae4e3b))
+- **tests:** Guide users through missing browser dependencies and collection timeouts ([574e9d15](https://github.com/Akryum/histoire/commit/574e9d15))
+- **collect:** Support import-time Web Workers during metadata collection ([34e2e3eb](https://github.com/Akryum/histoire/commit/34e2e3eb))
+- **build:** Disable project watchers for one-shot builds ([b298cb08](https://github.com/Akryum/histoire/commit/b298cb08))
+- **build:** Preserve source mappings for Vue filenames and development flags ([6c52060c](https://github.com/Akryum/histoire/commit/6c52060c))
+- **build:** Load lazy styles with their story chunks ([8d7fe6ec](https://github.com/Akryum/histoire/commit/8d7fe6ec))
+- **examples:** Log button clicks in Vue stories ([3aebefb4](https://github.com/Akryum/histoire/commit/3aebefb4))
+- **examples:** Show hover and press feedback on ColorButton ([8e0860a6](https://github.com/Akryum/histoire/commit/8e0860a6))
+- **nuxt:** Escape CSS paths in generated setup imports ([10191687](https://github.com/Akryum/histoire/commit/10191687))
+- **vue:** Resolve Nuxt UI virtual imports in standalone projects ([783b6677](https://github.com/Akryum/histoire/commit/783b6677))
+- **nuxt:** Preserve custom link slots and navigate within the story app ([66c094b1](https://github.com/Akryum/histoire/commit/66c094b1))
+- **svelte:** Respect explicit $app aliases in nested SvelteKit presets ([96ca324c](https://github.com/Akryum/histoire/commit/96ca324c))
+- **markdown:** Discover exact sibling docs for external stories ([b1f21b57](https://github.com/Akryum/histoire/commit/b1f21b57))
+- **vue:** Sync selection changes across option replacements and remounts ([85ff8a99](https://github.com/Akryum/histoire/commit/85ff8a99))
+- **vue:** Keep implicit bindings out of explicit slot state and generated code ([74994438](https://github.com/Akryum/histoire/commit/74994438))
+- **vue:** Preserve conditional variant identity and seed state before child setup ([f71af575](https://github.com/Akryum/histoire/commit/f71af575))
+- **tests:** Keep browser dependency install command visible in terminal errors ([fa1c3e0e](https://github.com/Akryum/histoire/commit/fa1c3e0e))
+- **build:** Serve variants during capture without reclaiming build output ([081537d3](https://github.com/Akryum/histoire/commit/081537d3))
+- **collect:** Preserve resolved ESM entries alongside CommonJS dependencies ([6652f4a3](https://github.com/Akryum/histoire/commit/6652f4a3))
+- **collect:** Keep ArrayBuffer in the same realm as typed arrays ([2e0b8def](https://github.com/Akryum/histoire/commit/2e0b8def))
+- **nuxt:** Serve and build layer public assets in priority order ([a645ccad](https://github.com/Akryum/histoire/commit/a645ccad))
+- **nuxt:** Use the Konva 9 browser entry in client story collection ([c06a2694](https://github.com/Akryum/histoire/commit/c06a2694))
+- **svelte:** Sync only writable Svelte 4 story bindings ([24d05a2b](https://github.com/Akryum/histoire/commit/24d05a2b))
+- **collect:** Expose a module entry URL for Webpack asset resolution ([42272ecc](https://github.com/Akryum/histoire/commit/42272ecc))
+- **app:** Let stories inherit their own document font ([5f4f4c26](https://github.com/Akryum/histoire/commit/5f4f4c26))
+- **app:** Load SVG logos as image URLs across framework loaders ([1b1c47d1](https://github.com/Akryum/histoire/commit/1b1c47d1))
+- **shared:** Make the type-only Vite peer optional ([88e148d5](https://github.com/Akryum/histoire/commit/88e148d5))
+- **theme:** Preserve CSS variable colors and alpha across providers ([b0b2767f](https://github.com/Akryum/histoire/commit/b0b2767f))
+- **vue:** Generate dynamic source in the story’s Pug template language ([8d4d62c5](https://github.com/Akryum/histoire/commit/8d4d62c5))
+
+### 📖 Documentation
+
+- Add React story components to API reference ([2c80dd6f](https://github.com/Akryum/histoire/commit/2c80dd6f))
+- **blog:** Update since-beta-1 post to beta.6 ([0b00050b](https://github.com/Akryum/histoire/commit/0b00050b))
+- Restructure guide and reference, add mocking guide, code-group file tabs and new navigation ([fd26a3fb](https://github.com/Akryum/histoire/commit/fd26a3fb))
+- Explain how to check a deployed variant on first load ([2b455d90](https://github.com/Akryum/histoire/commit/2b455d90))
+- **vue:** Explain the Vite plugin needed to compile Vue stories ([dd5c6f6f](https://github.com/Akryum/histoire/commit/dd5c6f6f))
+- **nuxt:** Preserve generated TypeScript includes for auto-imports ([970b71e8](https://github.com/Akryum/histoire/commit/970b71e8))
+
+### ✅ Tests
+
+- **mcp:** Update discovery inventory counts for HeroHeadline story ([99c99180](https://github.com/Akryum/histoire/commit/99c99180))
+- **cypress:** Replace presentation specs with behavior specs and split regressions by topic ([471c41da](https://github.com/Akryum/histoire/commit/471c41da))
+- **vue:** Drop timing sleeps and implementation-coupled assertions, share fixtures ([666abdc5](https://github.com/Akryum/histoire/commit/666abdc5))
+- **histoire:** Replace sleeps with fake timers, dedupe harnesses, split large specs ([d19389a1](https://github.com/Akryum/histoire/commit/d19389a1))
+- **scripts:** Add check-docs release badge tests ([a37d929a](https://github.com/Akryum/histoire/commit/a37d929a))
+- Tighten assertions and remove presentation tests across packages ([537b11c8](https://github.com/Akryum/histoire/commit/537b11c8))
+- **embed:** Wait for markdown fences after navigation ([4e1bd72d](https://github.com/Akryum/histoire/commit/4e1bd72d))
+
+### 🎨 Styles
+
+- **docs:** Increase spacing in the homepage hero ([4a664c51](https://github.com/Akryum/histoire/commit/4a664c51))
+- **docs:** Space top nav buttons evenly ([b934a595](https://github.com/Akryum/histoire/commit/b934a595))
+
+### ❤️ Contributors
+
+- Guillaume Chau ([@Akryum](http://github.com/Akryum))
+
 ## v1.0.0-beta.6
 
 [compare changes](https://github.com/Akryum/histoire/compare/v1.0.0-beta.5...v1.0.0-beta.6)
