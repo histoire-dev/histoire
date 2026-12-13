@@ -53,6 +53,17 @@ export function resolveSupportPluginAllowPaths(ctx: Context): string[] {
       }
     }
 
+    // Linked plugins can ship logos outside dist. Vite checks both the file
+    // and its queried module ID (?url&no-inline) against server.fs.allow.
+    for (const logo of Object.values(ctx.config.theme?.logo ?? {})) {
+      if (logo?.startsWith(`${plugin.moduleName}/`)) {
+        const file = tryResolveDependency(ctx.root, logo.split(/[?#]/, 1)[0])
+        if (file) {
+          result.add(dirname(file))
+        }
+      }
+    }
+
     return Array.from(result)
   })
 }
