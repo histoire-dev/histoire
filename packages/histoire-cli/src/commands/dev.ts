@@ -23,7 +23,7 @@ export async function devCommand(options: DevOptions, host: DevHost) {
   if (typeof options.port === 'string' && !/^\d+$/.test(options.port)) throw new Error('Port must be an integer from 0 to 65535')
   const token = host.captureMcpToken()
   // Terminal-only inputs never reach the runtime child.
-  const { tui, testWatch, ...runtimeCliOptions } = options
+  const { tui, testWatch, stats, ...runtimeCliOptions } = options
   let publicUrl = ''
   let started: Awaited<ReturnType<typeof startDevProxy>> | undefined
   const bridge = createTerminalBridge({ transport: { send: async command => started ? started.sendRuntimeCommand(command) : { ok: false, reason: 'starting' } } })
@@ -39,7 +39,7 @@ export async function devCommand(options: DevOptions, host: DevHost) {
   // Terminal-owned test operations survive restarts as labelled history; the generation retirement below marks unfinished ones lost.
   const tests = createTestsState({ client: createTestsClient(bridge) })
   tests.attach(bridge)
-  const terminal = createTerminalSession({ flag: tui, testWatch, version: host.version, logs, progress, bridge, retained, requests, tests, host: options.host, clipboard: createClipboardWriter() })
+  const terminal = createTerminalSession({ flag: tui, testWatch, stats, version: host.version, logs, progress, bridge, retained, requests, tests, host: options.host, clipboard: createClipboardWriter() })
   // Installed while the terminal is attached, not after startup: a signal or crash in between must still restore it.
   const guard = createSignalGuard({
     process,

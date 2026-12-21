@@ -24,6 +24,8 @@ export interface DevOptions extends DevMcpCliOptions {
   tui?: boolean
   /** `--test-watch`: watch the whole book and rerun affected stories on every change. Default off. */
   testWatch?: boolean
+  /** `--stats`: show live CPU, memory and I/O performance stats in the terminal. Default off. */
+  stats?: boolean
 }
 
 /**

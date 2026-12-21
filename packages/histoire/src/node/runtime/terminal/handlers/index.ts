@@ -2,6 +2,7 @@ import type { TerminalCommandHandler } from '../registry.js'
 import { catalogHandlers } from './catalog.js'
 import { diagnosticsHandlers } from './diagnostics.js'
 import { sessionHandlers } from './session.js'
+import { statsHandlers } from './stats.js'
 import { testHandlers } from './tests.js'
 import { watchHandlers } from './watch.js'
 
@@ -13,6 +14,7 @@ export const terminalHandlers: readonly TerminalCommandHandler[] = [
   ...catalogHandlers,
   ...sessionHandlers,
   ...diagnosticsHandlers,
+  ...statsHandlers,
   ...testHandlers,
   ...watchHandlers,
 ]
