@@ -56,8 +56,9 @@ export function useCollectStories(options: UseCollectStoriesOptions, ctx: Contex
     filename: new URL('./worker.js', import.meta.url).href,
     // WebContainer compatibility (Stackblitz)
     useAtomics: typeof process.versions.webcontainer !== 'string',
-    minThreads: threadsCount,
+    minThreads: ctx.mode === 'dev' ? 1 : threadsCount,
     maxThreads: threadsCount,
+    ...(ctx.mode === 'dev' ? { idleTimeout: 10_000 } : {}),
   })
   const ports = new Set<MessagePort>()
   let stopped = false
