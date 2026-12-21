@@ -61,7 +61,7 @@ export async function devCommand(options: DevOptions, host: DevHost) {
     else if (event === 'progress' && isProgressEvent(data)) progress.onProgress(generation, data)
   })
   try {
-    started = await startDevProxy({ ...runtimeCliOptions, port: options.port === undefined ? undefined : Number(options.port), token, runtime: host.runtime, runtimeOptions: { ...runtimeCliOptions, projectId: randomUUID(), terminalLogs: true }, onOutput: output.onOutput, onRequest: requests.onEvent, onRuntimeMessage: bridge.receive, onRuntimeRetired: (generation) => {
+    started = await startDevProxy({ ...runtimeCliOptions, port: options.port === undefined ? undefined : Number(options.port), token, runtime: host.runtime, runtimeOptions: { ...runtimeCliOptions, projectId: randomUUID(), terminalLogs: true, ...(stats ? { stats: true } : {}) }, onOutput: output.onOutput, onRequest: requests.onEvent, onRuntimeMessage: bridge.receive, onRuntimeRetired: (generation) => {
       bridge.retire(generation)
       tests.onRetired(generation)
       progress.onRetired(generation)
