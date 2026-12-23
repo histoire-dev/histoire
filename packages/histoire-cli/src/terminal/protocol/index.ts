@@ -3,6 +3,7 @@ import type { CoreEvents, CoreOperations } from './core.js'
 import type { DiagnosticsOperations } from './diagnostics.js'
 import type { ProgressEvents } from './progress.js'
 import type { SessionOperations } from './session.js'
+import type { StatsOperations } from './stats.js'
 import type { TestEvents, TestOperations } from './tests.js'
 import type { WatchEvents, WatchOperations } from './watch.js'
 
@@ -23,7 +24,7 @@ export type {
 type Flatten<T> = { [K in keyof T]: T[K] }
 
 /** Every operation the parent may send; domain slices intersect their map here. */
-export type TerminalOperations = Flatten<CoreOperations & CatalogOperations & SessionOperations & DiagnosticsOperations & TestOperations & WatchOperations>
+export type TerminalOperations = Flatten<CoreOperations & CatalogOperations & SessionOperations & DiagnosticsOperations & StatsOperations & TestOperations & WatchOperations>
 
 /** Every event the child may emit; domain slices intersect their map here. */
 export type TerminalEvents = CoreEvents & CatalogEvents & ProgressEvents & TestEvents & WatchEvents
@@ -52,6 +53,8 @@ export type {
 } from './progress.js'
 
 export type { SessionCollectionDto, SessionInfoDto, SessionMcpDto, SessionOperations } from './session.js'
+
+export type { ProcessIoDto, ProcessMemoryDto, ProcessStatsDto, RuntimeStatsDto, StatsOperations } from './stats.js'
 
 export type {
   TestCaseDto,

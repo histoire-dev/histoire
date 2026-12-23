@@ -14,6 +14,7 @@ import { createPlainInput, runPlainCommand } from './plain.js'
 import { describeProgress } from './progress/format.js'
 import { createRequestHistory } from './requests/history.js'
 import { createShutdown } from './shutdown.js'
+import { attachStats } from './stats/attach.js'
 import { decideTerminalMode } from './support.js'
 import { createSurface } from './surface.js'
 import { createSessionTests } from './tests/session.js'
@@ -120,11 +121,12 @@ export function createTerminalSession(options: TerminalSessionOptions): Terminal
     return lines
   }
 
+  let statsProvider: (() => string | undefined) | undefined
   const surface = createSurface({
     stdout,
     content: {
       screen: screenLines,
-      panel: () => renderPanel(buildPanelModel({ version: options.version, columns: stdout.columns ?? 80, snapshot: options.progress.snapshot(), url: url(), segments, feedback: feedback.text(), views: registry.list() })),
+      panel: () => renderPanel(buildPanelModel({ version: options.version, columns: stdout.columns ?? 80, snapshot: options.progress.snapshot(), url: url(), segments, statsLine: statsProvider?.(), feedback: feedback.text(), views: registry.list() })),
     },
     onFailure(error) {
       rendererFailed = true
@@ -135,6 +137,8 @@ export function createTerminalSession(options: TerminalSessionOptions): Terminal
 
   // Created after the surface: view factories may contribute panel segments, which repaint it.
   const registry = createViewRegistry(viewHost, options.viewFactories ?? viewFactories)
+  const statsAttachment = options.stats === true ? attachStats(viewHost) : undefined
+  if (statsAttachment) statsProvider = statsAttachment.panelLine
 
   /** Gives a view the screen; an open view (stories handing over to tests) leaves first. */
   function openScreen(view: TerminalView) {
@@ -244,6 +248,7 @@ export function createTerminalSession(options: TerminalSessionOptions): Terminal
   /** Idempotent restoration of everything the session owns. */
   function release() {
     closed = true
+    statsAttachment?.dispose()
     stopProgress()
     stdout.off('resize', onResize)
     process.off('SIGCONT', resume)

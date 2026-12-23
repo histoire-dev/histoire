@@ -25,6 +25,7 @@ export function runCli(host: CliHost): unknown {
     .option('--mcp-port <port>', 'MCP loopback port (default 6007; 0 selects an ephemeral port)')
     .option('--tui', 'Use the interactive terminal panel, overriding CI and inspector detection')
     .option('--no-tui', 'Use plain terminal output')
+    .option('--stats', 'Show live CPU, memory and I/O performance stats in the terminal')
     .option('--test-watch', 'Run browser tests for affected stories on every change, starting with the whole book')
     .action(async (options) => {
       const argumentsBeforeSeparator = argv.slice(2, !argv.includes('--') ? undefined : argv.indexOf('--'))
@@ -32,8 +33,8 @@ export function runCli(host: CliHost): unknown {
       const injection = await host.dev()
       const { devCommand } = await import('./commands/dev.js')
       // Sade keeps the option under its CLI spelling.
-      const { 'test-watch': testWatch, ...rest } = options
-      return devCommand({ ...rest, testWatch: testWatch === true }, { ...injection, version: host.version })
+      const { 'test-watch': testWatch, stats, ...rest } = options
+      return devCommand({ ...rest, testWatch: testWatch === true, stats: stats === true }, { ...injection, version: host.version })
     })
 
   program.command('mcp')

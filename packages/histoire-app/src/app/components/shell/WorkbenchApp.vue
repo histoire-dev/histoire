@@ -52,6 +52,7 @@ const AgentCursor = __HISTOIRE_DEV__ ? defineAsyncComponent(() => import('../can
 const ScreenshotPopover = __HISTOIRE_DEV__ ? defineAsyncComponent(() => import('../canvas/toolbar/ScreenshotPopover.vue')) : undefined
 const CommentsCanvasOverlay = __HISTOIRE_DEV__ ? defineAsyncComponent(() => import('../comments/CommentsCanvasOverlay.vue')) : undefined
 const PermissionPrompt = __HISTOIRE_DEV__ ? defineAsyncComponent(() => import('../agents/PermissionPrompt.vue')) : undefined
+const DevStatsBar = __HISTOIRE_DEV__ ? defineAsyncComponent(() => import('./DevStatsBar.vue')) : undefined
 const EmbedDialog = defineAsyncComponent(() => import('../embed/EmbedDialog.vue'))
 const commentOverlay = dev?.commentOverlay ?? ref()
 const selectedSession = shallowRef<HistoireSession>()
@@ -112,6 +113,9 @@ function setSelectedSession(session: HistoireSession | undefined): void {
     </template>
     <template #ai>
       <AiPanel v-if="AiPanel && dev" :agents="dev.commentAgents.value" :capture="snapshot.selection?.variantId ? dev.captureSelected : undefined" @select="selectStory" @select-comment="dev.selectComment" @setup-agent="dev.setupAgents" />
+    </template>
+    <template v-if="DevStatsBar" #panel-footer>
+      <DevStatsBar />
     </template>
     <template #main>
       <SettingsPage v-if="route.name === 'settings'" :section="typeof route.params.section === 'string' ? route.params.section : undefined" :build-info="buildInfo" @section="workbench.navigate('settings', $event)" />

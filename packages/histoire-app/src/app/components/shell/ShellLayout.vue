@@ -87,6 +87,9 @@ useHistoireResource(() => {
       <slot :name="shell.pane.value">
         <PluginPane v-if="isPluginContributionId(shell.pane.value)" :pane="pluginPane" :context="panes.workbench?.context" />
       </slot>
+      <template v-if="$slots['panel-footer']" #footer>
+        <slot name="panel-footer" />
+      </template>
     </SidePanelHost>
     <main class="htw:flex htw:flex-col htw:relative htw:min-w-0 htw:min-h-0 htw:overflow-hidden htw:[@container(max-width:640px)]:row-start-1">
       <slot name="main">
