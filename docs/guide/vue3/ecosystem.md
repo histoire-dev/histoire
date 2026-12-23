@@ -36,6 +36,7 @@ Each story app boots your Nuxt app: plugins, modules, `css`, runtime config and 
 - wraps stories in Nuxt UI's `UApp` when `@nuxt/ui` is installed, so tooltips, toasts and overlays work. Turn it off with `HstNuxt({ uiApp: false })` to add your own [wrapper](./wrapper.md),
 - makes `@nuxtjs/color-mode` follow Histoire's dark mode: `useColorMode()` and the `<html>` classes use your color-mode options (`classSuffix`, `dataValue`...),
 - serves the dev server handlers of Nuxt modules, such as `@nuxt/fonts`,
+- bundles Nuxt Icon custom collections for apps using the `server` provider because Histoire runs without Nitro. Set `icon.clientBundle.includeCustomCollections: false` to opt out. List other icons in `icon.clientBundle.icons` to use them offline,
 - gives story collection (Node) an in-memory IndexedDB and a `WebSocket` that never connects, so plugins that open them at startup don't fail.
 
 ### Skip app plugins

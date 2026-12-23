@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import replace from '@rollup/plugin-replace'
 import { nuxtDevHandlersPlugin } from './dev-handlers.js'
+import { bundleCustomIcons } from './icon.js'
 import { excludeAppPlugins, type NuxtPluginPattern } from './plugins.js'
 import { prebundleTranspiledDeps, resolveIncludeId } from './prebundle.js'
 import { layerAssetsPlugin } from './public.js'
@@ -217,6 +218,7 @@ async function useNuxtViteConfig(root: string, { buildDir, excludePlugins }: Nux
   if (nuxt.options.builder as string !== '@nuxt/vite-builder') {
     throw new Error(`Histoire only supports Vite bundler, but Nuxt builder is currently set to '${nuxt.options.builder}'.`)
   }
+  bundleCustomIcons(nuxt.options)
   const runtimeDir = fileURLToPath(new URL('../runtime', import.meta.url))
   nuxt.options.build.templates.push(
     { src: join(runtimeDir, 'composables.mjs'), filename: 'histoire/composables.mjs' },
