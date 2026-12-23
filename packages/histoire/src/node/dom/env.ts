@@ -34,6 +34,17 @@ export function createDomEnv(base = '/') {
 
   // Set on the window before populating, so teardown restores them with the rest.
   Object.assign(dom.window, {
+    // Components can read matchMedia from ownerDocument.defaultView as well as window.
+    matchMedia: dom.window.matchMedia ?? ((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    })),
     // Some modules start a worker at import time, before any story renders.
     // Keep metadata collection side-effect free, as with collection sockets.
     Worker: dom.window.Worker ?? class CollectWorker extends WorkerEventTarget {
@@ -92,17 +103,6 @@ export function createDomEnv(base = '/') {
     unobserve(_target: Element): void { /* noop */ }
     takeRecords(): IntersectionObserverEntry[] { return [] }
   }
-
-  window.matchMedia = window.matchMedia || ((query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addListener: () => {},
-    removeListener: () => {},
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    dispatchEvent: () => false,
-  }))
 
   return {
     window: dom.window,

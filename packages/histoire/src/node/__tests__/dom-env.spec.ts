@@ -194,6 +194,19 @@ it('recognizes typed array backing stores in browser buffer libraries during col
   finally { env.destroy() }
 })
 
+it('lets components query media through their owner document during collection', () => {
+  const env = createDomEnv()
+  try {
+    const element = document.createElement('div')
+    const query = '(min-width: 640px)'
+    // Embla passes the owner window's matchMedia directly to Array.map.
+    const [result] = [query].map(element.ownerDocument.defaultView!.matchMedia)
+    expect(result.media).toBe(query)
+    expect(result.matches).toBe(window.matchMedia(query).matches)
+  }
+  finally { env.destroy() }
+})
+
 it('lets Webpack imports resolve chunks under the story base during collection', () => {
   const env = createDomEnv('/book/')
   try {
