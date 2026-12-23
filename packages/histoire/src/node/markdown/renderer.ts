@@ -108,6 +108,16 @@ export async function createMarkdownRendererWithPlugins(ctx: Context) {
   return md
 }
 
+/** Vue request for a `<docs>` custom block, not one whose tag only starts alike. */
+const DOCS_BLOCK_RE = /\?vue&type=docs(?:&|$)/
+
+/**
+ * Markdown block languages: `md`, or `docs` as the Vue plugin names a block
+ * without `lang` after its tag. Unclaimed, such a block reaches the JavaScript
+ * parser and fails the whole story.
+ */
+const MARKDOWN_LANG_RE = /&lang\.(?:md|docs)(?:&|$)/
+
 /** Creates Vue inline documentation transform using the shared renderer. */
 export async function createMarkdownPlugins(ctx: Context) {
   const plugins: VitePlugin[] = []
@@ -116,8 +126,7 @@ export async function createMarkdownPlugins(ctx: Context) {
   plugins.push({
     name: 'histoire-vue-docs-block',
     async transform(code, id) {
-      if (!id.includes('?vue&type=docs')) return
-      if (!id.includes('lang.md')) return
+      if (!DOCS_BLOCK_RE.test(id) || !MARKDOWN_LANG_RE.test(id)) return
       const file = id.substring(0, id.indexOf('?vue'))
       const registered = ctx.storyFiles.find(story => story.path === file || story.moduleId === file)
       const sourceFile = registered ?? { path: file }

@@ -1,6 +1,12 @@
 import type { HistoireSourceDescriptor } from '@histoire/protocol'
 import type { HistoireSourceConnection } from '@histoire/sdk/internal'
 
+/** Last validated docs read shared by the workbench and its frame replicas. */
+export interface LocalDocsCache {
+  /** The absolute asset URL includes the hash of the complete document. */
+  current?: { url: string, body: Record<string, unknown> }
+}
+
 /** Data-only source document dependency injection; no host-defined arbitrary resource paths. */
 export interface EmbedSourceOptions {
   /** Absolute configured book base URL. */
@@ -13,6 +19,8 @@ export interface EmbedSourceOptions {
   signal?: AbortSignal
   /** Source-origin fetch implementation, injectable for data-only tests. */
   fetcher?: typeof fetch
+  /** Optional reuse across first-party dev sessions within one document. */
+  docsCache?: LocalDocsCache
   /** Dev completed-publication channel; null indicates document restart/disconnection. */
   subscribe?: (listener: (descriptor: HistoireSourceDescriptor | null) => void) => () => void
 }

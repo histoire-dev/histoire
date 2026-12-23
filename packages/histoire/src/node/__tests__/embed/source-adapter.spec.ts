@@ -1,3 +1,4 @@
+import type { LocalDocsCache } from '../../../../../histoire-app/src/embed/types.js'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -88,6 +89,42 @@ describe('first-party data-only source adapter', () => {
       await connection.close()
       await expect(connection.request('docs.get', { storyId: fixture.story.story.id }, capture)).rejects.toMatchObject({ code: 'NOT_CONNECTED' })
     }
+  })
+
+  it('lets a replacement connection re-read documentation after the server retired its asset', async () => {
+    const source = createEmbedSource(fixture.context, fixture.catalog, 'local')
+    const descriptor = source.getDescriptor()
+    const storyId = fixture.story.story.id
+    let response: 'retired' | 'malformed' | 'valid' = 'retired'
+    const fetcher: typeof fetch = async () => {
+      if (response === 'retired') {
+        return Response.json({ code: 'STALE_REVISION' }, { status: 404 })
+      }
+      if (response === 'malformed') {
+        return Response.json({ storyId, body: 42 })
+      }
+      return Response.json(await source.getDocs(storyId, descriptor.revision))
+    }
+    /** One docs read owned by its connection's current publication. */
+    async function readDocs(docsCache?: LocalDocsCache) {
+      const connection = await createEmbedSourceConnection({ url: 'https://book.test/nested/book/', descriptor, fetcher, docsCache })
+      const { sourceId, epoch, revision } = connection.descriptor
+      try {
+        return await connection.request('docs.get', { storyId }, { sessionId: 's', connectionId: connection.id, sourceId, epoch, revision, signal: new AbortController().signal })
+      }
+      finally { await connection.close() }
+    }
+    const docsCache: LocalDocsCache = {}
+    await expect(readDocs(docsCache)).rejects.toMatchObject({ code: 'STALE_REVISION' })
+    // A refused read is not remembered: the next one asks the server again.
+    response = 'malformed'
+    await expect(readDocs(docsCache)).rejects.toThrow('Invalid content identity/body')
+    response = 'valid'
+    expect(await readDocs(docsCache)).toMatchObject({ body: 'lazy-doc-body' })
+    response = 'retired'
+    expect(await readDocs(docsCache)).toMatchObject({ body: 'lazy-doc-body' })
+    // Connections that did not opt into reuse keep asking their own fetcher.
+    await expect(readDocs()).rejects.toMatchObject({ code: 'STALE_REVISION' })
   })
 
   it('publishes completed HMR revisions, rejects old ownership and ignores closed callbacks', async () => {

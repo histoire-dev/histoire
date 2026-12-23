@@ -1,6 +1,6 @@
 import type { HistoireSourceSearchData } from '@histoire/protocol'
 import type { HistoireRequestCapture, HistoireSessionCommand } from '@histoire/sdk/internal'
-import type { EmbedSourceConnection, EmbedSourceOptions } from './types.js'
+import type { EmbedSourceConnection, EmbedSourceOptions, LocalDocsCache } from './types.js'
 import { HistoireSdkError, validateBridgePayload, validateBridgeResult, validateWireValue } from '@histoire/protocol'
 import { isAcceptedHistoireSourceDescriptor } from '@histoire/sdk/internal'
 import { loadEmbedDescriptor, loadEmbedOrigins, validateEmbedDescriptor } from './descriptor.js'
@@ -56,6 +56,7 @@ export async function createEmbedSourceConnection(options: EmbedSourceOptions): 
     const input = payload as { storyId?: string, variantId?: string, mode?: string, query?: string }
     const signal = AbortSignal.any([abort.signal, capture.signal])
     let result: unknown
+    let loadedDocs: LocalDocsCache['current']
     if (command === 'catalog.search') {
       if (!search || search.revision !== descriptor.revision) {
         // Cached index belongs to source lifetime, so one caller cancellation
@@ -74,8 +75,16 @@ export async function createEmbedSourceConnection(options: EmbedSourceOptions): 
       const entry = descriptor.assets.content.find(entry => entry.storyId === input.storyId)
       const reference = command === 'docs.get' ? entry?.docs : entry?.rawSource
       if (!reference) throw new HistoireSdkError(command === 'docs.get' ? 'DOCS_NOT_FOUND' : 'SOURCE_UNAVAILABLE', 'Requested source content is unavailable')
-      const body = await readEmbedJson(new URL(reference, base), fetcher, signal, 1024 * 1024) as Record<string, unknown>
+      const asset = new URL(reference, base)
+      const cache = command === 'docs.get' && descriptor.mode === 'dev' ? options.docsCache : undefined
+      const cached = cache?.current
+      const body = cached?.url === asset.href
+        ? cached.body
+        : await readEmbedJson(asset, fetcher, signal, 1024 * 1024) as Record<string, unknown>
       if (body.storyId !== input.storyId) throw new HistoireSdkError('INVALID_ARGUMENT', 'Source asset target differs')
+      if (cache && body !== cached?.body) {
+        loadedDocs = { url: asset.href, body }
+      }
       result = { ...body, epoch: capture.epoch, revision: capture.revision, ...(input.variantId === undefined ? {} : { variantId: input.variantId }) }
     }
     else if (command === 'tests.run') {
@@ -98,6 +107,9 @@ export async function createEmbedSourceConnection(options: EmbedSourceOptions): 
     }
     assertOwner(capture)
     validateBridgeResult(command, result)
+    if (loadedDocs && options.docsCache) {
+      options.docsCache.current = loadedDocs
+    }
     return result as T
   }
   return {
@@ -126,4 +138,4 @@ export async function createEmbedSourceConnection(options: EmbedSourceOptions): 
   }
 }
 
-export type { EmbedSourceConnection, EmbedSourceOptions } from './types.js'
+export type { EmbedSourceConnection, EmbedSourceOptions, LocalDocsCache } from './types.js'

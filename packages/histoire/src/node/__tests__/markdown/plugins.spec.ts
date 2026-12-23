@@ -62,6 +62,18 @@ describe('configured Markdown rendering', () => {
     }
     finally { await project.close() }
   })
+  it('leaves custom blocks and languages that only resemble Markdown docs to their own plugins', async () => {
+    const project = await createMarkdownProject()
+    try {
+      const plugins = await createMarkdownPlugins(project.ctx)
+      const transform = plugins[0].transform as (code: string, id: string) => Promise<string>
+      const file = `${project.ctx.root}/Inline.story.vue`
+      for (const query of ['type=docs&index=0&lang.mdx', 'type=docs&index=0&lang.docsx', 'type=docsx&index=0&lang.md']) {
+        expect(await transform('# Other block', `${file}?vue&${query}`), query).toBeUndefined()
+      }
+    }
+    finally { await project.close() }
+  })
   it('does not capture inline docs against source edited during asynchronous rendering', async () => {
     const project = await createMarkdownProject()
     const before = '<docs lang="md"># Before</docs>'

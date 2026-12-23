@@ -1,4 +1,5 @@
 import type { HistoireSourceDescriptor } from '@histoire/protocol'
+import type { LocalDocsCache } from '../../embed/types.js'
 import { createHistoireSessionWithAdapters } from '@histoire/sdk/internal'
 import { mountLocalHistoireSurface } from '../../embed/adapters/local-mount.js'
 import { createEmbedSourceConnection } from '../../embed/source.js'
@@ -8,6 +9,10 @@ import '../../embed/adapters/controls.js'
 import '../../embed/adapters/content-surface.js'
 import '../../embed/adapters/navigation-surface.js'
 import '../../embed/adapters/explorer.js'
+
+// The inspector switches sessions when a frame becomes ready. A second save
+// can retire the displayed document on the server before that switch finishes.
+const docsCache: LocalDocsCache = {}
 
 /** Local metadata projection shares catalog/content services with opt-in external embeddings. */
 export function createStandaloneSession(options: {
@@ -26,7 +31,7 @@ export function createStandaloneSession(options: {
   if (options.matrix) runtimeBase.searchParams.set('matrix', 'true')
   if (options.nativeScroll) runtimeBase.searchParams.set('nativeScroll', 'true')
   return createHistoireSessionWithAdapters({ url: options.url }, {
-    connect: async ({ signal }) => createEmbedSourceConnection({ url: options.url, descriptor: await options.loadDescriptor(), actionBase: '__histoire/local/', signal, subscribe: options.subscribe }),
+    connect: async ({ signal }) => createEmbedSourceConnection({ url: options.url, descriptor: await options.loadDescriptor(), actionBase: '__histoire/local/', signal, subscribe: options.subscribe, docsCache }),
     mount: context => mountLocalHistoireSurface(context, runtimeBase.href, true),
   })
 }

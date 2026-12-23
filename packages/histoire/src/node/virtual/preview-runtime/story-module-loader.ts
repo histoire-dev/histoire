@@ -33,6 +33,9 @@ export function buildStoryModuleLoader(file: PreviewRuntimeStoryFile, { hmr = fa
     return `() => import(${moduleId})`
   }
 
-  const versionQuery = JSON.stringify(`${file.moduleId.includes('?') ? '&' : '?'}hst-v=`)
-  return `version => version ? import(/* @vite-ignore */ ${moduleId} + ${versionQuery} + version) : import(${moduleId})`
+  // Vite rewrites the literal import, but the versioned import runs directly
+  // in the browser. Serve its absolute file path under the book's Vite base.
+  const [path, query] = file.moduleId.split(/\?(.*)/s)
+  const url = `@fs/${encodeURI(path).replaceAll('#', '%23')}?${query ? `${query}&` : ''}hst-v=`
+  return `version => version ? import(/* @vite-ignore */ import.meta.env.BASE_URL + ${JSON.stringify(url)} + version) : import(${moduleId})`
 }
