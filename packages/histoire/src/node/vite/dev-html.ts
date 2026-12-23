@@ -44,7 +44,11 @@ export function renderSandboxEntry(version: (file: string) => string) {
   }
   const { style, bundledStyle } = getHistoireStyleFiles()
   return {
-    head: [style, bundledStyle].map(file => `<link rel="stylesheet" href="/@fs/${version(file)}">`).join('\n  '),
+    head: [style, bundledStyle].map((file) => {
+      const versioned = version(file)
+      const href = versioned.includes('?') ? `${versioned}&direct` : `${versioned}?direct`
+      return `<link rel="stylesheet" href="/@fs/${href}">`
+    }).join('\n  '),
     script: renderModuleEntry(RESOLVED_PREVIEW_RUNTIME_ID),
   }
 }
