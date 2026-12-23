@@ -20,13 +20,15 @@ describe('plugin-nuxt app plugins', () => {
     expect(excludeAppPlugins(plugins, [])).toEqual(plugins)
   })
 
-  it('skips Nuxt diagnostics about layouts, and the Vapor interop during collection', () => {
+  it('keeps Vapor interop and deferred prefetch in the browser only and skips layout diagnostics', () => {
     const layout = plugin('nuxt:checkIfLayoutUsed')
     const vapor = plugin('nuxt:vapor-interop')
+    const prefetch = plugin('nuxt:deferred-prefetch')
     const anonymous = plugin()
     const i18n = plugin('i18n:plugin')
-    expect(selectStoryPlugins([layout, vapor, anonymous, i18n], false)).toEqual([vapor, anonymous, i18n])
-    expect(selectStoryPlugins([layout, vapor, anonymous, i18n], true)).toEqual([anonymous, i18n])
+    const plugins = [layout, vapor, prefetch, anonymous, i18n]
+    expect(selectStoryPlugins(plugins, false)).toEqual([vapor, prefetch, anonymous, i18n])
+    expect(selectStoryPlugins(plugins, true)).toEqual([anonymous, i18n])
   })
 
   it('releases the RouterLink stub so Nuxt registers its own without a warning', () => {

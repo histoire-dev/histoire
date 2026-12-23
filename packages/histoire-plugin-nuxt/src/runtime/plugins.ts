@@ -4,12 +4,12 @@ const pagePlugins = [
   'nuxt:checkIfLayoutUsed',
 ]
 
-/**
- * Nuxt plugins skipped while collecting stories in Node. Collection compiles
- * Vapor SFCs as VDOM, and Vue's Node build has no `vaporInteropPlugin`.
- */
+/** Nuxt plugins skipped while collecting stories in Node. */
 const collectPlugins = [
+  // Collection compiles Vapor SFCs as VDOM, and Vue's Node build has no vaporInteropPlugin.
   'nuxt:vapor-interop',
+  // The idle callback reads document after collection has disposed its window.
+  'nuxt:deferred-prefetch',
 ]
 
 /** Removes the Nuxt plugins a story app must not run. */
