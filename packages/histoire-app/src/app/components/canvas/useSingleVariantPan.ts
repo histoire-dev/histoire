@@ -63,10 +63,11 @@ export function useSingleVariantPan(surface: Ref<HTMLElement | undefined>, optio
     const width = element?.clientWidth ?? 0
     const height = element?.clientHeight ?? 0
     if (visible.value.width !== width || visible.value.height !== height) visible.value = { width, height }
-    setOffset(getOffset())
+    // A grip resize keeps its starting scroll until release.
+    if (!options.resizing()) setOffset(getOffset())
   }
 
-  watch([surface, () => options.size()?.width, () => options.size()?.height, options.zoom, options.area], measure, { flush: 'post', immediate: true })
+  watch([surface, () => options.size()?.width, () => options.size()?.height, options.zoom, options.area, options.resizing], measure, { flush: 'post', immediate: true })
   onMounted(() => {
     observer = new ResizeObserver(measure)
     // Initial post-render measurement may precede observer creation.

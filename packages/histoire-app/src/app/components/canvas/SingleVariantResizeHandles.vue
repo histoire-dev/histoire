@@ -82,7 +82,8 @@ function keyDown(axis: 'width' | 'height', event: KeyboardEvent): void {
 useEventListener(ownerDocument, 'pointermove', controller.onPointerMove, { capture: true, passive: false })
 useEventListener(ownerDocument, ['pointerup', 'pointercancel'], controller.onPointerEnd, { capture: true })
 useEventListener(ownerWindow, 'blur', () => controller.release())
-watch(controller.active, active => emit('update:active', active), { immediate: true })
+// Sync: the owner measures its scroll extent before the first resize can reach the DOM.
+watch(controller.active, active => emit('update:active', active), { immediate: true, flush: 'sync' })
 onBeforeUnmount(() => {
   controller.close()
   emit('update:active', false)

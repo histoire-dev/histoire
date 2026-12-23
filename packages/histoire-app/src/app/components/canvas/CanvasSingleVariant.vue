@@ -2,7 +2,7 @@
 import type { HistoireCatalogVariant } from '@histoire/sdk'
 import type { CanvasFrameLayout } from './frame-layout.js'
 import type { CanvasRect } from './pan/usePanZoom.js'
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { useCanvasStore } from '../../composables/canvas-settings.js'
 import WorkbenchEmptyState from '../shell/WorkbenchEmptyState.vue'
 import CanvasFrame from './CanvasFrame.vue'
@@ -30,6 +30,8 @@ const emit = defineEmits<{ contextmenu: [event: MouseEvent | KeyboardEvent, fram
 const surface = ref<HTMLElement>()
 const frameShell = ref<HTMLElement>()
 const resizing = ref(false)
+/** Scroll extent held while a grip is active, so shrinking never clamps the scroll under the pointer. */
+const heldExtent = shallowRef<{ width: string, height: string }>()
 const canvas = useCanvasStore()
 const gutter = computed(() => props.padding ?? 0)
 /** Zoom and pan own the whole frame, gutter included. */
@@ -37,6 +39,13 @@ const outerSize = computed(() => props.frame && { width: props.frame.width + gut
 useSingleVariantZoom(canvas, surface, { area: () => props.area, size: () => outerSize.value, frameId: () => props.frame?.id })
 const pan = useSingleVariantPan(surface, { area: () => props.area, size: () => outerSize.value, zoom: () => canvas.effectiveZoom, resizing: () => resizing.value })
 defineExpose(pan)
+
+/** Hold the native scroll extent for as long as one grip owns the pointer. */
+function setResizing(active: boolean): void {
+  resizing.value = active
+  const element = surface.value
+  heldExtent.value = active && element ? { width: `${element.scrollWidth}px`, height: `${element.scrollHeight}px` } : undefined
+}
 
 /** Freeze Responsive and Fit only after one effective direct-resize change. */
 function startResize(): void {
@@ -68,8 +77,9 @@ onBeforeUnmount(() => canvas.setSingleViewportDraft(null))
         <CanvasFrame :key="JSON.stringify([previewBase, frame.storyId])" presentation="single" :dragging="resizing" :frame="frame" :variant="variant" :live="true" :selected="true" :preview-base="previewBase" :width="frame.width" :height="frame.height" :padding="gutter" :stale="stale" @contextmenu="(event, target) => emit('contextmenu', event, target)" />
       </div>
       <WorkbenchEmptyState v-else icon="document" title="Select a variant" />
+      <div v-if="heldExtent" class="htw:absolute htw:top-0 htw:left-0 htw:pointer-events-none" :style="heldExtent" aria-hidden="true" />
     </div>
     <!-- Outside hit areas must stay out of native scroll content. -->
-    <SingleVariantResizeHandles v-if="resizable && frame && variant" :surface="surface" :frame="frameShell" :size="frame" :inset="gutter" :zoom="canvas.effectiveZoom" @update:active="resizing = $event" @start="startResize" @resize="resize" @commit="commit" />
+    <SingleVariantResizeHandles v-if="resizable && frame && variant" :surface="surface" :frame="frameShell" :size="frame" :inset="gutter" :zoom="canvas.effectiveZoom" @update:active="setResizing" @start="startResize" @resize="resize" @commit="commit" />
   </div>
 </template>
