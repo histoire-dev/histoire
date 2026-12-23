@@ -194,6 +194,18 @@ it('recognizes typed array backing stores in browser buffer libraries during col
   finally { env.destroy() }
 })
 
+it('lets UI libraries probe CSS feature support while their modules load during collection', () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'CSS')
+  const env = createDomEnv()
+  try {
+    // Vuetify reads this bare global at import time: optional chaining cannot guard an undeclared name.
+    expect(CSS?.supports?.('-webkit-backdrop-filter', 'none')).toBe(false)
+    expect(window.CSS.supports('selector(:focus-visible)')).toBe(false)
+  }
+  finally { env.destroy() }
+  expect(Object.getOwnPropertyDescriptor(globalThis, 'CSS')).toEqual(original)
+})
+
 it('lets components query media through their owner document during collection', () => {
   const env = createDomEnv()
   try {

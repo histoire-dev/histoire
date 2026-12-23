@@ -65,6 +65,9 @@ export function createDomEnv(base = '/') {
       terminate() {}
     },
     WebSocket: createCollectWebSocket(dom.window.location.href),
+    // jsdom has no `CSS` namespace, yet libraries (Vuetify) read the bare global
+    // while their modules load. Collection renders nothing: no feature matches.
+    CSS: dom.window.CSS ?? { supports: () => false },
     ...(dom.window.indexedDB ? {} : createCollectIndexedDb()),
   })
   installCollectObjectUrls(dom.window)
