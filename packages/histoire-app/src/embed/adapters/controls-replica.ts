@@ -1,7 +1,7 @@
 import type { HistoireBridgePublication, HistoireControlsOverlayMessage } from '@histoire/protocol'
 import type { EmbedSurfaceContext } from '../surfaces.js'
 import { getControlsAppearance } from '@histoire/controls/vue'
-import { CONTROLS_APPEARANCE, CONTROLS_FOCUS, CONTROLS_OVERLAY, CONTROLS_OVERLAY_REFRESH, CONTROLS_OVERLAY_RESULT, CONTROLS_READY, CONTROLS_RESIZE, createControlsStateRevision, HistoireSdkError, mapRuntimeViewport, PREVIEW_SETTINGS_SYNC, RUNTIME_FAILED, STATE_SYNC, validateBridgeEventPayload, validateHistoireStateSnapshot } from '@histoire/protocol'
+import { CONTROLS_APPEARANCE, CONTROLS_FOCUS, CONTROLS_OVERLAY, CONTROLS_OVERLAY_REFRESH, CONTROLS_OVERLAY_RESULT, CONTROLS_READY, CONTROLS_RESIZE, createControlsStateRevision, HistoireSdkError, mapRuntimeViewport, PREVIEW_SETTINGS_SYNC, RUNTIME_FAILED, RUNTIME_FOCUS, STATE_SYNC, validateBridgeEventPayload, validateHistoireStateSnapshot } from '@histoire/protocol'
 import { isColorSchemeDark } from '../color-scheme.js'
 import { createRuntimeDocumentOwner } from './document.js'
 import { createControlsReplicaUrl } from './sandbox-urls.js'
@@ -132,7 +132,7 @@ export function createEmbedControlsReplica(context: EmbedSurfaceContext, changed
         resolveReady()
         return
       }
-      iframe.src = createControlsReplicaUrl(context.sourceBase ?? window.location.href, snapshot.selection, documentId)
+      iframe.src = createControlsReplicaUrl(context.sourceBase ?? window.location.href, snapshot.selection, documentId, context.standalone)
       context.container.append(iframe)
       context.bridge.post('readiness.changed', { runtime: { ...snapshot.runtime, mountId: context.bridge.getOwner().mountId } }, { runtimeId: canonicalId!, target: owner.target! })
       deadline = setTimeout(() => {
@@ -232,6 +232,17 @@ export function createEmbedControlsReplica(context: EmbedSurfaceContext, changed
     }
     else if (value.type === CONTROLS_FOCUS && ['next', 'previous'].includes(value.direction)) {
       publish('focus.changed', { focused: false, direction: value.direction })
+    }
+    // Keys pressed in this document never reach the host; only its shortcut intents are relayed.
+    else if (value.type === RUNTIME_FOCUS && context.standalone && value.focused === true && value.action) {
+      const intent = { focused: true, action: value.action }
+      try {
+        validateBridgeEventPayload('focus.changed', intent)
+      }
+      catch {
+        return
+      }
+      publish('focus.changed', intent)
     }
   }
   /** Only the current opaque overlay identity resolves; the callback itself stays inside the sandbox. */

@@ -12,6 +12,7 @@ import { useShortcutRegistry } from '../../util/shortcuts.js'
 import { getPluginRailBadge, type RailBadgeTone, type RailItem, railItems, toPluginRailItem } from './rail-items.js'
 import RailButton from './RailButton.vue'
 import { handleShellShortcut } from './shortcuts.js'
+import { useThemeToggle } from './theme-toggle.js'
 
 const props = defineProps<{
   /** ID of shell's shared side-panel region. */
@@ -39,6 +40,7 @@ const shell = useShell()
 const context = useHistoireContext()
 const dark = useHistoireControls()!.dark
 const shortcuts = useShortcutRegistry()
+const toggleTheme = useThemeToggle(error => emit('error', error))
 // Plugin panes follow built-ins; the registry already hides dev-only panes in static books.
 const items = computed(() => [...railItems.filter(item => shell.dev || !item.devOnly), ...panes.list().map(toPluginRailItem)])
 const agents = useAgentsStore()
@@ -76,10 +78,6 @@ function isActive(item: RailItem): boolean {
 const logo = computed(() => props.logos?.square ?? (dark.value ? props.logos?.dark : props.logos?.light) ?? HistoireLogo)
 let root: HTMLElement | null = null
 
-/** Explicit provider settings retain standalone color-scheme storage adapter. */
-function toggleTheme(): void {
-  void context.session.settings.update({ colorScheme: dark.value ? 'light' : 'dark' }).catch(error => emit('error', error))
-}
 /** Home is URL navigation; pane preferences never encode route identity. */
 function activate(pane: ShellPane): void {
   if (pane === 'home') emit('home')
@@ -91,11 +89,10 @@ function activateLogo(event: MouseEvent): void {
   event.preventDefault()
   activate('home')
 }
-/** A root listener includes dialogs but never handles another nested provider. */
+/** Shells without a registry keep the theme shortcut; a root listener includes dialogs but never handles another nested provider. */
 function keydown(event: KeyboardEvent): void {
   if (!shortcuts && !props.hideTheme) handleShellShortcut(event, root, toggleTheme)
 }
-if (shortcuts) useHistoireResource(shortcuts.register({ id: 'global.theme', label: 'Toggle dark mode', keys: ['mod+shift+d'], scope: 'global', allowInput: true, enabled: () => !props.hideTheme, handler: toggleTheme }))
 onMounted(() => {
   root = context.root.value
   root?.addEventListener('keydown', keydown)

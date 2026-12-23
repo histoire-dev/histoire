@@ -234,11 +234,16 @@ export function previewRuntimeService() {
       post: (channel, target) => postToParent({ type: HOST_CHANNEL_MESSAGE, channel, ...target }),
     })
     window.addEventListener('pagehide', () => runtimeHostChannels.close(), { once: true })
+    const runtimeParams = new URLSearchParams(window.location.search)
+    // Only the standalone workbench marks its documents. It alone has a theme switch, and it alone
+    // takes shortcuts from controls documents: embedding hosts keep those keys.
+    const workbenchHosted = runtimeParams.get('standalone') === 'true'
     const closeRuntimeEvents = installRuntimeEventScope(() => story.value?.id,
-      new URLSearchParams(window.location.search).get('embed') === 'true'
+      workbenchHosted || runtimeParams.get('embed') === 'true'
         ? (focused, action) => postToParent({ type: RUNTIME_FOCUS, storyId: story.value?.id, variantId: variant.value?.id, focused, action })
         : undefined,
-      message => postToParent(message))
+      message => postToParent(message),
+      workbenchHosted && !histoireConfig.theme?.hideColorSchemeSwitch)
     window.addEventListener('pagehide', closeRuntimeEvents, { once: true })
     window.addEventListener('pagehide', () => runtimeLayout.close(), { once: true })
     // Navigation away: frame plugins detach while the document is still alive.

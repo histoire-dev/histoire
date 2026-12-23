@@ -8,8 +8,9 @@ import { resizeObserverFixture } from './fixtures/resize-observer.js'
 /**
  * Source-owned replica with delayed canonical acknowledgment and stale proxy mirror.
  * @param hasCustomControls Collected custom controls availability of the selected story; omitted when unknown.
+ * @param standalone Owning host is the standalone workbench.
  */
-function replicaFixture(hasCustomControls?: boolean) {
+function replicaFixture(hasCustomControls?: boolean, standalone?: boolean) {
   const operation = deferred<HistoireStateSnapshot>()
   let closed = false
   const target = { storyId: 'story', variantId: 'variant' }
@@ -26,7 +27,7 @@ function replicaFixture(hasCustomControls?: boolean) {
   const post = vi.fn()
   const changed = vi.fn()
   let synchronize = () => {}
-  const context = { container, descriptor: { config: { theme: {} } }, session: { getSnapshot, subscribe: (listener: () => void) => {
+  const context = { standalone, container, descriptor: { config: { theme: {} } }, session: { getSnapshot, subscribe: (listener: () => void) => {
     synchronize = listener
     return () => {}
   }, state: { patch: vi.fn(() => operation.promise) } }, bridge: { getOwner: () => ({ mountId: 'controls' }), post } }
@@ -64,6 +65,30 @@ describe('source controls replica acquisition', () => {
       fixture.snapshot.selection = { storyId: 'custom', variantId: 'variant' }
       fixture.synchronize()
       expect(new URL(fixture.context.container.querySelector('iframe')!.src).searchParams.get('storyId')).toBe('custom')
+    }
+    finally { fixture.close() }
+  })
+
+  it.each([[true, 'true'], [false, null]])('tells the controls document whether the standalone workbench hosts it (%s)', (standalone, flag) => {
+    const fixture = replicaFixture(undefined, standalone)
+    try {
+      expect(new URL(fixture.context.container.querySelector('iframe')!.src).searchParams.get('standalone')).toBe(flag)
+    }
+    finally { fixture.close() }
+  })
+
+  it.each([true, false])('relays only valid controls shortcuts to the workbench (standalone %s)', async (standalone) => {
+    const fixture = replicaFixture(undefined, standalone)
+    try {
+      fixture.dispatch('__histoire:controls-ready', { hasControls: true })
+      await fixture.replica.ready
+      fixture.post.mockClear()
+      fixture.dispatch('__histoire:runtime-focus', { focused: true })
+      fixture.dispatch('__histoire:runtime-focus', { focused: false, action: 'toggle-theme' })
+      fixture.dispatch('__histoire:runtime-focus', { focused: true, action: 'unknown' })
+      expect(fixture.post).not.toHaveBeenCalled()
+      fixture.dispatch('__histoire:runtime-focus', { focused: true, action: 'toggle-theme' })
+      expect(fixture.post.mock.calls).toEqual(standalone ? [['focus.changed', { focused: true, action: 'toggle-theme' }, { runtimeId: 'primary', target: fixture.snapshot.selection }]] : [])
     }
     finally { fixture.close() }
   })

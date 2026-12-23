@@ -52,8 +52,11 @@ export function publishRuntimeEvent(message: RuntimeEventMessage): boolean {
   return true
 }
 
-/** Capture actor before framework handlers; no Promise/timer monkey patches or async ambient ownership. */
-export function installRuntimeEventScope(storyId: () => string | undefined, publishFocus?: (focused: boolean, action?: HistoireRuntimeFocusMessage['action']) => void, publishEvent?: (message: RuntimeEventMessage) => void): () => void {
+/**
+ * Capture actor before framework handlers; no Promise/timer monkey patches or async ambient ownership.
+ * `themeShortcut` claims Shift+D only for a host that can toggle the theme.
+ */
+export function installRuntimeEventScope(storyId: () => string | undefined, publishFocus?: (focused: boolean, action?: HistoireRuntimeFocusMessage['action']) => void, publishEvent?: (message: RuntimeEventMessage) => void, themeShortcut = false): () => void {
   const scope: RuntimeEventScope = { storyId, publishEvent }
   globals()[key] = scope
   const types = ['click', 'dblclick', 'input', 'change', 'submit', 'keydown', 'keyup', 'pointerdown', 'pointerup', 'focusin', 'focusout']
@@ -77,11 +80,16 @@ export function installRuntimeEventScope(storyId: () => string | undefined, publ
     }
     if (!(event.ctrlKey || event.metaKey)) return
     const key = event.key.toLowerCase()
-    const action = event.shiftKey && key === 'h' ? 'toggle-ui' : key === 'k' ? 'search' : undefined
+    const action = event.shiftKey && key === 'h'
+      ? 'toggle-ui'
+      : event.shiftKey && key === 'd' && themeShortcut
+        ? 'toggle-theme'
+        : key === 'k' ? 'search' : undefined
     if (!action) return
+    // Unclaimed keys run the browser's own action (Safari: Add to Reading List).
     event.preventDefault()
     event.stopPropagation()
-    publishFocus(true, action)
+    if (action !== 'toggle-theme' || !event.repeat) publishFocus(true, action)
   }
   const focus = () => publishFocus?.(true)
   const blur = () => publishFocus?.(false)

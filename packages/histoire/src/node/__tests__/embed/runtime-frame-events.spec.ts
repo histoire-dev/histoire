@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { EVENT_SEND, VARIANT_READY } from '@histoire/protocol'
+import { EVENT_SEND, RUNTIME_FOCUS, VARIANT_READY } from '@histoire/protocol'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createInspectorEventCounter } from '../../../../../histoire-app/src/app/components/inspector/state.js'
 import { logEvent } from '../../../../../histoire-app/src/app/util/events.js'
@@ -23,16 +23,16 @@ afterEach(() => {
 })
 
 /** Execute real generated services; layout/channels stay outside event regression. */
-function installGeneratedEventService(window: Record<string, any>, story: { value: { id: string } }) {
+function installGeneratedEventService(window: Record<string, any>, story: { value: { id: string } }, initialSelection: { controls?: boolean } = {}) {
   // eslint-disable-next-line no-new-func -- generated preview setup is emitted source text
-  return new Function('window', 'story', 'variant', 'initialSelection', 'histoireConfig', 'observeRuntimeLayout', 'installRuntimeHostChannels', 'installRuntimeEventScope', `
+  return new Function('window', 'story', 'variant', 'initialSelection', 'histoireConfig', 'observeRuntimeLayout', 'installRuntimeHostChannels', 'installRuntimeEventScope', 'RUNTIME_FOCUS', `
     ${previewHostMessaging()}
     ${previewRuntimeService()}
     return {
       close: closeRuntimeEvents,
       select(version) { previewSelectionVersion = version },
     }
-  `)(window, story, { value: { id: 'c' } }, {}, {}, () => ({ close() {} }), () => ({ close() {} }), installRuntimeEventScope) as {
+  `)(window, story, { value: { id: 'c' } }, initialSelection, {}, () => ({ close() {} }), () => ({ close() {} }), installRuntimeEventScope, RUNTIME_FOCUS) as {
     /** Retire document-owned event publication. */
     close: () => void
     /** Simulate version accepted by separately covered PREVIEW_SYNC handler. */
@@ -109,4 +109,76 @@ it('publishes story logEvent through current runtime owner and updates unseen ev
     cell.remove()
     await fixture.close()
   }
+})
+
+/** Sandbox window with real key dispatch whose host only records published messages. */
+function keyboardSandbox(url: string, deliver: (payload: Record<string, any>) => void) {
+  const keys = new EventTarget()
+  const sandbox: Record<string, any> = {
+    location: new URL(url),
+    addEventListener: keys.addEventListener.bind(keys),
+    removeEventListener: keys.removeEventListener.bind(keys),
+    dispatchEvent: keys.dispatchEvent.bind(keys),
+    frameElement: { ownerDocument: { defaultView: { postMessage: deliver } } },
+  }
+  sandbox.parent = sandbox
+  return sandbox
+}
+
+/** Press a Control shortcut inside one sandbox window; theme (Shift+D) by default. */
+function pressShortcut(sandbox: Record<string, any>, key = 'D', shiftKey = true): boolean {
+  const event = new KeyboardEvent('keydown', { key, shiftKey, ctrlKey: true, cancelable: true })
+  sandbox.dispatchEvent(event)
+  return event.defaultPrevented
+}
+
+it.each([
+  // The standalone workbench has a theme switch; native and SDK hosts keep the browser default.
+  { host: 'standalone workbench', standalone: true, claimed: true, intents: [{ focused: true, action: 'toggle-theme' }] },
+  { host: 'embedding', standalone: false, claimed: false, intents: [] },
+])('claims the theme shortcut in a story frame of the $host host: $claimed', async ({ standalone, claimed, intents }) => {
+  const fixture = await createRuntimeFrameFixture({ standalone })
+  const frame = fixture.container.querySelector('iframe')!
+  const host = window
+  // The fixture serves frames from another origin than jsdom; a real host shares its frame's origin.
+  const sandbox = keyboardSandbox(frame.src, data => host.dispatchEvent(new MessageEvent('message', { source: frame.contentWindow, origin: host.location.origin, data })))
+  vi.stubGlobal('window', sandbox)
+  const runtime = installGeneratedEventService(sandbox, { value: { id: 'a:b' } })
+  try {
+    vi.stubGlobal('window', host)
+    publishFrameMessage(frame, VARIANT_READY)
+    await fixture.primary.ready
+    expect(pressShortcut(sandbox)).toBe(claimed)
+    expect(fixture.messages.filter(message => message.event === 'focus.changed').map(message => message.payload)).toEqual(intents)
+  }
+  finally {
+    vi.stubGlobal('window', sandbox)
+    runtime.close()
+    vi.stubGlobal('window', host)
+    await fixture.close()
+  }
+})
+
+it('publishes the theme shortcut from a custom controls document of the standalone workbench', () => {
+  const messages: Record<string, any>[] = []
+  const sandbox = keyboardSandbox('http://localhost/book/__sandbox.html?purpose=controls&standalone=true', payload => messages.push(payload))
+  vi.stubGlobal('window', sandbox)
+  const runtime = installGeneratedEventService(sandbox, { value: { id: 'a:b' } }, { controls: true })
+  try {
+    expect(pressShortcut(sandbox)).toBe(true)
+    expect(messages).toEqual([expect.objectContaining({ type: RUNTIME_FOCUS, action: 'toggle-theme', storyId: 'a:b', variantId: 'c' })])
+  }
+  finally { runtime.close() }
+})
+
+it('leaves every shortcut in an embedding host\'s controls document to that host', () => {
+  const messages: Record<string, any>[] = []
+  const sandbox = keyboardSandbox('http://localhost/book/__sandbox.html?purpose=controls', payload => messages.push(payload))
+  vi.stubGlobal('window', sandbox)
+  const runtime = installGeneratedEventService(sandbox, { value: { id: 'a:b' } }, { controls: true })
+  try {
+    expect([pressShortcut(sandbox), pressShortcut(sandbox, 'k', false), pressShortcut(sandbox, 'H')]).toEqual([false, false, false])
+    expect(messages).toEqual([])
+  }
+  finally { runtime.close() }
 })

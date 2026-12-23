@@ -86,6 +86,44 @@ describe('runtime event payload and actor', () => {
     expect(publish).toHaveBeenCalledOnce()
   })
 
+  it('claims the theme shortcut inside the story document and relays it once per press', () => {
+    const publish = vi.fn()
+    const close = installRuntimeEventScope(() => 'story', publish, undefined, true)
+    const input = document.body.appendChild(document.createElement('input'))
+    /** Press Shift+D with a modifier from a focused story field. */
+    const press = (modifiers: KeyboardEventInit) => {
+      const event = new KeyboardEvent('keydown', { key: 'D', shiftKey: true, bubbles: true, cancelable: true, ...modifiers })
+      input.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    try {
+      expect(press({ ctrlKey: true })).toBe(true)
+      expect(press({ metaKey: true })).toBe(true)
+      expect(publish.mock.calls).toEqual([[true, 'toggle-theme'], [true, 'toggle-theme']])
+      // Held keys stay away from the browser without flipping the theme back and forth.
+      expect(press({ metaKey: true, repeat: true })).toBe(true)
+      input.addEventListener('keydown', event => event.preventDefault(), { once: true })
+      press({ metaKey: true })
+      expect(publish).toHaveBeenCalledTimes(2)
+    }
+    finally {
+      close()
+      input.remove()
+    }
+  })
+
+  it('leaves the theme shortcut to the browser unless the host can toggle the theme', () => {
+    const publish = vi.fn()
+    const close = installRuntimeEventScope(() => 'story', publish)
+    try {
+      const event = new KeyboardEvent('keydown', { key: 'D', metaKey: true, shiftKey: true, cancelable: true })
+      window.dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(false)
+      expect(publish).not.toHaveBeenCalled()
+    }
+    finally { close() }
+  })
+
   it('retires event publication only for owning document scope', () => {
     const predecessor = vi.fn()
     const current = vi.fn()

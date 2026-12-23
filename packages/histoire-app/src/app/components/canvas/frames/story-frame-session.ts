@@ -4,7 +4,7 @@ import type { CanvasPropsOverrideController } from '../frame-props-override.js'
 import type { CanvasTargetSelector } from '../frame-startup-lifecycle.js'
 import type { AcquireStoryFrameOptions, StoryFrameStatus } from './acquire-story-frame.js'
 import { subscribeHistoireMountEvents } from '@histoire/sdk/internal'
-import { focusHistoireSearch, requestHistoireUiShow, requestHistoireUiToggle } from '@histoire/vue/internal'
+import { requestHistoireRuntimeAction } from '@histoire/vue/internal'
 import { createCanvasReplicaSession } from '../frame-replica.js'
 import { createCanvasStartupReadiness, observeCanvasStartupRuntime, waitForCanvasStartup } from '../frame-startup-lifecycle.js'
 
@@ -113,10 +113,7 @@ export async function startStoryFrameSession(context: StoryFrameSessionContext, 
     // Generation guards keep retired mounts from targeting their former provider chrome.
     runtime.stopFocus = subscribeHistoireMountEvents(mount, (event) => {
       if (!isCurrentGeneration() || context.session.value !== owner || event.event !== 'focus.changed') return
-      const action = (event.payload as { action?: string }).action
-      if (action === 'search') focusHistoireSearch(options.root())
-      else if (action === 'toggle-ui') requestHistoireUiToggle(options.root())
-      else if (action === 'show-ui') requestHistoireUiShow(options.root())
+      requestHistoireRuntimeAction(options.root(), (event.payload as { action?: string }).action)
     })
     const intent = targetSelector.currentIntent()
     const mounted = mount.ready.catch((error) => {

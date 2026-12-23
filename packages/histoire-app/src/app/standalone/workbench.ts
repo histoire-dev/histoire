@@ -26,6 +26,7 @@ import { createFrameActions, provideFrameActions } from '../util/frame-actions.j
 import { createShortcutRegistry, provideShortcutRegistry } from '../util/shortcuts.js'
 import { onUiEvent, sendUiEvent } from '../util/ui-channel.js'
 import { createWorkbenchArrangement } from './arrangement.js'
+import { useWorkbenchKeyboard } from './keyboard.js'
 import { createWorkbenchMarkdownTransition } from './markdown-transition.js'
 import { useWorkbenchUiVisibility } from './ui-visibility.js'
 import { useWorkbenchDev } from './workbench-dev.js'
@@ -146,6 +147,7 @@ export function useWorkbench(props: WorkbenchProps, error: (error: unknown) => v
   const markdownTransition = createWorkbenchMarkdownTransition(props.session)
   useHistoireResource(markdownTransition.close)
   let root: HTMLElement | null = null
+  useWorkbenchKeyboard({ shortcuts, scopes: shortcutScopes, dev: __HISTOIRE_DEV__, hideTheme: histoireConfig.theme.hideColorSchemeSwitch, error })
   const toggleUi = useWorkbenchUiVisibility({
     shell,
     shortcuts,
@@ -213,12 +215,6 @@ export function useWorkbench(props: WorkbenchProps, error: (error: unknown) => v
     scopes.push('global')
     return scopes
   }
-  /** Keyboard scope belongs to exact provider; nested embeds retain their bindings. */
-  function keydown(event: KeyboardEvent) {
-    const target = event.target as Element | null
-    if (!root || !target?.closest || target.closest('.histoire-provider') !== root) return
-    shortcuts.handle(event, shortcutScopes(target), __HISTOIRE_DEV__)
-  }
   /** Current owned iframe search intent reveals a pane even before its input exists. */
   function requestSearch(event: Event) {
     if (event.target !== root) return
@@ -227,11 +223,9 @@ export function useWorkbench(props: WorkbenchProps, error: (error: unknown) => v
   }
   onMounted(() => {
     root = context.root.value
-    root?.addEventListener('keydown', keydown)
     root?.addEventListener(HISTOIRE_SEARCH_FOCUS, requestSearch)
   })
   useHistoireResource(() => {
-    root?.removeEventListener('keydown', keydown)
     root?.removeEventListener(HISTOIRE_SEARCH_FOCUS, requestSearch)
   })
   /** Open without toggling an already visible pane closed. */

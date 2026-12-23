@@ -29,6 +29,22 @@ describe('workbench shortcut registry', () => {
     finally { remove() }
   })
 
+  it('advertises the theme shortcut Safari leaves free and still runs on Command', () => {
+    vi.stubGlobal('navigator', { platform: 'MacIntel' })
+    try {
+      const registry = createShortcutRegistry()
+      const toggle = vi.fn()
+      registry.bind('global.theme', toggle)
+      // Safari reserves Command+Shift+D (Add to Reading List), so the hint must not offer it.
+      expect(registry.hint('global.theme')).toBe('Ctrl ⇧ D')
+      for (const modifier of ['ctrlKey', 'metaKey'] as const) {
+        expect(registry.handle(keyboard('D', { shiftKey: true, [modifier]: true }), ['global'], false)).toBe(true)
+      }
+      expect(toggle).toHaveBeenCalledTimes(2)
+    }
+    finally { vi.unstubAllGlobals() }
+  })
+
   it('rejects equivalent bindings in same scope and permits different scopes', () => {
     const registry = createShortcutRegistry()
     registry.register({ id: 'search', label: 'Search', keys: ['mod+k'], scope: 'global', handler: vi.fn() })

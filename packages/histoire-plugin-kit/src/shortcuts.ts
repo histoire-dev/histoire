@@ -25,7 +25,8 @@ export const BUILTIN_SHORTCUTS: readonly BuiltinShortcut[] = Object.freeze([
   { id: 'global.search', label: 'Search', keys: ['mod+k'], scope: 'global' },
   { id: 'global.toggle-ui', label: 'Toggle UI', keys: ['mod+shift+h'], scope: 'global' },
   { id: 'global.show-ui', label: 'Show UI', keys: ['escape'], scope: 'global' },
-  { id: 'global.theme', label: 'Toggle dark mode', keys: ['mod+shift+d'], scope: 'global' },
+  // Control leads (and is hinted): browsers reserve Command+Shift+D for bookmarks / Reading List.
+  { id: 'global.theme', label: 'Toggle dark mode', keys: ['ctrl+shift+d', 'meta+shift+d'], scope: 'global' },
   { id: 'canvas.select', label: 'Select tool', keys: ['v'], scope: 'canvas' },
   { id: 'canvas.pan', label: 'Pan tool', keys: ['h'], scope: 'canvas' },
   { id: 'canvas.measure', label: 'Measure tool', keys: ['m'], scope: 'canvas' },

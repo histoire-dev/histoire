@@ -26,7 +26,7 @@ Props show a loading skeleton until the selected document reports custom-control
 
 Static builds include Home, Stories, Search, appearance controls, panel collapse, and Settings. Dev-only destinations are omitted. Opening a static book with an old dev pane preference restores Stories.
 
-Press **Ctrl/⌘ Shift D** or use **Toggle dark mode** to switch light/dark appearance. **Ctrl/⌘ K** retains the story and command palette. The existing `theme.hideColorSchemeSwitch` option controls the appearance switch.
+Press **Ctrl Shift D** or use **Toggle dark mode** to switch light/dark appearance, including while the story or its controls have focus. **⌘ Shift D** works too where the browser lets the page take it; browsers use it for bookmarks and Reading List, so prefer **Ctrl** on macOS. **Ctrl/⌘ K** retains the story and command palette. The existing `theme.hideColorSchemeSwitch` option hides the appearance switch and disables its shortcut.
 
 Panel and inspector preferences stay in your browser. Use a story URL with `variantId` and `tab` to share the variant and inspector tab.
 

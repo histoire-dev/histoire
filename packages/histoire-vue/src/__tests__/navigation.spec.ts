@@ -8,7 +8,7 @@ import { HistoireSearch } from '../components/search/HistoireSearch.js'
 import { HistoireToolbar } from '../components/toolbar/HistoireToolbar.js'
 import { HistoireStoryTree } from '../components/tree/HistoireStoryTree.js'
 import { HistoireProvider } from '../provider/HistoireProvider.js'
-import { focusHistoireSearch, HISTOIRE_SEARCH_FOCUS, HISTOIRE_SHOW_UI, HISTOIRE_TOGGLE_UI } from '../provider/shortcuts.js'
+import { focusHistoireSearch, HISTOIRE_SEARCH_FOCUS, HISTOIRE_SHOW_UI, HISTOIRE_TOGGLE_THEME, HISTOIRE_TOGGLE_UI } from '../provider/shortcuts.js'
 import { selectControl, selectLabels } from './fixtures/select.js'
 
 describe('independent session navigation', () => {
@@ -157,6 +157,7 @@ describe('independent session navigation', () => {
     ['search', HISTOIRE_SEARCH_FOCUS],
     ['toggle-ui', HISTOIRE_TOGGLE_UI],
     ['show-ui', HISTOIRE_SHOW_UI],
+    ['toggle-theme', HISTOIRE_TOGGLE_THEME],
   ])('relays %s from current source document to owning UI and rejects stale focus', async (action, intent) => {
     const fixture = sourceFixture()
     let receive = (_event: any) => {}

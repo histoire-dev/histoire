@@ -8,6 +8,7 @@ import { useHistoireSnapshot } from '../../composables/snapshot.js'
 import { mergePartClass, partClassesProp, renderPartState } from '../../foundation/parts.js'
 import { HistoireControlsOverlayHost } from '../../overlays/OverlayHost.js'
 import { useHistoireContext, useHistoireResource } from '../../provider/context.js'
+import { requestHistoireRuntimeAction } from '../../provider/shortcuts.js'
 import { GenericControls } from './GenericControls.js'
 import { StatePresets } from './StatePresets.js'
 /** Native generic editors and explicit source-owned custom-controls replica. */
@@ -79,8 +80,9 @@ export const HistoireControls = defineComponent({
           iframe.style.height = `${hasControls.value ? value.height : 0}px`
         }
       }
-      else if (event.event === 'focus.changed' && value.direction) {
-        restoreControlsFocus(container.value?.querySelector('iframe') ?? null, { restoreFocus: true, focusDirection: value.direction })
+      else if (event.event === 'focus.changed') {
+        if (value.direction) restoreControlsFocus(container.value?.querySelector('iframe') ?? null, { restoreFocus: true, focusDirection: value.direction })
+        else requestHistoireRuntimeAction(context.root.value, value.action)
       }
     }
     /** Primary loss is unavailable, never an invitation to create hidden runtime. */

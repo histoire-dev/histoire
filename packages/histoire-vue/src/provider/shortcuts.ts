@@ -8,9 +8,11 @@ export const HISTOIRE_SEARCH_FOCUS = 'histoire:search-focus'
 export const HISTOIRE_TOGGLE_UI = 'histoire:toggle-ui'
 /** Owned source-frame Escape restores chrome without toggling visible UI off. */
 export const HISTOIRE_SHOW_UI = 'histoire:show-ui'
+/** Owned source-frame intent toggles light/dark in its exact standalone provider. */
+export const HISTOIRE_TOGGLE_THEME = 'histoire:toggle-theme'
 
-/** Dispatch a finite visibility intent without bubbling into neighboring providers. */
-function requestUiVisibility(root: HTMLElement | null, type: typeof HISTOIRE_SHOW_UI | typeof HISTOIRE_TOGGLE_UI): void {
+/** Dispatch a finite host intent without bubbling into neighboring providers. */
+function requestIntent(root: HTMLElement | null, type: typeof HISTOIRE_SHOW_UI | typeof HISTOIRE_TOGGLE_UI | typeof HISTOIRE_TOGGLE_THEME): void {
   if (!root) return
   const Event = root.ownerDocument.defaultView?.Event
   if (Event) root.dispatchEvent(new Event(type, { cancelable: true }))
@@ -18,12 +20,12 @@ function requestUiVisibility(root: HTMLElement | null, type: typeof HISTOIRE_SHO
 
 /** Dispatch the finite restore intent on its owning provider root. */
 export function requestHistoireUiShow(root: HTMLElement | null): void {
-  requestUiVisibility(root, HISTOIRE_SHOW_UI)
+  requestIntent(root, HISTOIRE_SHOW_UI)
 }
 
 /** Dispatch the finite UI-toggle intent on its owning provider root. */
 export function requestHistoireUiToggle(root: HTMLElement | null): void {
-  requestUiVisibility(root, HISTOIRE_TOGGLE_UI)
+  requestIntent(root, HISTOIRE_TOGGLE_UI)
 }
 
 /** Owned source-frame intent focuses only this provider's first independent search part. */
@@ -39,6 +41,14 @@ export function focusHistoireSearch(root: HTMLElement | null): void {
     input.focus()
     input.select()
   }
+}
+
+/** Apply the shortcut intent a story or controls document relayed to its owning provider. */
+export function requestHistoireRuntimeAction(root: HTMLElement | null, action: unknown): void {
+  if (action === 'search') focusHistoireSearch(root)
+  else if (action === 'toggle-ui') requestHistoireUiToggle(root)
+  else if (action === 'show-ui') requestHistoireUiShow(root)
+  else if (action === 'toggle-theme') requestIntent(root, HISTOIRE_TOGGLE_THEME)
 }
 
 /** Provider-root listener never claims host or nested-provider keyboard input. */

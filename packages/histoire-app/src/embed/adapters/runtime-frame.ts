@@ -280,7 +280,7 @@ export function createEmbedRuntimeFrame(context: EmbedSurfaceContext) {
       }
       catch { context.bridge.post('events.appended', { items: [], droppedCount: 1 }, { runtimeId: owner.id!, target: selected! }) }
     }
-    else if (message.type === RUNTIME_FOCUS && typeof message.focused === 'boolean' && (message.action === undefined || message.action === 'search' || message.action === 'toggle-ui' || message.action === 'show-ui')) {
+    else if (message.type === RUNTIME_FOCUS && typeof message.focused === 'boolean' && (message.action === undefined || message.action === 'search' || message.action === 'toggle-ui' || message.action === 'show-ui' || (context.standalone && message.focused && message.action === 'toggle-theme'))) {
       context.bridge.post('focus.changed', { focused: message.focused, ...(message.action ? { action: message.action } : {}) }, { runtimeId: owner.id!, target: selected! })
     }
   }

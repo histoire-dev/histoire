@@ -4,7 +4,7 @@ import { HistoireSdkError } from '@histoire/protocol'
 import { isHistoirePrimaryMountActive, subscribeHistoireMountEvents } from '@histoire/sdk/internal'
 import { defineComponent, h, onMounted, shallowRef } from 'vue'
 import { useHistoireContext, useHistoireResource } from '../../provider/context.js'
-import { focusHistoireSearch, requestHistoireUiShow, requestHistoireUiToggle } from '../../provider/shortcuts.js'
+import { requestHistoireRuntimeAction } from '../../provider/shortcuts.js'
 
 /** Build native primary wrapper around SDK-owned source runtime; no host story imports. */
 export function createHistoirePrimary(name: string, surface: 'preview') {
@@ -83,10 +83,7 @@ export function createHistoirePrimary(name: string, surface: 'preview') {
           stopReadiness = session.subscribe(synchronizeReadiness)
           stopFocus = subscribeHistoireMountEvents(mount, (event) => {
             if (event.event !== 'focus.changed') return
-            const action = (event.payload as { action?: string }).action
-            if (action === 'search') focusHistoireSearch(context.root.value)
-            else if (action === 'toggle-ui') requestHistoireUiToggle(context.root.value)
-            else if (action === 'show-ui') requestHistoireUiShow(context.root.value)
+            requestHistoireRuntimeAction(context.root.value, (event.payload as { action?: string }).action)
           })
           mount.ready.then(() => {
             if (removed) return

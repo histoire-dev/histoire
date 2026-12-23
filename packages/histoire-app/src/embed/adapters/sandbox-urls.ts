@@ -49,10 +49,17 @@ export function createTestWorkerUrl(base: URL, target: HistoireTarget, documentI
   return url.href
 }
 
-/** Custom controls replica document rendering only the story's controls slot. */
-export function createControlsReplicaUrl(base: string | URL, target: HistoireTarget, documentId: string): string {
+/**
+ * Custom controls replica document rendering only the story's controls slot.
+ * @param base Book base URL.
+ * @param target Variant whose controls render.
+ * @param documentId Parent-minted document identity.
+ * @param standalone Standalone workbench host, which takes the document's shortcuts.
+ */
+export function createControlsReplicaUrl(base: string | URL, target: HistoireTarget, documentId: string, standalone?: boolean): string {
   const url = createSandboxUrl(base, target)
   setFramePurpose(url, 'controls')
   url.searchParams.set('documentId', documentId)
+  if (standalone) url.searchParams.set('standalone', 'true')
   return url.href
 }
