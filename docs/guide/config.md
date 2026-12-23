@@ -117,6 +117,8 @@ export default defineConfig({
 
 You can get the name of the plugins with `console.log(somePlugin().name)` or by looking at its source code ([example](https://github.com/ElMassimo/vite-plugin-full-reload/blob/bfabc4720a04b8c75d4d17f6f4876fdf822cad22/src/index.ts#L43)).
 
+Histoire excludes Vike's application plugins from its dev server, story collection and static build. Other Vite plugins in the same preset still run. Vike may still log warnings when Histoire reads your Vite config.
+
 ## Global JS and CSS
 
 Set `setupFile` to load shared CSS or JavaScript in your stories.
