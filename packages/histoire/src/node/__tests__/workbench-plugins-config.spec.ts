@@ -2,6 +2,7 @@ import type { Plugin } from '@histoire/shared'
 import { realpath, writeFile } from 'node:fs/promises'
 import { join } from 'pathe'
 import { resolveConfig } from 'vite'
+import Inspect from 'vite-plugin-inspect'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createBrowserEntryResolver, resolveCommandClientSetupFiles } from '../config/browser-entries.js'
 import { resolveWorkbenchPlugins } from '../config/workbench-plugins.js'
@@ -80,6 +81,18 @@ describe('workbench plugin descriptors', () => {
 })
 
 describe('command client setup files', () => {
+  it('resolves aliased setup files before the Vite inspector has a client server', async () => {
+    const config = await resolveConfig({
+      root: project.root,
+      configFile: false,
+      plugins: [Inspect()],
+      resolve: { alias: { '@': project.root } },
+    }, 'serve')
+    const command = { id: 'inspect', label: 'Inspect', clientSetupFile: '@/plugins/frame.js' }
+    const files = await resolveCommandClientSetupFiles([command], createBrowserEntryResolver(project.root, config))
+    expect(files.get(command)).toBe(join(project.root, 'plugins/frame.js'))
+  })
+
   it('resolves default and named setup files through the same resolution', async () => {
     const commands = [
       { id: 'default', label: 'Default', clientSetupFile: `/${ODD_DIRECTORY}/command.js` },

@@ -2,6 +2,7 @@ import type { PluginCommand } from '@histoire/shared'
 import type { ResolvedConfig } from 'vite'
 import { existsSync } from 'node:fs'
 import { join } from 'pathe'
+import { BuildEnvironment, createIdResolver } from 'vite'
 
 /**
  * Resolves one browser module specifier written in plugin config.
@@ -35,12 +36,14 @@ export class PluginBrowserConfigError extends Error {
  * @param viteConfig Project Vite config resolved for the current command.
  */
 export function createBrowserEntryResolver(root: string, viteConfig: ResolvedConfig): BrowserEntryResolver {
-  // `createResolver` applies aliases and Vite's resolve plugin only, which is all a
-  // config-time lookup needs; plugin `resolveId` hooks are not running yet.
-  const resolveId = viteConfig.createResolver()
+  // Server plugins can wrap config.createResolver and expect a running client.
+  // Use Vite's serverless client environment for aliases and browser conditions.
+  // createIdResolver reads the actual serve/build command from viteConfig.
+  const resolveId = createIdResolver(viteConfig)
+  const client = new BuildEnvironment('client', viteConfig)
   const importer = join(root, 'index.html')
   return async (specifier) => {
-    const resolved = await resolveId(specifier, importer)
+    const resolved = await resolveId(client, specifier, importer)
     // Browser externals and virtual ids are not loadable entries.
     return resolved && existsSync(resolved) ? resolved : null
   }
