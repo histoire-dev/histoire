@@ -207,6 +207,25 @@ it('lets components query media through their owner document during collection',
   finally { env.destroy() }
 })
 
+it('reports story script failures but not styles only jsdom fails to parse', () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+  const env = createDomEnv()
+  try {
+    // Libraries append styles at import time. Browsers accept this nesting.
+    const style = document.createElement('style')
+    style.textContent = '.a { &:hover { @media (hover: hover) { color: red } } }'
+    document.head.append(style)
+    const script = document.createElement('script')
+    script.textContent = 'throw new Error("story script failed")'
+    document.head.append(script)
+    expect(error.mock.calls).toEqual([[expect.stringContaining('story script failed')]])
+  }
+  finally {
+    env.destroy()
+    error.mockRestore()
+  }
+})
+
 it('lets Webpack imports resolve chunks under the story base during collection', () => {
   const env = createDomEnv('/book/')
   try {

@@ -6,6 +6,16 @@ import { createCollectIndexedDb, createCollectWebSocket, installCollectObjectUrl
 import { restoreNativeEventGlobals } from './native-events.js'
 import { populateGlobal } from './util.js'
 
+/** Forwards collection console output and document errors to the terminal. */
+function createCollectVirtualConsole() {
+  // Collection only reads story metadata, never styles. jsdom's CSS parser rejects
+  // valid CSS (e.g. `&:hover { @media … }`) from any injected `<style>`, so leave
+  // out `css-parsing` and keep every other jsdom error type.
+  return new VirtualConsole().forwardTo(globalThis.console, {
+    jsdomErrors: ['not-implemented', 'resource-loading', 'unhandled-exception'],
+  })
+}
+
 /** Installs one collection window and owns its resources until teardown. */
 export function createDomEnv(base = '/') {
   const dom = new JSDOM(
@@ -14,7 +24,7 @@ export function createDomEnv(base = '/') {
       pretendToBeVisual: true,
       runScripts: 'dangerously',
       url: 'http://localhost:3000',
-      virtualConsole: console && globalThis.console ? new VirtualConsole().forwardTo(globalThis.console) : undefined,
+      virtualConsole: console && globalThis.console ? createCollectVirtualConsole() : undefined,
       includeNodeLocations: false,
       contentType: 'text/html',
     },
