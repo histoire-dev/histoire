@@ -1,10 +1,20 @@
+import type { Page } from 'playwright'
 import { expect } from 'vitest'
 import { launchEmbedBrowser } from './browser.js'
 
 // Controls replicas share sandbox URL, but never reserve primary runtime ownership.
 /** Lists actual primary documents separately from controls replicas. */
-function primaryFrames(page: any) {
-  return page.frames().filter((frame: any) => frame.url().includes('__sandbox.html') && new URL(frame.url()).searchParams.get('purpose') !== 'controls')
+function primaryFrames(page: Page) {
+  return page.frames().filter(frame => frame.url().includes('__sandbox.html') && new URL(frame.url()).searchParams.get('purpose') !== 'controls')
+}
+
+/** Every story focuses its own input on mount. Wait for all mounts before editing the host. */
+async function expectPackedStories(page: Page, count: number) {
+  await expect.poll(async () => {
+    const frames = primaryFrames(page)
+    if (frames.length !== count) return []
+    return Promise.all(frames.map(frame => frame.locator('[data-capture-label]').textContent().catch(() => null)))
+  }, { timeout: 45_000 }).toEqual(Array.from({ length: count }, () => expect.stringContaining('|packed')))
 }
 
 /** Real copied examples exercise installed SDK/native runtime, never repository aliases. */
@@ -31,11 +41,7 @@ export async function probeConsumerExamples(origin: string, bookUrl: string, mod
           await expect.poll(() => variants.count(), { timeout: 45_000 }).toBe(2)
           await variants.nth(0).click()
           await variants.nth(1).click()
-          await expect.poll(() => primaryFrames(page).length, { timeout: 45_000 }).toBe(2)
-          await expect.poll(async () => {
-            const first = primaryFrames(page)[0]
-            return first?.locator('[data-capture-label]').textContent().catch(() => null)
-          }, { timeout: 45_000 }).toContain('|packed')
+          await expectPackedStories(page, 2)
           await page.getByRole('textbox', { name: 'Host field', exact: true }).fill('Host remains reactive')
           expect(await page.getByRole('textbox', { name: 'Host field', exact: true }).inputValue()).toBe('Host remains reactive')
           await page.getByRole('textbox', { name: 'Host Vue control', exact: true }).first().fill('Host peer Vue')
@@ -61,12 +67,7 @@ export async function probeConsumerExamples(origin: string, bookUrl: string, mod
               await expect.poll(async () => (await page.locator('output').allTextContents()).some(text => text.startsWith('Runtime ready;')), { timeout: 45_000 }).toBe(true)
             }
           }
-          await expect.poll(() => primaryFrames(page).length, { timeout: 45_000 }).toBe(mode === 'parts' ? 2 : 1)
-          await expect.poll(async () => {
-            const frames = primaryFrames(page)
-            const labels = await Promise.all(frames.map((frame: any) => frame.locator('[data-capture-label]').textContent().catch(() => null)))
-            return labels.length === (mode === 'parts' ? 2 : 1) && labels.every(label => label?.includes('|packed'))
-          }, { timeout: 45_000 }).toBe(true)
+          await expectPackedStories(page, mode === 'parts' ? 2 : 1)
         }
         expect(await page.getByRole('alert').count()).toBe(0)
         expect(errors, `installed ${mode} against ${new URL(bookUrl).pathname}`).toEqual([])
@@ -77,7 +78,7 @@ export async function probeConsumerExamples(origin: string, bookUrl: string, mod
       }
       catch (error) {
         const alerts = await page.getByRole('alert').allTextContents()
-        const documents = await Promise.all(primaryFrames(page).map(async (frame: any) => ({ url: frame.url(), label: await frame.locator('[data-capture-label]').textContent({ timeout: 1000 }).catch(() => null) })))
+        const documents = await Promise.all(primaryFrames(page).map(async frame => ({ url: frame.url(), label: await frame.locator('[data-capture-label]').textContent({ timeout: 1000 }).catch(() => null) })))
         await page.screenshot({ path: `/tmp/histoire-sdk15-packed-${mode}-failure.png`, fullPage: true })
         throw new Error(`Installed ${mode} failed; page errors: ${errors.join('; ') || 'none'}; alerts: ${alerts.join('; ') || 'none'}; documents: ${JSON.stringify(documents)}; vite: ${vite.slice(-15).join('; ') || 'none'}`, { cause: error })
       }
