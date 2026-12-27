@@ -5,6 +5,7 @@ import { dirname } from 'pathe'
 import { searchForWorkspaceRoot } from 'vite'
 import { APP_PATH, getHistoireStyleFiles } from '../alias.js'
 import { tailwindRuntimeDirectory } from '../builtin-plugins/tailwind/template.js'
+import { isPathWithinRoot } from '../runtime/content/files.js'
 import { getContextRegistry } from '../runtime/registry.js'
 import { installUiHttpRouter } from '../server/ui-channel/http.js'
 import { notifyStoryChange } from '../stories.js'
@@ -45,6 +46,7 @@ export function createHistoireVitePlugin(ctx: Context, options: HistoireVitePlug
   const controlsAllowPaths = controlsEntry ? [dirname(controlsEntry)] : []
   const { tempDir } = getContextRegistry(ctx)
   const visual = resolveVisualConfig(ctx.config.visual)
+  const collectionCacheDir = dirname(getCollectionCacheFile(ctx.root))
   const accessibilityRuntime = resolveAccessibilityRuntime(ctx.root, ctx.config.inspection)
 
   return {
@@ -204,9 +206,11 @@ export function createHistoireVitePlugin(ctx: Context, options: HistoireVitePlug
     },
 
     handleHotUpdate(updateContext) {
-      // Revalidation writes this internal cache after a ready source is exposed;
-      // it is not a story dependency or a change to the rendered document.
-      if (visual && !isServer && !browserRuntime && updateContext.file !== getCollectionCacheFile(ctx.root)) retireVisualSource(updateContext.server)
+      // Background revalidation writes a temporary file before renaming it to
+      // stories.bin. Neither write changes the rendered story.
+      if (visual && !isServer && !browserRuntime && !isPathWithinRoot(collectionCacheDir, updateContext.file)) {
+        retireVisualSource(updateContext.server)
+      }
       const story = ctx.storyFiles.find(file => file.path === updateContext.file)
       if (story) {
         notifyStoryChange(ctx, story)

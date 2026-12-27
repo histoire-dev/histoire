@@ -115,12 +115,19 @@ describe('visual consumer acceptance', () => {
       const afterHmr = await project.visual.run()
       expect(afterHmr.results[0].currentHash).not.toBe(beforeHmr.results[0].currentHash)
       await project.visual.approve({ runId: afterHmr.id, resultIds: afterHmr.results.map(result => result.id) })
+      // Split a cache write across restart so the new watcher sees the temporary
+      // file change before the collector atomically publishes stories.bin.
+      const cache = join(fixture.root, '.histoire/cache/collection')
+      const pending = join(cache, '.stories-pending.tmp')
+      await writeFile(pending, '')
       const abandoned = project.visual.run()
       await server.restart()
       expect(await abandoned).toMatchObject({ state: 'cancelled', stale: true })
       expect((await project.visual.listCases()).filter(item => item.kind === 'matrix').length).toBe(2)
       expect((await project.visual.approve({ runId: run.id, resultIds: [run.results[0].id] }))[0].status).toBe('conflict')
-      expect((await project.visual.run()).results.map(result => result.status)).toEqual(['passed', 'passed', 'passed', 'passed'])
+      const resumed = project.visual.run()
+      await writeFile(pending, await readFile(join(cache, 'stories.bin')))
+      expect((await resumed).results.map(result => result.status)).toEqual(['passed', 'passed', 'passed', 'passed'])
     }
     finally {
       await service?.close()
