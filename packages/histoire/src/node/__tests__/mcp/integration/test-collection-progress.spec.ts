@@ -115,12 +115,14 @@ async function setup(){await fetch('${origin}/setup')}
       })
       hold = false
       await page.goto(dev.url, { waitUntil: 'domcontentloaded' })
-      // Initial publication may reuse successful server collection. Force real
-      // discovery to retain this scenario's held-setup/progress contract.
-      await vi.waitFor(async () => expect(await page.getByRole('button', { name: 'Refresh tests', exact: true }).isEnabled()).toBe(true), { timeout: 5000 })
+      // Let initial discovery finish before holding setup. Only the forced
+      // refresh below should count toward the partial progress deadline.
+      await page.waitForFunction(`(${TEST_DISCOVERY_FACTS})()?.status==='completed'`)
+      const refresh = page.getByRole('button', { name: 'Refresh tests', exact: true })
+      expect(await refresh.isEnabled()).toBe(true)
       hold = true
       const started = performance.now()
-      await page.getByRole('button', { name: 'Refresh tests', exact: true }).click()
+      await refresh.click()
       await page.waitForFunction(`document.querySelector('.collection-progress')?.textContent.includes('2/3')`, undefined, { timeout: 5000 })
       expect(performance.now() - started).toBeLessThan(5000)
       // Same concurrent-spec ordering as above: 2/3 may precede the held request.
@@ -143,11 +145,11 @@ async function setup(){await fetch('${origin}/setup')}
       expect(await page.locator('.test-row').count()).toBe(2)
       expect(await page.getByRole('alert').count()).toBe(0)
       // A stalled mounted setup consumes the same deadline as worker startup.
-      await page.getByRole('button', { name: 'Refresh tests', exact: true }).click()
+      await refresh.click()
       await page.waitForFunction(`(${TEST_DISCOVERY_FACTS})()?.status==='error'`, undefined, { timeout: 15_000 })
       expect(await page.evaluate(`(${TEST_DISCOVERY_FACTS})().error.code`)).toBe('TIMEOUT')
       expect(await page.locator('.test-row').count()).toBe(2)
-      expect(await page.getByRole('button', { name: 'Refresh tests', exact: true }).isEnabled()).toBe(true)
+      expect(await refresh.isEnabled()).toBe(true)
       await vi.waitFor(() => expect(pending.size).toBe(0))
       hold = false
       await page.getByRole('button', { name: 'Retry collection', exact: true }).click()
@@ -161,7 +163,7 @@ async function setup(){await fetch('${origin}/setup')}
       expect(await page.evaluate(`(${TEST_DISCOVERY_FACTS})().error.code`)).toBe('TIMEOUT')
       expect(cancellations).toContain(lostId)
       expect(await page.locator('.test-row').count()).toBe(2)
-      expect(await page.getByRole('button', { name: 'Refresh tests', exact: true }).isEnabled()).toBe(true)
+      expect(await refresh.isEnabled()).toBe(true)
       lateReply!(lostReply!)
       expect(await page.evaluate(`(${TEST_DISCOVERY_FACTS})().status`)).toBe('error')
       dropReply = false
