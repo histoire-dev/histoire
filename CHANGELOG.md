@@ -1,3 +1,32 @@
+## v1.0.0-beta.8
+
+[compare changes](https://github.com/Akryum/histoire/compare/v1.0.0-beta.7...v1.0.0-beta.8)
+
+### 🩹 Fixes
+
+- **vite:** Allow logo assets from linked support plugins ([7d19d224](https://github.com/Akryum/histoire/commit/7d19d224))
+- **collection:** Expose matchMedia on the document's defaultView ([b4b73a00](https://github.com/Akryum/histoire/commit/b4b73a00))
+- **nuxt:** Skip deferred prefetch during story collection ([e8889550](https://github.com/Akryum/histoire/commit/e8889550))
+- **vite:** Resolve browser entries before the inspector server starts ([2fa06178](https://github.com/Akryum/histoire/commit/2fa06178))
+- **ci:** Wait for both packed stories before editing host controls ([8204cbdf](https://github.com/Akryum/histoire/commit/8204cbdf))
+- **collection:** Filter jsdom CSS parser errors during metadata collection ([16109bce](https://github.com/Akryum/histoire/commit/16109bce))
+- **canvas:** Preserve scroll extent while resizing an overflowing variant ([1da7b3ef](https://github.com/Akryum/histoire/commit/1da7b3ef))
+- **workbench:** Handle theme shortcuts across story and controls frames ([25b11bad](https://github.com/Akryum/histoire/commit/25b11bad))
+- **canvas:** Prevent outer viewport scrolling during resize ([b26fd8c0](https://github.com/Akryum/histoire/commit/b26fd8c0))
+- **collect:** Support CSS feature checks during story collection ([31d8fce8](https://github.com/Akryum/histoire/commit/31d8fce8))
+- **nuxt:** Bundle custom icons when using the server provider ([b0c72b50](https://github.com/Akryum/histoire/commit/b0c72b50))
+- **markdown:** Render inline docs reliably across hot updates ([13aec0a5](https://github.com/Akryum/histoire/commit/13aec0a5))
+- **vite:** Exclude Vike application hooks from Histoire servers and builds ([34e46c92](https://github.com/Akryum/histoire/commit/34e46c92))
+- **visual:** Ignore collection cache writes during server restart ([3a15d2de](https://github.com/Akryum/histoire/commit/3a15d2de))
+
+### ✅ Tests
+
+- **mcp:** Wait for initial discovery before timing refresh progress ([9ba679a9](https://github.com/Akryum/histoire/commit/9ba679a9))
+
+### ❤️ Contributors
+
+- Guillaume Chau ([@Akryum](http://github.com/Akryum))
+
 ## v1.0.0-beta.7
 
 [compare changes](https://github.com/Akryum/histoire/compare/v1.0.0-beta.6...v1.0.0-beta.7)
