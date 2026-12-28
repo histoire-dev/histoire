@@ -91,24 +91,29 @@ export function createAgentRedactor(
 export function createAgentOutputFilter(environment: Record<string, string>) {
   const secrets = agentSecrets(environment)
   const redact = createAgentRedactor(environment, 1024 * 1024)
-  const reserve = Math.max(0, ...secrets.map(secret => secret.length - 1))
   let buffer = ''
-  /** Emits only a prefix which cannot begin a still-incomplete secret. */
-  function push(text: string, final = false): string {
-    buffer += text
-    let cut = final ? buffer.length : Math.max(0, buffer.length - reserve)
-    if (!final) {
+  /** Keep only a potential credential prefix, never splitting a complete match. */
+  function safeLength(): number {
+    if (!secrets.length) return buffer.length
+    // Match longest first so a short credential cannot expose the rest of a longer one.
+    for (let index = 0; index < buffer.length;) {
+      let advance = 1
       for (const secret of secrets) {
-        let start = buffer.indexOf(secret)
-        while (start !== -1 && start < cut) {
-          if (start + secret.length > cut) {
-            cut = start
-            break
-          }
-          start = buffer.indexOf(secret, start + secret.length)
+        if (secret[0] !== buffer[index]) continue
+        if (index + secret.length > buffer.length && secret.startsWith(buffer.slice(index))) return index
+        if (buffer.startsWith(secret, index)) {
+          advance = secret.length
+          break
         }
       }
+      index += advance
     }
+    return buffer.length
+  }
+  /** Emit safe progress immediately, flushing any remaining text on completion. */
+  function push(text: string, final = false): string {
+    buffer += text
+    const cut = final ? buffer.length : safeLength()
     const output = redact(buffer.slice(0, cut))
     buffer = buffer.slice(cut)
     return output

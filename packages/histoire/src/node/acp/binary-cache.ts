@@ -18,7 +18,7 @@ export function createAgentBinaryCache(cacheDir: string, download = downloadAgen
   }
   return {
     /** Prepare one binary without deleting older versions used by active adapters. */
-    async prepare(id: string, distribution: AgentDistribution, signal: AbortSignal): Promise<string> {
+    async prepare(id: string, distribution: AgentDistribution, signal: AbortSignal, installing?: () => void): Promise<string> {
       if (!distribution.archive) throw new Error('Missing agent archive URL')
       if (!/^[\w-]{1,80}$/.test(id)) throw new Error('Invalid agent identity')
       const hash = createHash('sha256').update(JSON.stringify(distribution)).digest('hex')
@@ -34,6 +34,7 @@ export function createAgentBinaryCache(cacheDir: string, download = downloadAgen
             return await executable(directory, distribution.command)
           }
           catch { /* Missing or incomplete install is replaced atomically. */ }
+          installing?.()
           const temporary = `${directory}-${randomUUID()}.tmp`
           const archive = `${temporary}.archive`
           try {

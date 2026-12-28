@@ -127,7 +127,17 @@ export function createAcpManager(options: AcpManagerOptions) {
     const owned = () => !closed && generation === owner && records.get(id) === captured
     captured.start = startAgentRecord(captured, preset, {
       root: options.root,
-      prepare: () => services.prepare(preset, captured.environment),
+      prepare: async () => {
+        const prepared = await services.prepare(preset, captured.environment, () => {
+          captured.status.installing = true
+          if (owned()) changed()
+        })
+        if (captured.status.installing) {
+          delete captured.status.installing
+          if (owned()) changed()
+        }
+        return prepared
+      },
       owned,
       sanitize,
       changed,
@@ -226,7 +236,7 @@ export function createAcpManager(options: AcpManagerOptions) {
         settings,
         environment: record.environment,
         mcpEndpoint: options.mcpEndpoint?.(),
-        idleTimeout: options.idleTimeoutMs ?? 5 * 60_000,
+        idleTimeout: options.idleTimeoutMs,
         isOwned: () => !closed && generation === captured && !record.stop && records.get(id) === record,
         changed,
         sanitize,

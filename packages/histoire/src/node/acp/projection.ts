@@ -26,6 +26,7 @@ export function projectAgentStatuses(settings: UiAgentSettings, statuses: Map<st
       name: preset.name,
       state: enabled ? status?.state ?? 'idle' : 'disabled',
       enabled,
+      ...(enabled && status?.state === 'starting' && status.installing ? { installing: true } : {}),
       error: status?.error ? text(status.error) : undefined,
       warning: status?.warning ? text(status.warning) : undefined,
       logs: (status?.logs ?? []).slice(-30).map(line => text(line)).filter(Boolean),

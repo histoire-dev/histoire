@@ -3,6 +3,7 @@ import type { UiAgentCommand, UiAgentConfigOptions, UiAgentSettings } from '@his
 import { methods } from '@agentclientprotocol/sdk'
 import path from 'pathe'
 import { createAgentRuntime } from './agent-runtime.js'
+import { discoveryCache } from './discovery-cache.js'
 import { projectAgentCommands } from './projection.js'
 import { applySessionConfig, projectAgentConfig } from './session-config.js'
 import { createAgentRedactor } from './user-data.js'
@@ -12,6 +13,8 @@ const COMMANDS_WAIT = 1500
 
 /** Temporary sessions never borrow a comment runtime or send prompts. */
 export function createAgentDiscovery(options: {
+  /** Versioned managed adapters share safe choices between launches. */
+  cacheDir?: string
   /** Root captured by this manager. */
   root: string
   /** Secret redaction shared with manager. */
@@ -59,6 +62,17 @@ export function createAgentDiscovery(options: {
         try {
           const prepared = await prepare()
           if (!owned()) throw new Error('Agent runtime closed')
+          const saved = options.cacheDir && preset.registryId && path.isAbsolute(prepared.preset.command)
+            ? discoveryCache(options.cacheDir, [options.root, prepared.preset, prepared.environment])
+            : undefined
+          if (saved && !force) {
+            const previous = await saved.read()
+            if (!owned()) throw new Error('Agent runtime closed')
+            if (previous?.agentId === preset.id) {
+              cache.set(key, previous)
+              return structuredClone(previous)
+            }
+          }
           // Temporary processes are outside manager records. Capture their private
           // environment so registry defaults and replaced credentials stay redacted.
           const redact = createAgentRedactor([prepared.environment])
@@ -110,6 +124,8 @@ export function createAgentDiscovery(options: {
             const selector = safe[field]
             if (selector) safe[field] = { configId: sanitize(selector.configId), currentValue: sanitize(selector.currentValue), options: selector.options.map(choice => ({ value: sanitize(choice.value), label: sanitize(choice.label), ...(choice.group ? { group: sanitize(choice.group) } : {}) })) }
           }
+          await saved?.write(safe)
+          if (!owned()) throw new Error('Agent runtime closed')
           cache.set(key, safe)
           if (safe.commands) options.announced?.(preset.id, safe.commands)
           return structuredClone(safe)

@@ -23,7 +23,7 @@ export interface PromptOptions {
   /** Current MCP endpoint. */
   mcpEndpoint?: string
   /** Retires idle owned processes. */
-  idleTimeout: number
+  idleTimeout?: number
   /** Tests generation and record ownership after every protocol await. */
   isOwned: () => boolean
   /** Broadcast safe process updates. */
@@ -128,10 +128,12 @@ export async function promptAgent(record: AgentRecord, request: AcpPromptRequest
       record.active = undefined
       if (options.isOwned() && !['error', 'not-installed'].includes(record.status.state)) {
         record.status.state = 'idle'
-        record.timer = setTimeout(() => {
-          void options.stop().then(options.changed)
-        }, options.idleTimeout)
-        record.timer.unref()
+        if (options.idleTimeout != null) {
+          record.timer = setTimeout(() => {
+            void options.stop().then(options.changed)
+          }, options.idleTimeout)
+          record.timer.unref()
+        }
         options.changed()
       }
     }

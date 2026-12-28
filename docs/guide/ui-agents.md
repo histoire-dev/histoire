@@ -22,7 +22,7 @@ Removing a registry agent leaves its catalog entry available. Removing a custom 
 
 Histoire caches the catalog for 24 hours. **Refresh** fetches the current catalog. If you are offline, the cached catalog stays and is marked stale; an unavailable registry never erases local configuration.
 
-Managed launches prefer `npx`, then `uvx`, then current-platform binary archive. Packages run with exact registry version and arguments; binaries download into Histoire user cache and verify registry checksums when provided. Opening the catalog never downloads or launches adapters. Enabling an agent while local agents are on lets model discovery prepare and launch a temporary adapter.
+Managed launches prefer npm packages, then `uvx`, then a current-platform binary archive. Unpinned npm packages use `npx`. Packages run with exact registry version and arguments; binaries download into Histoire user cache and verify registry checksums when provided. Opening the catalog never downloads or launches adapters. Enabling an agent while local agents are on lets model discovery prepare and launch a temporary adapter.
 
 Install Node/npm or `uv` separately when required. Histoire does not install package managers. Existing custom commands and legacy presets keep their executable paths, credentials and IDs.
 
@@ -42,7 +42,9 @@ Context switches control what Histoire attaches:
 
 Story and variant IDs, selected-element selector, and the user-authored message remain available. Screenshots and image attachments are sent as images when the adapter accepts them, and as file links otherwise; mentioned files are sent as file links. See [AI threads and canvas comments](./ui-comments.md).
 
-One prompt runs per agent process at a time. Other agents can work independently. Cancelled threads, process exits, and dev-server shutdown retire pending permission cards. Idle processes stop after five minutes; later threads get a fresh process and session.
+One prompt runs per agent process at a time. Other agents can work independently. Cancelled threads, process exits, and dev-server shutdown retire pending permission cards. Histoire installs version-pinned npm adapters once per version and reuses their model choices across restarts. Refresh model choices when your account changes.
+
+Idle agents stay available between replies. Restarting the agent or dev server starts a fresh session on the next reply.
 
 ## Permissions
 

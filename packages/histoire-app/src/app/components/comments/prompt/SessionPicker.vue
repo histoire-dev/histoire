@@ -30,7 +30,7 @@ const emit = defineEmits<{
   'update:options': [value: UiCommentSessionOptions]
 }>()
 const { open, trigger, anchor, toggle, close } = useMenuTrigger()
-const settingUp = useLoadingDelay(() => !!props.loading && !props.config)
+const loadingModels = useLoadingDelay(() => !!props.loading && !props.config)
 const agent = computed(() => props.agents.find(agent => agent.id === props.agentId))
 /** Model name (or agent name before discovery), then the effort in effect. */
 const label = computed(() => {
@@ -42,7 +42,7 @@ const label = computed(() => {
 
 <template>
   <HstButton ref="trigger" color="flat" type="button" class="htw:inline-flex htw:h-(--histoire-icon-button-size) htw:items-center htw:gap-1.5 htw:min-w-0 htw:max-w-50 htw:py-1 htw:px-2 htw:text-body htw:text-[12px]" aria-haspopup="dialog" :aria-expanded="open" :title="`${agent?.name ?? agentId}: ${label}`" :disabled="disabled" @click="toggle">
-    <span v-if="settingUp" class="htw:flex htw:items-center htw:gap-1.5" role="status"><HstPulsatingDisc immediate :size="12" />Setting up</span>
+    <span v-if="loadingModels" class="htw:flex htw:items-center htw:gap-1.5" role="status"><HstPulsatingDisc immediate :size="12" />Loading models</span>
     <span v-else class="htw:flex htw:flex-none htw:text-agent"><AgentLogo :icon="agent?.icon" :size="14" /></span><span class="htw:overflow-hidden htw:text-ellipsis htw:whitespace-nowrap">{{ label }}</span><BuiltinIcon icon="chevron-down" :size="12" class="htw:flex-none htw:text-muted" />
   </HstButton>
   <SessionPopover v-if="open" :anchor="anchor" @close="close">

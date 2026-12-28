@@ -30,6 +30,14 @@ describe('private ACP user data', () => {
     await expect(readAgentUserData(file)).rejects.not.toThrow('private-value')
   })
 
+  it('streams safe progress immediately while withholding split credentials', () => {
+    const filter = createAgentOutputFilter({ TOKEN: 'private-credential-longer-than-progress' })
+    expect(filter.push('Latest reply asks for three!')).toBe('Latest reply asks for three!')
+    expect(filter.push(' Key: private-cre')).toBe(' Key: ')
+    expect(filter.push('dential-longer-than-progress.')).toBe('[redacted].')
+    expect(filter.finish()).toBe('')
+  })
+
   it('redacts overlapping secrets at chunk boundaries without truncating a large reply', () => {
     const filter = createAgentOutputFilter({ TOKEN: 'abcdefgh', SECOND_TOKEN: 'defghijk' })
     const text = `${'safe '.repeat(5000)}abcdefgh and defghijk final`

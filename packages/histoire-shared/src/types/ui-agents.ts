@@ -8,6 +8,8 @@ export interface UiAgentStatus {
   name: string
   /** Lifecycle owned by this runtime. */
   state: 'disabled' | 'starting' | 'connected' | 'idle' | 'error' | 'not-installed'
+  /** A managed adapter is being installed or updated. */
+  installing?: boolean
   /** Redacted actionable failure. */
   error?: string
   /** Accepted defaults replaced a rejected saved configuration. */

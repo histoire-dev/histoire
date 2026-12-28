@@ -35,7 +35,7 @@ const label = computed(() => {
   if (waiting.value) return 'Waiting for your input'
   const agentId = threads?.threads?.value.find(thread => thread.id === props.threadId)?.agentId
   const agent = agents?.state.value.agents.find(item => item.id === agentId)
-  if (agent?.state === 'starting') return `Setting up ${agent.name}`
+  if (agent?.state === 'starting') return agent.installing ? `Setting up ${agent.name}` : `Connecting to ${agent.name}`
   const running = props.steps.findLast(isStepRunning)
   if (running && running.kind !== 'think') return running.title
   // Between tools, the current plan entry says more than a generic "Thinking".

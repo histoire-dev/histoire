@@ -1,7 +1,7 @@
 import type { UiAgentPermission } from '@histoire/shared'
 import { mkdir, symlink, writeFile } from 'node:fs/promises'
 import { join } from 'pathe'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { countChangedLines } from '../acp/file-changes.js'
 import { createPermissionBroker } from '../acp/permissions.js'
 import { buildPromptContext } from '../acp/prompt-context.js'
@@ -36,7 +36,15 @@ describe('aCP agent manager', () => {
     expect(first.text).toContain('session-1')
     expect(updates.join('')).toBe(first.text)
     expect((await manager.prompt({ threadId: 'one', text: 'Follow-up' })).text).toContain('session-1')
-    expect((await manager.prompt({ threadId: 'two', text: 'Separate' })).text).toContain('session-2')
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      expect((await manager.prompt({ threadId: 'two', text: 'Separate' })).text).toContain('session-2')
+      await vi.advanceTimersByTimeAsync(6 * 60_000)
+    }
+    finally {
+      vi.useRealTimers()
+    }
+    expect((await manager.prompt({ threadId: 'two', text: 'After a break' })).text).toContain('session-2')
     expect(manager.snapshot().agents[0].state).toBe('idle')
     await manager.close()
     await expect(manager.prompt({ threadId: 'one', text: 'Late' })).rejects.toThrow('closed')
