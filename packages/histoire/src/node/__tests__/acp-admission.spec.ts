@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'pathe'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { disposeAgentManagers, fakeManager } from './utils/acp.js'
 import { disposeConfigProjects } from './utils/config-codemod.js'
 
@@ -10,6 +10,23 @@ afterEach(async () => {
 })
 
 describe('aCP configuration admission', () => {
+  it('keeps slow setup pending until its thread is cancelled', async () => {
+    const { manager } = await fakeManager('pending-initialize')
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const prompt = manager.prompt({ threadId: 'first', text: 'Start' }).catch(error => error)
+    try {
+      await vi.waitFor(() => expect(manager.snapshot().agents[0].logs).toContain('Waiting for setup'))
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(manager.snapshot().agents[0].state).toBe('starting')
+    }
+    finally {
+      vi.useRealTimers()
+    }
+    await manager.cancel('first')
+    expect(await prompt).toBeInstanceOf(Error)
+    expect(manager.snapshot().agents[0].state).toBe('idle')
+  })
+
   it('retires admission immediately, including prompts before persistence or delayed exit', async () => {
     const { root, manager } = await fakeManager('delayed-stop')
     await manager.prompt({ threadId: 'first', text: 'Start' })

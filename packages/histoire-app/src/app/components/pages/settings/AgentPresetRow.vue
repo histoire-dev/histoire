@@ -31,7 +31,7 @@ const showStatus = computed(() => unavailable.value || (status.value && status.v
 /** Advanced form errors remain readable after disclosure closes. */
 const advancedError = ref('')
 /** Human-readable process states. */
-const labels = { 'disabled': 'Disabled', 'starting': 'Starting', 'connected': 'Connected', 'idle': 'Idle', 'error': 'Error', 'not-installed': 'Not installed' }
+const labels = { 'disabled': 'Disabled', 'starting': 'Setting up', 'connected': 'Connected', 'idle': 'Idle', 'error': 'Error', 'not-installed': 'Not installed' }
 
 /** Registry enablement adds only selected preset, never whole remote catalog. */
 function toggle(value: boolean): void {

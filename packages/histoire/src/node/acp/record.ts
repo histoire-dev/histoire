@@ -14,6 +14,8 @@ export interface AgentRecord {
   status: UiAgentStatus
   /** Owned SDK/subprocess, acquired lazily. */
   runtime?: ReturnType<typeof createAgentRuntime>
+  /** Thread awaiting initialization or session setup before a prompt can be cancelled over ACP. */
+  setupThread?: string
   /** Coalesced startup. */
   start?: Promise<void>
   /** Coalesced teardown retains this record until its owned process tree exits. */

@@ -6,7 +6,6 @@ import type { AcpPromptRequest, AcpPromptResult } from './types.js'
 import { methods } from '@agentclientprotocol/sdk'
 import path from 'pathe'
 import { createAgentActivity } from './activity.js'
-import { withAgentTimeout } from './agent-runtime.js'
 import { createAgentFileChanges } from './file-changes.js'
 import { buildPromptBlocks } from './prompt-blocks.js'
 import { buildPromptContext, safeMcpEndpoint } from './prompt-context.js'
@@ -23,8 +22,6 @@ export interface PromptOptions {
   environment: Record<string, string>
   /** Current MCP endpoint. */
   mcpEndpoint?: string
-  /** Bounds session acquisition. */
-  handshakeTimeout: number
   /** Retires idle owned processes. */
   idleTimeout: number
   /** Tests generation and record ownership after every protocol await. */
@@ -64,20 +61,25 @@ export async function promptAgent(record: AgentRecord, request: AcpPromptRequest
   clearTimeout(record.timer)
   if (record.busy) throw new Error('Agent is busy; wait for its current reply')
   record.busy = true
+  record.setupThread = request.threadId
   const runtime = record.runtime
   let sessionId = record.sessions.get(request.threadId)?.sessionId
   const reused = Boolean(sessionId)
   try {
+    if (!sessionId || request.options) {
+      record.status.state = 'starting'
+      options.changed()
+    }
     if (!sessionId) {
       const preset = options.settings.presets.find(item => item.id === record.status.id)
       const endpoint = options.settings.context.exposeMcp ? safeMcpEndpoint(options.mcpEndpoint) : undefined
       const initialized = await runtime.ready
       const mcpServers = endpoint && initialized.agentCapabilities?.mcpCapabilities?.http ? [{ type: 'http' as const, name: 'histoire', url: endpoint, headers: [] }] : []
       try {
-        const session = await withAgentTimeout(runtime.connection.agent.request<NewSessionResponse>(methods.agent.session.new, { cwd: path.resolve(options.root, preset.cwd ?? '.'), mcpServers }), options.handshakeTimeout, 'ACP session handshake timed out')
+        const session = await runtime.connection.agent.request<NewSessionResponse>(methods.agent.session.new, { cwd: path.resolve(options.root, preset.cwd ?? '.'), mcpServers })
         if (!options.isOwned()) throw new Error('Agent runtime closed')
         sessionId = session.sessionId
-        const configured = await applyAgentSessionDefaults(runtime, sessionId, preset, session.configOptions ?? [], options.handshakeTimeout, options.isOwned, request.options)
+        const configured = await applyAgentSessionDefaults(runtime, sessionId, preset, session.configOptions ?? [], options.isOwned, request.options)
         if (!options.isOwned()) throw new Error('Agent runtime closed')
         record.status.warning = configured.warning
         record.sessions.set(request.threadId, { ...session, configOptions: configured.options })
@@ -93,7 +95,7 @@ export async function promptAgent(record: AgentRecord, request: AcpPromptRequest
     else if (request.options) {
       // Choices changed mid-conversation apply to the existing session before this turn.
       const session = record.sessions.get(request.threadId)!
-      const configured = await applySessionConfig(runtime, sessionId, request.options, session.configOptions ?? [], options.handshakeTimeout, options.isOwned)
+      const configured = await applySessionConfig(runtime, sessionId, request.options, session.configOptions ?? [], options.isOwned)
       record.sessions.set(request.threadId, { ...session, configOptions: configured.options })
       // Rejected choices stay visible, as for a new session.
       record.status.warning = configured.warning
@@ -134,5 +136,8 @@ export async function promptAgent(record: AgentRecord, request: AcpPromptRequest
       }
     }
   }
-  finally { record.busy = false }
+  finally {
+    record.setupThread = undefined
+    record.busy = false
+  }
 }

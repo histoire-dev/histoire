@@ -16,7 +16,11 @@ export function useAgentDiscovery(agents: ReturnType<typeof createAgentsStore> |
   const discovery = computed(() => {
     const id = agentId()
     const state = agents && id ? agents.discoveries.value[id] : undefined
-    return state && state.key === agents!.discoveryKey(id!) ? state : undefined
+    if (!agents || !id || !state || state.key !== agents.discoveryKey(id)) return
+    const effort = state.value?.effort
+    const saved = agents.state.value.presets.find(item => item.id === id)?.effort
+    if (!effort || !saved || !effort.options.some(option => option.value === saved)) return state
+    return { ...state, value: { ...state.value!, effort: { ...effort, currentValue: saved } } }
   })
   watch(() => [allowed.value, agentId() && agents?.discoveryKey(agentId()!)], () => {
     if (allowed.value) void agents!.discoverAgent(agentId()!)

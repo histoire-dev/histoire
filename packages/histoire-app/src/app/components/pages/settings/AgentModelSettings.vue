@@ -17,7 +17,7 @@ const loadingVisible = useLoadingDelay(() => !!discovery.value?.loading)
 /** Preserve unavailable saved selection visibly instead of displaying misleading default. */
 function choices(selector: UiAgentConfigSelector | undefined, current?: string) {
   const options = [{ value: '', label: 'Agent default', disabled: false }, ...(selector?.options ?? []).map(option => ({ value: option.value, label: option.group ? `${option.group} / ${option.label}` : option.label, disabled: false }))]
-  if (current && !options.some(option => option.value === current)) options.push({ value: current, label: `${current} (unavailable)`, disabled: true })
+  if (current && !discovery.value?.loading && !options.some(option => option.value === current)) options.push({ value: current, label: `${current} (unavailable)`, disabled: true })
   return options
 }
 
@@ -36,9 +36,9 @@ function select(field: 'model' | 'effort', value: string): void {
 
 <template>
   <div class="htw:flex htw:flex-wrap htw:gap-[12px] htw:p-[0_20px_12px_65px] htw:[@media(max-width:_600px)]:p-[0_14px_12px]">
-    <label class="htw:flex-1 htw:min-w-[180px] htw:flex htw:items-center htw:gap-[10px] htw:text-[12px] htw:text-muted"><span>Model</span><HstSelect class="htw:flex-1 htw:min-w-0" layout="inline" :aria-label="`${preset.name} model`" :model-value="preset.model ?? ''" :options="choices(discovery?.value?.model, preset.model)" :disabled="!allowed || agents.pending.value || discovery?.loading || !discovery?.value?.model" @update:model-value="select('model', $event)" /></label>
+    <label class="htw:flex-1 htw:min-w-[180px] htw:flex htw:items-center htw:gap-[10px] htw:text-[12px] htw:text-muted"><span>Model</span><HstSelect class="htw:flex-1 htw:min-w-0" layout="inline" :aria-label="`${preset.name} model`" :model-value="preset.model ?? ''" :options="choices(discovery?.value?.model, preset.model)" :disabled="!allowed || agents.pending.value || !discovery?.value?.model" @update:model-value="select('model', $event)" /></label>
     <label class="htw:flex-1 htw:min-w-[180px] htw:flex htw:items-center htw:gap-[10px] htw:text-[12px] htw:text-muted"><span>Effort</span><HstSelect class="htw:flex-1 htw:min-w-0" layout="inline" :aria-label="`${preset.name} effort`" :model-value="preset.effort ?? ''" :options="choices(discovery?.value?.effort, preset.effort)" :disabled="!allowed || agents.pending.value || discovery?.loading || !discovery?.value?.effort" @update:model-value="select('effort', $event)" /></label>
-    <span v-if="loadingVisible" class="htw:flex htw:items-center htw:gap-[8px] htw:text-[12px] htw:w-full" role="status"><HstPulsatingDisc immediate :size="12" />Loading models</span>
+    <span v-if="loadingVisible" class="htw:flex htw:items-center htw:gap-[8px] htw:text-[12px] htw:w-full" role="status"><HstPulsatingDisc immediate :size="12" />{{ discovery?.value?.model ? 'Loading effort options' : 'Setting up agent' }}</span>
     <div v-if="discovery?.error" class="htw:flex htw:items-center htw:gap-[8px] htw:text-[12px] htw:w-full">
       <span role="alert">{{ discovery.error }}</span><HstButton type="button" color="default" @click="agents.discoverAgent(agentId, true)">
         Retry

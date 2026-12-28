@@ -3,7 +3,7 @@ import type { AgentClientHandlers } from './client.js'
 import { launchAgentProcess } from './agent-process.js'
 import { connectAgentClient } from './client.js'
 
-/** Bounded subprocess + SDK lifetime, available before initialize resolves. */
+/** Owned subprocess + SDK lifetime, available before initialize resolves. */
 export function createAgentRuntime(preset: UiAgentSettings['presets'][number], options: AgentClientHandlers & {
   /** Launch root. */
   root: string
@@ -11,8 +11,6 @@ export function createAgentRuntime(preset: UiAgentSettings['presets'][number], o
   environment: Record<string, string>
   /** Public text redactor. */
   sanitize: (text: string) => string
-  /** Initialization timeout. */
-  timeout: number
   /** Safe stderr observer. */
   log: (lines: string[]) => void
   /** Process failure observer. */
@@ -49,7 +47,7 @@ export function createAgentRuntime(preset: UiAgentSettings['presets'][number], o
     }
   })
   const sdk = connectAgentClient(process, options)
-  const ready = withAgentTimeout(sdk.initialize(), options.timeout, 'ACP initialize handshake timed out')
+  const ready = sdk.initialize()
   void ready.catch(() => {})
   return {
     ...sdk,
@@ -58,7 +56,7 @@ export function createAgentRuntime(preset: UiAgentSettings['presets'][number], o
     failure: () => error,
     /** Waits briefly for stderr/exit before projecting a generic transport close. */
     async failureMessage(): Promise<string | undefined> {
-      if (sdk.connection.signal.aborted && !stopped) await withAgentTimeout(process.exited, 250, 'Agent exit pending').catch(() => {})
+      if (sdk.connection.signal.aborted && !stopped) await waitForExit(process.exited)
       return error
     },
     /** Stops SDK transport before killing the owned agent process. */
@@ -70,12 +68,12 @@ export function createAgentRuntime(preset: UiAgentSettings['presets'][number], o
   }
 }
 
-/** Bounded handshake operations cannot keep a retired dev server alive forever. */
-export async function withAgentTimeout<T>(operation: Promise<T>, timeout: number, message: string): Promise<T> {
+/** Bound the wait for final diagnostics after transport closure. */
+async function waitForExit(exited: Promise<void>): Promise<void> {
   let timer: ReturnType<typeof setTimeout>
   try {
-    return await Promise.race([operation, new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error(message)), timeout)
+    await Promise.race([exited, new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, 250)
       timer.unref()
     })])
   }

@@ -88,8 +88,6 @@ export interface AcpManagerOptions {
   mcpEndpoint?: () => string | undefined
   /** Stop idle agents after this many milliseconds. */
   idleTimeoutMs?: number
-  /** Bound initialization and session creation. */
-  handshakeTimeoutMs?: number
   /** Longest wait for commands announced by a discovery probe; defaults to 1500ms. */
   commandsWaitMs?: number
 }

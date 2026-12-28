@@ -80,7 +80,8 @@ export function createAcpManager(options: AcpManagerOptions) {
     if (record.stop) return record.stop
     clearTimeout(record.timer)
     if (records.get(id) === record) brokers.cancel(id)
-    record.stop = Promise.resolve().then(() => record.start?.catch(() => {})).then(() => record.runtime?.stop()).then(() => {
+    // Closing the transport unblocks a pending initialize request.
+    record.stop = Promise.all([record.runtime?.stop(), record.start?.catch(() => {})]).then(() => {
       if (records.get(id) === record) records.delete(id)
     })
     return record.stop
@@ -93,18 +94,22 @@ export function createAcpManager(options: AcpManagerOptions) {
   function retire(): void {
     generation++
     services.retire()
+    // A restart may itself be waiting for initialization inside the control lane.
+    for (const [id, record] of records) {
+      if (record.status.state === 'starting') void stopRecord(id, record).catch(() => {})
+    }
     brokers.cancel()
   }
   /** Starts one configured process on first explicit prompt; concurrent starts share it. */
-  async function start(id: string, internal = false): Promise<AgentRecord> {
+  async function start(id: string, threadId?: string): Promise<AgentRecord> {
     if (closed) throw new Error('Agent manager is closed')
-    if (!internal) controls.assertAdmission()
+    if (threadId) controls.assertAdmission()
     const preset = settings.presets.find(item => item.id === id)
     if (!preset || !settings.enabled || !settings.enabledIds.includes(id)) throw new Error('Agent is disabled; enable it in AI agent settings')
     let record = records.get(id)
     if (record?.stop) {
       await record.stop
-      return start(id, internal)
+      return start(id, threadId)
     }
     if (record?.start) {
       await record.start
@@ -114,6 +119,7 @@ export function createAcpManager(options: AcpManagerOptions) {
       environment: { ...data.env[id] },
       status: { id, name: preset.name, state: 'starting', enabled: true, logs: [], envKeys: [] },
       sessions: new Map(),
+      setupThread: threadId,
     }
     records.set(id, record)
     const captured = record
@@ -121,7 +127,6 @@ export function createAcpManager(options: AcpManagerOptions) {
     const owned = () => !closed && generation === owner && records.get(id) === captured
     captured.start = startAgentRecord(captured, preset, {
       root: options.root,
-      timeout: options.handshakeTimeoutMs ?? 10_000,
       prepare: () => services.prepare(preset, captured.environment),
       owned,
       sanitize,
@@ -213,7 +218,7 @@ export function createAcpManager(options: AcpManagerOptions) {
       const id = request.agentId ?? settings.presets.find(preset => preset.default)?.id ?? settings.presets[0]?.id
       if (!id) throw new Error('No agent configured')
       const captured = generation
-      const record = await start(id)
+      const record = await start(id, request.threadId)
       controls.assertAdmission()
       if (captured !== generation) throw new Error('Agent runtime closed')
       return promptAgent(record, request, {
@@ -221,9 +226,8 @@ export function createAcpManager(options: AcpManagerOptions) {
         settings,
         environment: record.environment,
         mcpEndpoint: options.mcpEndpoint?.(),
-        handshakeTimeout: options.handshakeTimeoutMs ?? 10_000,
         idleTimeout: options.idleTimeoutMs ?? 5 * 60_000,
-        isOwned: () => !closed && generation === captured && records.get(id) === record,
+        isOwned: () => !closed && generation === captured && !record.stop && records.get(id) === record,
         changed,
         sanitize,
         settle: (sessionId) => { if (records.get(id) === record) brokers.settle(id, sessionId) },
@@ -234,6 +238,11 @@ export function createAcpManager(options: AcpManagerOptions) {
     /** Cancels only the requested comment conversation and its permission cards. */
     async cancel(threadId: string): Promise<void> {
       for (const [id, record] of records) {
+        if (record.setupThread === threadId && !record.active) {
+          await stopRecord(id, record)
+          changed()
+          continue
+        }
         const sessionId = record.sessions.get(threadId)?.sessionId
         if (sessionId && record.active?.request.threadId === threadId) {
           record.active.cancelled = true
@@ -254,7 +263,7 @@ export function createAcpManager(options: AcpManagerOptions) {
         if (record) {
           await stopRecord(agentId, record)
           if (closed || captured !== generation) throw new Error('Agent runtime closed')
-          await start(agentId, true)
+          await start(agentId)
         }
         if (!closed) changed()
       })

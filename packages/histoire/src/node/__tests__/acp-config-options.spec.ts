@@ -14,7 +14,7 @@ describe('agent model and effort defaults', () => {
   it('redacts discovery environment captured by temporary processes, including registry defaults', async () => {
     const { root } = await configTestProject()
     const preset = { id: 'fake', name: 'Fake', command: process.execPath, args: [fakeAgentFile, 'config-secrets'] }
-    const discovery = createAgentDiscovery({ root, timeout: 1000, sanitize: text => text, commandsWait: 50 })
+    const discovery = createAgentDiscovery({ root, sanitize: text => text, commandsWait: 50 })
     try {
       const result = await discovery.discover(preset, {}, async () => ({ preset, environment: { AGENT_TOKEN: 'distribution-secret' } }))
       expect(result.model?.options[0].label).toBe('Small [redacted]')
@@ -78,7 +78,7 @@ describe('agent model and effort defaults', () => {
   it('ends the command wait as soon as discovery retires', async () => {
     const { root } = await configTestProject()
     const preset = { id: 'fake', name: 'Fake', command: process.execPath, args: [fakeAgentFile, 'config-secrets'] }
-    const discovery = createAgentDiscovery({ root, timeout: 1000, sanitize: text => text, commandsWait: 30_000 })
+    const discovery = createAgentDiscovery({ root, sanitize: text => text, commandsWait: 30_000 })
     const probe = discovery.discover(preset, {}, async () => ({ preset, environment: {} })).catch(error => error)
     await expect.poll(async () => readFile(join(root, 'protocol.txt'), 'utf8').catch(() => '')).toContain('session/new')
     const started = Date.now()

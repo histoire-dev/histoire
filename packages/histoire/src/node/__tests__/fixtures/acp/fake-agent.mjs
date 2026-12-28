@@ -55,6 +55,10 @@ lines.on('line', (line) => {
   const message = JSON.parse(line)
   if (configurationScenario && message.method) appendFileSync('protocol.txt', `${message.method}\n`)
   if (message.method === 'initialize') {
+    if (scenario === 'pending-initialize') {
+      process.stderr.write('Waiting for setup\n')
+      return
+    }
     clientCapabilities = message.params.clientCapabilities ?? {}
     result(message.id, { protocolVersion: scenario === 'mismatch' ? 999 : message.params.protocolVersion, agentCapabilities: { mcpCapabilities: { http: true } }, authMethods: [], agentInfo: { name: 'fixture', version: '1.0.0' } })
   }

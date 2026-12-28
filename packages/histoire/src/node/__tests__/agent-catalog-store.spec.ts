@@ -31,6 +31,49 @@ describe('full catalog and scoped browser discovery', () => {
     }
   })
 
+  it('reuses models on effort changes and keeps them available while fetching another model’s effort choices', async () => {
+    const model = { configId: 'model', currentValue: 'model-a', options: [{ value: 'model-a', label: 'A' }, { value: 'model-b', label: 'B' }] }
+    const effort = { configId: 'effort', currentValue: 'quick', options: [{ value: 'quick', label: 'Quick' }, { value: 'deep', label: 'Deep' }] }
+    const store = storeWith(async (agentId) => {
+      const currentValue = store.state.value.presets[0].model!
+      return { agentId, model: { ...model, currentValue }, effort: currentValue === 'model-a' ? effort : undefined }
+    })
+    try {
+      await store.discoverAgent('claude')
+      store.state.value = { ...settings, presets: [{ ...settings.presets[0], effort: 'quick' }] }
+      const update = store.discoverAgent('claude')
+      expect(store.discoveries.value.claude).toMatchObject({ loading: false, value: { model, effort } })
+      await update
+      store.state.value = { ...settings, presets: [{ ...settings.presets[0], model: 'model-b', effort: undefined }] }
+      const next = store.discoverAgent('claude')
+      expect(store.discoveries.value.claude.value?.model?.options).toEqual(model.options)
+      expect(store.discoveries.value.claude.value?.effort).toBeUndefined()
+      await next
+      expect(store.discoveries.value.claude.value?.model?.currentValue).toBe('model-b')
+      store.state.value = structuredClone(settings)
+      const back = store.discoverAgent('claude')
+      expect(store.discoveries.value.claude).toMatchObject({ loading: false, value: { model, effort } })
+      await back
+    }
+    finally {
+      store.close()
+    }
+  })
+
+  it('keeps choices separate for two accounts using the same adapter and model', async () => {
+    const store = storeWith(async agentId => ({ agentId, commands: [{ name: agentId, description: 'Account command' }] }))
+    try {
+      const work = { ...settings.presets[0], id: 'work', name: 'Work', default: false }
+      store.state.value = { ...settings, enabledIds: ['claude', 'work'], presets: [...settings.presets, work] }
+      await store.discoverAgent('claude')
+      await store.discoverAgent('work')
+      expect(store.discoveries.value.work.value?.commands?.map(command => command.name)).toEqual(['work'])
+    }
+    finally {
+      store.close()
+    }
+  })
+
   it('drops held discovery after reconfiguration, disconnect and actual store teardown', async () => {
     let finish: (value: { agentId: string }) => void = () => {}
     const store = storeWith(() => new Promise((resolve) => {

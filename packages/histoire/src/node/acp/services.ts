@@ -15,7 +15,7 @@ export function createAgentServices(options: AcpManagerOptions, sanitize: (text:
   const registry = createAgentRegistry(options.registry)
   const binaries = createAgentBinaryCache(registry.cacheDir)
   const icons = createAgentRegistryIcons({ cacheDir: registry.cacheDir, fetch: options.registry?.fetch, iconUrl: registry.iconUrl })
-  const discovery = createAgentDiscovery({ root: options.root, timeout: options.handshakeTimeoutMs ?? 10_000, sanitize, commandsWait: options.commandsWaitMs, announced })
+  const discovery = createAgentDiscovery({ root: options.root, sanitize, commandsWait: options.commandsWaitMs, announced })
   let controller = new AbortController()
   /** Resolve managed distribution without exposing archive URLs to browser. */
   async function prepare(preset: UiAgentSettings['presets'][number], environment: Record<string, string>) {

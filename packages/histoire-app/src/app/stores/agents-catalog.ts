@@ -12,6 +12,8 @@ export interface AgentDiscoveryState {
   value?: UiAgentConfigOptions
   /** Exact settings identity that produced these choices. */
   key: string
+  /** Shared model list belongs to this launch configuration. */
+  launchKey: string
 }
 
 /** Scoped catalog requests ignore responses after disconnect, reconfiguration or teardown. */
@@ -20,14 +22,21 @@ export function createAgentsCatalogStore(transport: AgentsTransport | undefined,
   const catalogLoading = ref(false)
   const catalogLoaded = ref(false)
   const discoveries = shallowRef<Record<string, AgentDiscoveryState>>({})
+  /** Keep recent model-specific options across switches within this workbench. */
+  const choices = new Map<string, UiAgentConfigOptions>()
   const revision = ref(0)
   let active = true
   let epoch = 0
   let registryRequest: Promise<void> | undefined
   /** Public preset/env-key fingerprint excludes logs and transient process state. */
-  function discoveryKey(agentId: string): string {
+  function launchKey(agentId: string): string {
     const state = snapshot()
-    return JSON.stringify([state.enabled, state.enabledIds.includes(agentId), state.presets.find(preset => preset.id === agentId), state.agents.find(agent => agent.id === agentId)?.envKeys, revision.value])
+    const preset = state.presets.find(item => item.id === agentId)
+    return JSON.stringify([agentId, state.enabled, state.enabledIds.includes(agentId), preset?.registryId, preset?.command, preset?.args, preset?.cwd, state.agents.find(agent => agent.id === agentId)?.envKeys, revision.value])
+  }
+  /** Model determines available efforts. Selecting an effort never changes the catalog. */
+  function discoveryKey(agentId: string): string {
+    return JSON.stringify([launchKey(agentId), snapshot().presets.find(item => item.id === agentId)?.model])
   }
   /** Update one row without replacing another in-flight discovery. */
   function setDiscovery(agentId: string, value: AgentDiscoveryState): void {
@@ -49,7 +58,10 @@ export function createAgentsCatalogStore(transport: AgentsTransport | undefined,
         if (!active || captured !== epoch) return
         catalog.value = value
         catalogLoaded.value = true
-        if (force) revision.value++
+        if (force) {
+          choices.clear()
+          revision.value++
+        }
       }).catch(() => {
         if (active && captured === epoch) {
           catalog.value = { ...catalog.value, status: { state: catalog.value.entries.length ? 'stale' : 'unavailable', error: 'Cannot load agent registry' } }
@@ -69,23 +81,40 @@ export function createAgentsCatalogStore(transport: AgentsTransport | undefined,
       const prior = discoveries.value[agentId]
       if (prior?.key === key && (prior.loading || (!force && (prior.value || prior.error)))) return
       const captured = epoch
-      setDiscovery(agentId, { key, loading: true })
+      const identity = { key, launchKey: launchKey(agentId) }
+      const cached = choices.get(key)
+      if (!force && cached) {
+        setDiscovery(agentId, { ...identity, loading: false, value: cached })
+        return
+      }
+      const model = prior?.launchKey === identity.launchKey ? prior.value?.model : undefined
+      const currentValue = state.presets.find(item => item.id === agentId)?.model
+      const retained = model ? { agentId, model: { ...model, currentValue: currentValue ?? '' } } : undefined
+      const request = { ...identity, loading: true, value: retained }
+      setDiscovery(agentId, request)
+      /** Ignore stale responses even if the user has switched back to the same model. */
+      const current = () => active && captured === epoch && connected() && discoveries.value[agentId] === request && key === discoveryKey(agentId)
       try {
         const value = await transport.configOptions(agentId, force)
-        if (active && captured === epoch && connected() && key === discoveryKey(agentId)) setDiscovery(agentId, { key, loading: false, value })
+        if (!current()) return
+        choices.set(key, value)
+        if (choices.size > 32) choices.delete(choices.keys().next().value!)
+        setDiscovery(agentId, { ...identity, loading: false, value })
       }
       catch (error) {
-        if (active && captured === epoch && key === discoveryKey(agentId)) setDiscovery(agentId, { key, loading: false, error: error instanceof Error ? error.message : 'Cannot load models; check command, authentication and logs' })
+        if (current()) setDiscovery(agentId, { ...identity, loading: false, value: retained, error: error instanceof Error ? error.message : 'Cannot load models; check command, authentication and logs' })
       }
     },
     /** Credential updates invalidate choices without exposing credential values. */
     invalidate(): void {
       revision.value++
+      choices.clear()
       discoveries.value = {}
     },
     /** Existing rows remain visible offline, while stale requests lose authority. */
     disconnect(): void {
       epoch++
+      choices.clear()
       discoveries.value = {}
       catalogLoading.value = false
     },
@@ -93,6 +122,7 @@ export function createAgentsCatalogStore(transport: AgentsTransport | undefined,
     close(): void {
       active = false
       epoch++
+      choices.clear()
       discoveries.value = {}
       catalogLoading.value = false
     },

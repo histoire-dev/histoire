@@ -8,8 +8,6 @@ import { createAgentRuntime } from './agent-runtime.js'
 export async function startAgentRecord(record: AgentRecord, preset: UiAgentSettings['presets'][number], options: {
   /** Captured project root. */
   root: string
-  /** Bounded initialize handshake. */
-  timeout: number
   /** Resolves managed distribution and private environment. */
   prepare: () => Promise<{ preset: UiAgentSettings['presets'][number], environment: Record<string, string> }>
   /** Tests exact manager generation and record identity. */
@@ -27,13 +25,12 @@ export async function startAgentRecord(record: AgentRecord, preset: UiAgentSetti
   const active = (sessionId?: string) => options.owned() && Boolean(sessionId) && record.active?.sessionId === sessionId
   try {
     const prepared = await options.prepare()
-    if (!options.owned()) throw new Error('Agent runtime closed')
+    if (record.stop || !options.owned()) throw new Error('Agent runtime closed')
     record.environment = prepared.environment
     record.runtime = createAgentRuntime(prepared.preset, {
       root: options.root,
       environment: record.environment,
       sanitize: options.sanitize,
-      timeout: options.timeout,
       log(lines) {
         if (options.owned()) {
           record.status.logs = lines
@@ -54,9 +51,11 @@ export async function startAgentRecord(record: AgentRecord, preset: UiAgentSetti
       update: (notification) => { if (options.owned()) options.update(notification) },
     })
     await record.runtime.ready
-    if (!options.owned()) throw new Error('Agent runtime closed')
-    record.status.state = 'connected'
-    options.changed()
+    if (record.stop || !options.owned()) throw new Error('Agent runtime closed')
+    if (!record.setupThread) {
+      record.status.state = 'connected'
+      options.changed()
+    }
   }
   catch (error) {
     const message = await record.runtime?.failureMessage() ?? options.sanitize(error instanceof Error ? error.message : String(error))

@@ -2,7 +2,6 @@ import type { SessionConfigOption, SessionConfigSelect, SessionConfigSelectOptio
 import type { UiAgentConfigOptions, UiAgentConfigSelector, UiAgentSettings } from '@histoire/shared'
 import type { createAgentRuntime } from './agent-runtime.js'
 import { methods } from '@agentclientprotocol/sdk'
-import { withAgentTimeout } from './agent-runtime.js'
 
 /** Recognized category uses agent ordering to choose one prominent selector. */
 function select(options: SessionConfigOption[], category: string): (SessionConfigSelect & { id: string }) | undefined {
@@ -31,7 +30,7 @@ const FIELDS = [['model', 'model'], ['effort', 'thought_level'], ['mode', 'mode'
 export type SessionConfigValues = Partial<Record<typeof FIELDS[number][0], string>>
 
 /** Apply model first so dependent effort choices come from accepted model response; unchanged values send nothing. */
-export async function applySessionConfig(runtime: ReturnType<typeof createAgentRuntime>, sessionId: string, values: SessionConfigValues, initial: SessionConfigOption[], timeout: number, isOwned: () => boolean) {
+export async function applySessionConfig(runtime: ReturnType<typeof createAgentRuntime>, sessionId: string, values: SessionConfigValues, initial: SessionConfigOption[], isOwned: () => boolean) {
   let options = initial
   const warnings: string[] = []
   for (const [field, category] of FIELDS) {
@@ -44,7 +43,7 @@ export async function applySessionConfig(runtime: ReturnType<typeof createAgentR
     }
     if (option.currentValue === value) continue
     try {
-      const response = await withAgentTimeout(runtime.connection.agent.request<SetSessionConfigOptionResponse>(methods.agent.session.setConfigOption, { sessionId, configId: option.id, value }), timeout, 'ACP configuration timed out')
+      const response = await runtime.connection.agent.request<SetSessionConfigOptionResponse>(methods.agent.session.setConfigOption, { sessionId, configId: option.id, value })
       if (!isOwned()) throw new Error('Agent runtime closed')
       options = response.configOptions
     }
@@ -57,6 +56,6 @@ export async function applySessionConfig(runtime: ReturnType<typeof createAgentR
 }
 
 /** New sessions take per-comment choices first, then preset defaults. */
-export function applyAgentSessionDefaults(runtime: ReturnType<typeof createAgentRuntime>, sessionId: string, preset: UiAgentSettings['presets'][number], initial: SessionConfigOption[], timeout: number, isOwned: () => boolean, overrides: SessionConfigValues = {}) {
-  return applySessionConfig(runtime, sessionId, { model: overrides.model ?? preset.model, effort: overrides.effort ?? preset.effort, mode: overrides.mode }, initial, timeout, isOwned)
+export function applyAgentSessionDefaults(runtime: ReturnType<typeof createAgentRuntime>, sessionId: string, preset: UiAgentSettings['presets'][number], initial: SessionConfigOption[], isOwned: () => boolean, overrides: SessionConfigValues = {}) {
+  return applySessionConfig(runtime, sessionId, { model: overrides.model ?? preset.model, effort: overrides.effort ?? preset.effort, mode: overrides.mode }, initial, isOwned)
 }

@@ -33,6 +33,9 @@ onBeforeUnmount(() => clearInterval(timer))
 const label = computed(() => {
   if (props.queued) return 'Queued'
   if (waiting.value) return 'Waiting for your input'
+  const agentId = threads?.threads?.value.find(thread => thread.id === props.threadId)?.agentId
+  const agent = agents?.state.value.agents.find(item => item.id === agentId)
+  if (agent?.state === 'starting') return `Setting up ${agent.name}`
   const running = props.steps.findLast(isStepRunning)
   if (running && running.kind !== 'think') return running.title
   // Between tools, the current plan entry says more than a generic "Thinking".

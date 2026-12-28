@@ -2,9 +2,9 @@ import type { AvailableCommand, NewSessionResponse } from '@agentclientprotocol/
 import type { UiAgentCommand, UiAgentConfigOptions, UiAgentSettings } from '@histoire/shared'
 import { methods } from '@agentclientprotocol/sdk'
 import path from 'pathe'
-import { createAgentRuntime, withAgentTimeout } from './agent-runtime.js'
+import { createAgentRuntime } from './agent-runtime.js'
 import { projectAgentCommands } from './projection.js'
-import { applyAgentSessionDefaults, projectAgentConfig } from './session-config.js'
+import { applySessionConfig, projectAgentConfig } from './session-config.js'
 import { createAgentRedactor } from './user-data.js'
 
 /** Default longest wait for slash commands announced after the probe session starts. */
@@ -14,8 +14,6 @@ const COMMANDS_WAIT = 1500
 export function createAgentDiscovery(options: {
   /** Root captured by this manager. */
   root: string
-  /** Initialization/session timeout. */
-  timeout: number
   /** Secret redaction shared with manager. */
   sanitize: (text: string) => string
   /** Longest wait for commands announced after the probe session starts; defaults to 1500ms. */
@@ -69,7 +67,6 @@ export function createAgentDiscovery(options: {
             root: options.root,
             environment: prepared.environment,
             sanitize,
-            timeout: options.timeout,
             log: () => {},
             failed: () => {},
             // Agents announce slash commands right after creating a session.
@@ -86,9 +83,9 @@ export function createAgentDiscovery(options: {
           runtimes.add(runtime)
           await runtime.ready
           if (!owned()) throw new Error('Agent runtime closed')
-          const session = await withAgentTimeout(runtime.connection.agent.request<NewSessionResponse>(methods.agent.session.new, { cwd: path.resolve(options.root, preset.cwd ?? '.'), mcpServers: [] }), options.timeout, 'ACP session handshake timed out')
+          const session = await runtime.connection.agent.request<NewSessionResponse>(methods.agent.session.new, { cwd: path.resolve(options.root, preset.cwd ?? '.'), mcpServers: [] })
           if (!owned()) throw new Error('Agent runtime closed')
-          const configured = await applyAgentSessionDefaults(runtime, session.sessionId, preset, session.configOptions ?? [], options.timeout, owned)
+          const configured = await applySessionConfig(runtime, session.sessionId, { model: preset.model }, session.configOptions ?? [], owned)
           if (!owned()) throw new Error('Agent runtime closed')
           // Commands arrive asynchronously; wait briefly instead of stopping the probe first.
           if (!commands) {

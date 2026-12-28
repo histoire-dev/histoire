@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { UiAgentConfigOptions, UiCommentAgent, UiCommentSessionOptions } from '@histoire/shared'
-import { BuiltinIcon, HstButton } from '@histoire/controls/vue'
+import { BuiltinIcon, HstButton, HstPulsatingDisc, useLoadingDelay } from '@histoire/controls/vue'
 import { computed } from 'vue'
 import AgentLogo from '../../agents/AgentLogo.vue'
 import { useMenuTrigger } from './menu-trigger.js'
@@ -30,6 +30,7 @@ const emit = defineEmits<{
   'update:options': [value: UiCommentSessionOptions]
 }>()
 const { open, trigger, anchor, toggle, close } = useMenuTrigger()
+const settingUp = useLoadingDelay(() => !!props.loading && !props.config)
 const agent = computed(() => props.agents.find(agent => agent.id === props.agentId))
 /** Model name (or agent name before discovery), then the effort in effect. */
 const label = computed(() => {
@@ -41,7 +42,8 @@ const label = computed(() => {
 
 <template>
   <HstButton ref="trigger" color="flat" type="button" class="htw:inline-flex htw:items-center htw:gap-1.5 htw:min-w-0 htw:max-w-50 htw:py-1 htw:px-2 htw:text-body htw:text-[12px]" aria-haspopup="dialog" :aria-expanded="open" :title="`${agent?.name ?? agentId}: ${label}`" :disabled="disabled" @click="toggle">
-    <span class="htw:flex htw:flex-none htw:text-agent"><AgentLogo :icon="agent?.icon" :size="14" /></span><span class="htw:overflow-hidden htw:text-ellipsis htw:whitespace-nowrap">{{ label }}</span><BuiltinIcon icon="chevron-down" :size="12" class="htw:flex-none htw:text-muted" />
+    <span v-if="settingUp" class="htw:flex htw:items-center htw:gap-1.5" role="status"><HstPulsatingDisc immediate :size="12" />Setting up</span>
+    <span v-else class="htw:flex htw:flex-none htw:text-agent"><AgentLogo :icon="agent?.icon" :size="14" /></span><span class="htw:overflow-hidden htw:text-ellipsis htw:whitespace-nowrap">{{ label }}</span><BuiltinIcon icon="chevron-down" :size="12" class="htw:flex-none htw:text-muted" />
   </HstButton>
   <SessionPopover v-if="open" :anchor="anchor" @close="close">
     <SessionSettings :agents="agents" :agent-id="agentId" :locked="locked" :config="config" :loading="loading" :options="options" :disabled="disabled" @choose="emit('choose', $event)" @update:options="emit('update:options', $event)" />
