@@ -1,6 +1,7 @@
 import type { UiScreenshotFile } from '@histoire/shared'
 import type { CanvasFrames } from '../composables/canvas-settings.js'
 import type { CanvasStore } from '../stores/canvas.js'
+import { isColorSchemeDark } from '../../embed/color-scheme.js'
 import { getBackgroundCapture } from './background.js'
 import { onUiDisconnect, onUiEvent, sendUiEvent } from './ui-channel.js'
 
@@ -56,7 +57,7 @@ export function captureFrameScreenshot(frame: CanvasFrame, canvas: CanvasStore, 
     }, CAPTURE_TIMEOUT)
     options.signal?.addEventListener('abort', aborted, { once: true })
     try {
-      const accepted = sendUiEvent('histoire:ui:screenshot', { requestId, targets: [{ storyId: frame.storyId, variantId: frame.variantId }], viewport: { width: Math.round(frame.rect.width), height: Math.round(frame.rect.height) }, scale: 1, format: 'png', background: getBackgroundCapture(background) })
+      const accepted = sendUiEvent('histoire:ui:screenshot', { requestId, targets: [{ storyId: frame.storyId, variantId: frame.variantId }], viewport: { width: Math.round(frame.rect.width), height: Math.round(frame.rect.height) }, scale: 1, format: 'png', colorScheme: isColorSchemeDark(settings.colorScheme, window) ? 'dark' : 'light', background: getBackgroundCapture(background) })
       if (!accepted) throw new Error('unavailable')
       options.onRequest?.(requestId)
     }

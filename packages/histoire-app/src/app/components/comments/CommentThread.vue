@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { UiAiThread, UiCommentAgent } from '@histoire/shared'
 import type { AiThreadReplyExtra } from '../../stores/ai-threads.js'
+import type { PromptCapture } from './prompt/actions.js'
 import { BuiltinIcon, HstButton } from '@histoire/controls/vue'
 import { computed, ref, watch } from 'vue'
 import { isThreadBusy } from '../../stores/agent-threads.js'
@@ -17,6 +18,8 @@ import { useStickToBottom } from './thread/stick-to-bottom.js'
 import ThreadMessage from './thread/ThreadMessage.vue'
 
 const props = defineProps<{
+  /** Capture the pinned variant for this reply. */
+  capture?: PromptCapture
   /** Scroll wrapper owns elevation in canvas overlays. */
   flat?: boolean
   /** Persisted pinned thread with server-owned statuses. */
@@ -107,7 +110,7 @@ function submit() {
     </div>
     <form class="htw:flex-none htw:max-h-[45dvh] htw:overflow-auto htw:p-2 htw:border-t htw:border-border" @submit.prevent="submit">
       <!-- Keyed by thread so a late upload of the previous thread cannot land in this draft. -->
-      <AgentPrompt :key="thread.id" ref="prompt" :model-value="draft.body" :attachments="draft.attachments" :options="options ?? thread.options" compact label="Reply to comment" :placeholder="busy ? 'Queue a follow-up…' : keptPlanning ? PLAN_FOLLOW_UP_PLACEHOLDER : 'Reply…'" :agents="thread.agentId ? agents : usable" :agent-id="thread.agentId ?? agentId" :agent-locked="Boolean(thread.agentId)" :busy="busy" :queued-replies="thread.queuedReplies" :disabled="disabled" @update:model-value="edit({ body: $event })" @update:attachments="edit({ attachments: $event })" @update:options="chooseOptions" @choose="choose" @send="submit" />
+      <AgentPrompt :key="thread.id" ref="prompt" :capture="capture" :model-value="draft.body" :attachments="draft.attachments" :options="options ?? thread.options" compact label="Reply to comment" :placeholder="busy ? 'Queue a follow-up…' : keptPlanning ? PLAN_FOLLOW_UP_PLACEHOLDER : 'Reply…'" :agents="thread.agentId ? agents : usable" :agent-id="thread.agentId ?? agentId" :agent-locked="Boolean(thread.agentId)" :busy="busy" :queued-replies="thread.queuedReplies" :disabled="disabled" @update:model-value="edit({ body: $event })" @update:attachments="edit({ attachments: $event })" @update:options="chooseOptions" @choose="choose" @send="submit" />
     </form>
   </section>
 </template>

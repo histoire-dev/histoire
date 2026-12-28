@@ -7,7 +7,7 @@ import { captureFrameScreenshot } from '../../util/frame-screenshot.js'
 import { useCaptureDiscoveryPause } from '../panes/tests/capture.js'
 
 /**
- * Canvas draft screenshot (`draft.screenshot`); owns one correlated request on the existing screenshot executor.
+ * Pinned draft and reply screenshots; owns one correlated request on the existing screenshot executor.
  * @param model Threads store holding the canvas draft.
  * @param frames Registered canvas frames.
  * @param canvas Canvas store with frame preferences.
@@ -17,25 +17,38 @@ export function useCommentScreenshot(model: AiThreads, frames: CanvasFrames, can
   useCaptureDiscoveryPause(requestId)
   let controller: AbortController | undefined
   onBeforeUnmount(() => controller?.abort())
+  /** Use the pin's exact frame even when another grid cell is selected. */
+  async function captureVariant(context: { storyId: string, variantId?: string }) {
+    if (!context?.variantId || !model.available.value || requestId.value) return
+    const frame = frames.getFrame(getHistoireTargetKey({ storyId: context.storyId, variantId: context.variantId }))
+    if (!frame) throw new Error('Screenshot unavailable. Retry capture.')
+    controller = new AbortController()
+    requestId.value = 'pending'
+    try {
+      const file = await captureFrameScreenshot(frame, canvas, { signal: controller.signal, onRequest: id => requestId.value = id })
+      return file.path
+    }
+    finally { requestId.value = '' }
+  }
+
   return { requestId,
-    /** Capture the draft's exact currently mounted viewport and preview preferences. */
+    /** The reply prompt copies the generated screenshot into its own attachments. */
+    async captureReply() {
+      const thread = model.selectedThread.value
+      if (thread?.anchor && thread.context) return captureVariant(thread.context)
+    },
+    /** Only update the draft that requested the screenshot. */
     async capture() {
       const draft = model.draft.value
-      if (!draft?.context?.variantId || !model.available.value || requestId.value) return
-      const frame = frames.getFrame(getHistoireTargetKey({ storyId: draft.context.storyId, variantId: draft.context.variantId }))
-      if (!frame) return
-      controller = new AbortController()
-      requestId.value = 'pending'
+      if (!draft?.context) return
       try {
-        const file = await captureFrameScreenshot(frame, canvas, { signal: controller.signal, onRequest: id => requestId.value = id })
-        // A draft replaced meanwhile keeps its own screenshot.
+        const screenshot = await captureVariant(draft.context)
         const current = model.draft.value
-        if (current?.id === draft.id) model.draft.value = { ...current, screenshot: file.path }
+        if (screenshot && current?.id === draft.id) model.draft.value = { ...current, screenshot }
       }
       catch (error) {
-        if (!controller.signal.aborted) model.error.value = error instanceof Error ? error.message : 'Screenshot unavailable. Retry capture.'
+        if (!controller?.signal.aborted) model.error.value = error instanceof Error ? error.message : 'Screenshot unavailable. Retry capture.'
       }
-      finally { requestId.value = '' }
     },
     /** Detach the draft's screenshot; the stored file stays in the screenshots folder. */
     remove() {

@@ -46,6 +46,7 @@ export const uiScreenshotSchema = z.strictObject({
   viewport: z.strictObject({ width: z.number().int().min(CAPTURE_LIMITS.minWidth).max(CAPTURE_LIMITS.width), height: z.number().int().min(CAPTURE_LIMITS.minHeight).max(CAPTURE_LIMITS.height) }),
   scale: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   format: z.enum(['png', 'webp']),
+  colorScheme: z.enum(['light', 'dark']).optional(),
   background: z.string().min(1).max(256),
 })
 /** Exact operation cancellation request. */

@@ -79,6 +79,8 @@ export interface UiScreenshotRequest {
   scale: 1 | 2 | 3
   /** Output encoding. */
   format: 'png' | 'webp'
+  /** Effective canvas theme at capture time, including the browser preference for auto. */
+  colorScheme?: 'light' | 'dark'
   /** Configured background, transparent, or checkerboard. */
   background: string
 }

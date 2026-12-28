@@ -73,7 +73,7 @@ export function resolveUiScreenshotTarget(ctx: Context, server: ViteDevServer, i
       height: request.viewport.height,
       deviceScaleFactor: request.scale,
       globals: ctx.config.preview?.globals ?? {},
-      colorScheme: ctx.config.theme.defaultColorScheme === 'auto' ? undefined : ctx.config.theme.defaultColorScheme,
+      colorScheme: request.colorScheme ?? (ctx.config.theme.defaultColorScheme === 'auto' ? undefined : ctx.config.theme.defaultColorScheme),
       textDirection: 'ltr' as const,
       backgroundColor: checkerboard ? 'transparent' : request.background,
       isActive,

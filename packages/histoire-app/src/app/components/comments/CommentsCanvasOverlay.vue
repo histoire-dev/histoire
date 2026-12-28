@@ -163,7 +163,7 @@ onBeforeUnmount(() => {
       <!-- Scroll wrapper owns elevation so clipping cannot cut off the shadow. -->
       <div class="htw:min-h-0 htw:overflow-auto htw:rounded-panel htw:shadow-panel">
         <CommentComposer v-if="model.draft.value" flat :draft="model.draft.value" :title="title(model.draft.value)" :agents="agents" :capturing="Boolean(capture.requestId.value) || model.pending.value" @send="model.sendDraft" @attach="capture.capture" @close="model.dismiss" @setup-agent="emit('setupAgent')" @remove-screenshot="capture.remove" />
-        <CommentThread v-else-if="selected" flat :thread="selected" :title="title(selected)" :agents="agents" :disabled="!model.available.value" @reply="model.reply" @resolve="model.archive(selected!.id, $event)" @remove="model.remove(selected!.id)" @close="model.dismiss" />
+        <CommentThread v-else-if="selected" flat :capture="capture.captureReply" :thread="selected" :title="title(selected)" :agents="agents" :disabled="!model.available.value" @reply="model.reply" @resolve="model.archive(selected!.id, $event)" @remove="model.remove(selected!.id)" @close="model.dismiss" />
       </div>
       <Transition
         enter-active-class="htw:[transition:opacity_180ms_ease-out,transform_180ms_cubic-bezier(0.16,1,0.3,1)] htw:motion-reduce:transition-none"
