@@ -13,7 +13,7 @@ const props = defineProps<{
 /** Glyph per phase family. */
 const phaseIcons: Record<ActivityPhase['kind'], string> = { explore: 'search', edit: 'edit', run: 'terminal', other: 'settings' }
 /** Glyph per ACP tool kind. */
-const stepIcons: Record<UiAgentStep['kind'], string> = { read: 'document', search: 'search', think: 'light', fetch: 'link', edit: 'edit', delete: 'trash-can', move: 'move', execute: 'terminal', other: 'settings' }
+const stepIcons: Record<UiAgentStep['kind'], string> = { read: 'document', search: 'search', think: 'light', compaction: 'settings', fetch: 'link', edit: 'edit', delete: 'trash-can', move: 'move', execute: 'terminal', other: 'settings' }
 /** User toggle; `undefined` follows the default (open while running or failed). */
 const toggled = ref<boolean>()
 const open = computed(() => props.phase.status === 'running' || (toggled.value ?? props.phase.status === 'failed'))

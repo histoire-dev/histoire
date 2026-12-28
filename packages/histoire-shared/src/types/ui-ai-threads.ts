@@ -66,6 +66,8 @@ export interface UiAiThreadsSnapshot {
   total: number
   /** Threads within this bounded part. */
   threads: UiAiThread[]
+  /** Serialized array fragment when history spans multiple channel frames. */
+  fragment?: string
   /** Deliberate recoverable server/storage failure. */
   error?: string
   /** Request owning this private failure publication, when applicable. */

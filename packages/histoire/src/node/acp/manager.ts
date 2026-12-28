@@ -1,7 +1,6 @@
 import type { UiAgentSettings, UiAgentsSnapshot } from '@histoire/shared'
 import type { AgentRecord } from './record.js'
 import type { AcpManagerOptions, AcpPromptRequest, AcpPromptResult, AcpUpdate, AcpUserData } from './types.js'
-import { Buffer } from 'node:buffer'
 import { methods } from '@agentclientprotocol/sdk'
 import { createAgentBrokers } from './brokers.js'
 import { createAgentCommands } from './commands-cache.js'
@@ -224,7 +223,7 @@ export function createAcpManager(options: AcpManagerOptions) {
     async prompt(request: AcpPromptRequest): Promise<AcpPromptResult> {
       await ready
       controls.assertAdmission()
-      if (!request.threadId || !request.text || Buffer.byteLength(request.text) > 48 * 1024) throw new Error('Invalid agent prompt')
+      if (!request.threadId || !request.text) throw new Error('Invalid agent prompt')
       const id = request.agentId ?? settings.presets.find(preset => preset.default)?.id ?? settings.presets[0]?.id
       if (!id) throw new Error('No agent configured')
       const captured = generation

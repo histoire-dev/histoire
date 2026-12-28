@@ -47,7 +47,7 @@ export function routeAgentNotification(agentId: string, record: AgentRecord, not
   if (update.sessionUpdate === 'agent_message_chunk' && update.content.type === 'text') {
     const text = active.output.push(update.content.text)
     if (!text) return
-    active.text = `${active.text}${text}`.slice(-256_000)
+    active.text += text
     emitReplyChunks(agentId, active.request, text, routing.emit)
   }
 }

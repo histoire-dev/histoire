@@ -139,7 +139,7 @@ export interface UiAgentStep {
   /** ACP tool call identity (or synthetic id for thinking spans). */
   id: string
   /** ACP tool category. */
-  kind: 'read' | 'edit' | 'delete' | 'move' | 'search' | 'execute' | 'think' | 'fetch' | 'other'
+  kind: 'read' | 'edit' | 'delete' | 'move' | 'search' | 'execute' | 'think' | 'fetch' | 'compaction' | 'other'
   /** Bounded redacted human-readable title reported by the agent. */
   title: string
   /** ACP tool call lifecycle. */

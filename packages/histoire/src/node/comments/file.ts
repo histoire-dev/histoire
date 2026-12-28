@@ -1,10 +1,8 @@
 import type { UiAgentThreadBase, UiAiThread } from '@histoire/shared'
-import { Buffer } from 'node:buffer'
 import { randomUUID } from 'node:crypto'
 import { lstat, mkdir, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises'
 import path from 'pathe'
 import { aiThreadsCodec } from '../ai-threads/validate.js'
-import { COMMENT_FILE_BYTE_LIMIT } from './limits.js'
 
 /** Serialization of one kind of persisted agent conversation (comments, AI threads). */
 export interface ThreadFileCodec<T extends UiAgentThreadBase> {
@@ -50,30 +48,23 @@ async function checkedFile(root: string, file: string, create: boolean, label: s
   return current
 }
 
-/** Read only bounded versioned JSON; missing directories remain uncreated. */
+/** Read versioned JSON; missing directories remain uncreated. */
 export async function readCommentsFile<T extends UiAgentThreadBase = UiAiThread>(root: string, file: string, codec = defaultCodec<T>()): Promise<T[]> {
   const checked = await checkedFile(root, file, false, codec.label)
   if (!checked) return []
-  if ((await lstat(checked)).size > COMMENT_FILE_BYTE_LIMIT) throw new Error(`${codec.label} file exceeds 2 MB`)
   const data = JSON.parse(await readFile(checked, 'utf8'))
   if (data?.version !== 1 || !Array.isArray(data[codec.key])) throw new Error(`Invalid ${codec.label.toLowerCase()} file; original file preserved`)
   return data[codec.key].map(codec.validate)
 }
 
-/** Use one serializer for persisted writes and admission calculations. */
+/** Validate records before replacing the project file. */
 function commentsFileContent<T extends UiAgentThreadBase>(comments: readonly T[], codec: ThreadFileCodec<T>): string {
   return `${JSON.stringify({ version: 1, [codec.key]: comments.map(codec.validate) }, null, 2)}\n`
-}
-
-/** Report exact on-disk UTF-8 bytes, including pretty-printing and final newline. */
-export function commentsFileBytes<T extends UiAgentThreadBase = UiAiThread>(comments: readonly T[], codec = defaultCodec<T>()): number {
-  return Buffer.byteLength(commentsFileContent(comments, codec))
 }
 
 /** Rename a private sibling after successful serialization, preserving original on failure. */
 export async function writeCommentsFile<T extends UiAgentThreadBase = UiAiThread>(root: string, file: string, comments: readonly T[], codec = defaultCodec<T>()): Promise<void> {
   const content = commentsFileContent(comments, codec)
-  if (Buffer.byteLength(content) > COMMENT_FILE_BYTE_LIMIT) throw new Error(`${codec.label} file exceeds 2 MB`)
   const checked = (await checkedFile(root, file, true, codec.label))!
   const temporary = `${checked}.${randomUUID()}.tmp`
   try {

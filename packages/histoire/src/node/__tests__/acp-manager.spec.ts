@@ -26,6 +26,26 @@ describe('aCP agent manager', () => {
     expect(manager.snapshot().agents[0].logs).toEqual([])
   })
 
+  it('advertises compaction and shows its progress without exposing the summary', async () => {
+    const { manager } = await fakeManager('compaction')
+    const titles: string[] = []
+    manager.onUpdate((event) => {
+      if (event.type === 'activity') titles.push(event.value.step.title)
+    })
+    const result = await manager.prompt({ threadId: 'one', text: 'Continue' })
+    expect(titles).toEqual(['Compacting context', 'Context compacted'])
+    expect(result.text).toBe('Done')
+    expect(result.steps).toEqual([{ id: expect.any(String), kind: 'compaction', title: 'Context compacted', status: 'completed' }])
+  })
+
+  it('sends only the new request to a session that already owns its context', async () => {
+    const { manager } = await fakeManager('context')
+    await manager.prompt({ threadId: 'one', text: 'Earlier request' })
+    const result = await manager.prompt({ threadId: 'one', text: 'Earlier request'.repeat(4096), followUp: 'Only this' })
+    expect(result.text).toContain('Only this')
+    expect(result.text).not.toContain('Earlier request')
+  })
+
   it('handshakes, streams replies, reuses thread sessions, and isolates distinct threads', async () => {
     const { manager } = await fakeManager()
     const updates: string[] = []

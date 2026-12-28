@@ -27,6 +27,8 @@ export interface AcpPromptRequest {
   threadId: string
   /** User-authored request. */
   text: string
+  /** Latest user input when the agent already owns this conversation. */
+  followUp?: string
   /** Scoped comment context. */
   context?: AcpPromptContext
   /** Text is a slash command sent ahead of the context. */

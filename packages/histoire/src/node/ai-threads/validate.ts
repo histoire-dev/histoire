@@ -1,7 +1,5 @@
 import type { UiAiThread, UiAiThreadContext, UiAiThreadDraft } from '@histoire/shared'
 import type { ThreadFileCodec } from '../comments/file.js'
-import { Buffer } from 'node:buffer'
-import { COMMENT_BYTE_LIMIT, COMMENT_MESSAGE_LIMIT } from '../comments/limits.js'
 import { commentId, validateCommentAnchor, validateCommentAttachments, validateCommentMessage, validateCommentOptions, validateCommentProps, validateCommentScreenshot } from '../comments/validate.js'
 
 /** Server-side draft: client fields plus the derived title. */
@@ -77,10 +75,9 @@ export function validateAiThreadDraft(value: unknown): AiThreadDraftInput {
 export function validateAiThread(value: unknown): UiAiThread {
   const draft = validateAiThreadDraft(value)
   const input = value as Record<string, any>
-  if (!['draft', 'sent', 'working', 'replied', 'resolved'].includes(input.status) || !Array.isArray(input.thread) || input.thread.length > COMMENT_MESSAGE_LIMIT || !Number.isFinite(Date.parse(input.createdAt)) || !Number.isFinite(Date.parse(input.updatedAt))) throw new Error('Invalid persisted AI thread')
+  if (!['draft', 'sent', 'working', 'replied', 'resolved'].includes(input.status) || !Array.isArray(input.thread) || !Number.isFinite(Date.parse(input.createdAt)) || !Number.isFinite(Date.parse(input.updatedAt))) throw new Error('Invalid persisted AI thread')
   const options = validateCommentOptions(input.options)
   const thread: UiAiThread = { ...draft, status: input.status, thread: input.thread.map(validateCommentMessage), createdAt: input.createdAt, updatedAt: input.updatedAt, ...(input.agentId === undefined ? {} : { agentId: text(input.agentId, 128, 'agent') }), ...(options ? { options } : {}) }
-  if (Buffer.byteLength(JSON.stringify(thread)) > COMMENT_BYTE_LIMIT) throw new Error('AI thread exceeds 48 KB')
   return thread
 }
 

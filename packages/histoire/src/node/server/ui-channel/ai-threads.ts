@@ -13,10 +13,9 @@ import { aiThreadContext, aiThreadPrompt, commentAgentContext, commentPrompt } f
 import { aiThreadsCodec, THREADS_FILE, validateAiThreadDraft } from '../../ai-threads/validate.js'
 import { sweepAttachments } from '../../comments/attachments-sweep.js'
 import { attachmentExists } from '../../comments/attachments.js'
-import { CommentCapacityError, CommentReplyStorageError } from '../../comments/capacity.js'
+import { CommentReplyStorageError } from '../../comments/capacity.js'
 import { createProjectFileIndex } from '../../comments/files-search.js'
-import { COMMENT_MESSAGE_LIMIT } from '../../comments/limits.js'
-import { commentPromptFiles, isCommentCommand } from '../../comments/prompt.js'
+import { commentPromptFiles, isCommentCommand, latestUserBody } from '../../comments/prompt.js'
 import { createCommentsStore } from '../../comments/store.js'
 import { commentId, validateCommentAttachments, validateCommentOptions } from '../../comments/validate.js'
 import { assertThreadTarget, threadStoryFile } from './ai-threads-target.js'
@@ -25,7 +24,7 @@ import { registerCommentsHttp } from './comments-http.js'
 /** Narrow ACP bridge; the ACP manager satisfies it. */
 export interface AiThreadsAgentBridge {
   /** Start/reuse one configured agent session for one thread. */
-  prompt: (input: { agentId: string, threadId: string, text: string, context?: AcpPromptContext, command?: boolean, files?: PromptFile[], options?: UiAiThread['options'] }) => Promise<CommentAgentReply>
+  prompt: (input: { agentId: string, threadId: string, text: string, followUp?: string, context?: AcpPromptContext, command?: boolean, files?: PromptFile[], options?: UiAiThread['options'] }) => Promise<CommentAgentReply>
   /** Cancel this thread conversation during dev generation cleanup. */
   cancel: (threadId: string) => void | Promise<void>
   /** Slash command names the agent announced; without it nothing counts as a command. */
@@ -41,14 +40,20 @@ export interface AiThreadsAgentBridge {
  * @param pinsEnabled Canvas pins availability; follows `enabled` by default.
  */
 export function aiThreadsSnapshotParts(threads: UiAiThread[], enabled: boolean, error?: string, requestId?: string, pinsEnabled = enabled): UiAiThreadsSnapshot[] {
-  const parts: UiAiThread[][] = [[]]
-  for (const thread of threads) {
-    const current = parts[parts.length - 1]
-    if (current.length && Buffer.byteLength(JSON.stringify([...current, thread])) > 56 * 1024) parts.push([thread])
-    else current.push(thread)
-  }
-  const revision = randomUUID()
-  return parts.map((threads, part) => ({ enabled, pinsEnabled, threads, revision, part, total: parts.length, error, requestId }))
+  const meta = { enabled, pinsEnabled, revision: randomUUID(), error, requestId }
+  const json = JSON.stringify(threads)
+  if (Buffer.byteLength(json) <= 56 * 1024) return [{ ...meta, threads, part: 0, total: 1 }]
+  // JSON already escapes control characters. Each UTF-16 unit needs at most
+  // three UTF-8 bytes, except a lone surrogate at either end of a fragment.
+  const size = 16 * 1024
+  const total = Math.ceil(json.length / size)
+  return Array.from({ length: total }, (_, part) => ({
+    ...meta,
+    threads: [],
+    part,
+    total,
+    fragment: json.slice(part * size, (part + 1) * size),
+  }))
 }
 
 /**
@@ -86,8 +91,6 @@ export function registerAiThreadsChannel(ctx: Context, channel: UiChannelServer,
     const current = turns.get(id)
     const lane = current ?? { tail: Promise.resolve(), waiting: 0 }
     if (current) {
-      // Each queued round trip consumes a user and an agent history slot.
-      if (lane.waiting >= COMMENT_MESSAGE_LIMIT / 2) throw new CommentCapacityError()
       lane.waiting++
       if (latest.some(thread => thread.id === id)) send(latest)
     }
@@ -138,7 +141,7 @@ export function registerAiThreadsChannel(ctx: Context, channel: UiChannelServer,
   }
   /** Controlled failure labels avoid publishing filesystem or agent error internals. */
   async function failed(client: UiChannelClient, error?: unknown, requestId?: string) {
-    const notice = error instanceof CommentCapacityError || error instanceof CommentReplyStorageError ? error.message : 'AI thread action failed. Reload and retry.'
+    const notice = error instanceof CommentReplyStorageError ? error.message : 'AI thread action failed. Reload and retry.'
     send(await store.list().catch(() => []), client, notice, requestId)
   }
   /** Feature errors are handled before the channel's generic envelope guard. */
@@ -173,7 +176,7 @@ export function registerAiThreadsChannel(ctx: Context, channel: UiChannelServer,
       running.add(thread.id)
       try {
         await working()
-        return await agents.prompt({ agentId, threadId: thread.id, ...request, command: isCommentCommand(thread, commands), files: await promptFiles(thread), options: thread.options })
+        return await agents.prompt({ agentId, threadId: thread.id, ...request, followUp: latestUserBody(thread), command: isCommentCommand(thread, commands), files: await promptFiles(thread), options: thread.options })
       }
       finally { running.delete(thread.id) }
     }, options)

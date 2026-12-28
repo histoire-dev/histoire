@@ -30,7 +30,7 @@ export function connectAgentClient(process: ReturnType<typeof launchAgentProcess
     const result = await connection.agent.request(methods.agent.initialize, {
       protocolVersion: PROTOCOL_VERSION,
       clientInfo: { name: 'histoire', version: '1.0.0' },
-      clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false, elicitation: { form: {}, url: {} } },
+      clientCapabilities: { session: { compaction: {} }, fs: { readTextFile: false, writeTextFile: false }, terminal: false, elicitation: { form: {}, url: {} } },
     })
     if (result.protocolVersion !== PROTOCOL_VERSION) throw new Error(`ACP protocol version mismatch: expected ${PROTOCOL_VERSION}, received ${result.protocolVersion}`)
     return result

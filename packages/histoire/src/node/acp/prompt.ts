@@ -108,7 +108,7 @@ export async function promptAgent(record: AgentRecord, request: AcpPromptRequest
     try {
       const context = buildPromptContext(request.context, options.settings.context, options.mcpEndpoint)
       const image = Boolean((await runtime.ready).agentCapabilities?.promptCapabilities?.image)
-      const prompt = await buildPromptBlocks({ root: options.root, text: request.text, context, command: request.command, files: promptFiles(request, options.settings, reused), image })
+      const prompt = await buildPromptBlocks({ root: options.root, text: reused ? request.followUp ?? request.text : request.text, context, command: request.command, files: promptFiles(request, options.settings, reused), image })
       const result = await runtime.connection.agent.request(methods.agent.session.prompt, { sessionId, prompt })
       if (!options.isOwned()) throw new Error('Agent runtime closed')
       // Only a cancel Histoire requested fails the reply; agents also stop a turn on

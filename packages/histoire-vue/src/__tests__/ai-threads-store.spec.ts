@@ -110,6 +110,18 @@ describe('aI threads snapshots', () => {
     }
   })
 
+  it('joins fragmented history before replacing a live conversation', () => {
+    const channel = transport()
+    const model = createAiThreads(channel.port)
+    const thread = commentFixture()
+    const json = JSON.stringify([thread])
+    channel.snapshot({ total: 2, items: [], fragment: json.slice(0, 100) })
+    expect(model.threads.value).toEqual([])
+    channel.snapshot({ part: 1, total: 2, items: [], fragment: json.slice(100) })
+    expect(model.threads.value).toEqual([thread])
+    model.close()
+  })
+
   it('installs bounded snapshots atomically and retires disconnected/closed authority', () => {
     const channel = transport()
     const model = createAiThreads(channel.port)
@@ -137,8 +149,10 @@ describe('aI threads snapshots', () => {
     channel.delta({ agentId: 'active-agent', threadId: thread.id, text: 'Fixing ' })
     channel.delta({ agentId: 'active-agent', threadId: thread.id, text: 'width' })
     expect(model.streaming.value[thread.id]?.text).toBe('Fixing width')
+    const continued = ' more'.repeat(2000)
+    channel.delta({ agentId: 'active-agent', threadId: thread.id, text: continued })
     channel.snapshot({ items: [thread, commentFixture()] })
-    expect(model.streaming.value[thread.id]?.text).toBe('Fixing width')
+    expect(model.streaming.value[thread.id]?.text).toBe(`Fixing width${continued}`)
     channel.snapshot({ items: [{ ...thread, status: 'replied', thread: [{ author: 'agent', agentId: 'active-agent', body: 'Fixed width', at: thread.updatedAt }] }] })
     channel.delta({ agentId: 'active-agent', threadId: thread.id, text: 'Late chunk' })
     expect(model.streaming.value).toEqual({})

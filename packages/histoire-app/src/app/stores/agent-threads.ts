@@ -13,6 +13,8 @@ export interface ThreadsSnapshotPart<T> {
   total: number
   /** Records within this part. */
   items: T[]
+  /** Serialized array fragment when history spans multiple channel frames. */
+  fragment?: string
   /** Deliberate recoverable server/storage failure. */
   error?: string
   /** Request owning this private failure publication. */
@@ -86,15 +88,16 @@ export function createThreadsModel<T extends UiAgentThreadBase, S extends Thread
       if (message) errorTimeout = setTimeout(() => errorMessage.value = '', 5000)
     },
   })
-  let publication: { revision: string, total: number, parts: Map<number, T[]> } | undefined
+  let publication: { revision: string, total: number, parts: Map<number, T[] | string> } | undefined
   /** Install complete snapshots atomically; interleaved older publications are retired. */
   function receive(snapshot: S) {
     if (!active || snapshot.total < 1 || snapshot.part < 0 || snapshot.part >= snapshot.total) return
     if (snapshot.part === 0) publication = { revision: snapshot.revision, total: snapshot.total, parts: new Map() }
     if (!publication || publication.revision !== snapshot.revision || publication.total !== snapshot.total) return
-    publication.parts.set(snapshot.part, snapshot.items)
+    publication.parts.set(snapshot.part, snapshot.fragment ?? snapshot.items)
     if (publication.parts.size !== publication.total) return
-    items.value = Array.from({ length: publication.total }, (_, index) => publication!.parts.get(index) ?? []).flat()
+    const parts = Array.from({ length: publication.total }, (_, index) => publication!.parts.get(index)!)
+    items.value = typeof parts[0] === 'string' ? JSON.parse(parts.join('')) : (parts as T[][]).flat()
     // Final disk snapshots replace transient chunks of threads no longer owned by their agent.
     streaming.value = Object.fromEntries(Object.entries(streaming.value).filter(([id, reply]) => items.value.some(item => item.id === id && item.agentId === reply.agentId && isThreadBusy(item))))
     enabled.value = snapshot.enabled
@@ -114,7 +117,7 @@ export function createThreadsModel<T extends UiAgentThreadBase, S extends Thread
   function receiveReply(reply: UiAgentReply) {
     if (typeof reply.text !== 'string') return
     const entry = live(reply.threadId, reply.agentId)
-    if (entry) streaming.value = { ...streaming.value, [reply.threadId]: { ...entry, text: `${entry.text}${reply.text}`.slice(0, 8192) } }
+    if (entry) streaming.value = { ...streaming.value, [reply.threadId]: { ...entry, text: entry.text + reply.text } }
   }
   /** Upsert one step of a known working thread. */
   function receiveActivity(activity: UiAgentActivity) {

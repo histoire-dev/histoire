@@ -26,6 +26,8 @@ export function createAgentActivity(root: string, sanitize: (text: string) => st
   /** Currently open thinking span, closed by any other update. */
   let thinking: UiAgentStep | undefined
   let thoughts = 0
+  /** Keep opaque provider ids off the UI channel. */
+  const compactions = new Map<string, UiAgentStep>()
 
   /** Ends the open thinking span, returning it when it changed. */
   function closeThinking(): UiAgentStep[] {
@@ -43,6 +45,19 @@ export function createAgentActivity(root: string, sanitize: (text: string) => st
      */
     update(notification: SessionNotification): UiAgentStep[] {
       const update = notification.update
+      if (update.sessionUpdate === 'compaction_update') {
+        // Keep only lifecycle events. Summaries can contain private session data.
+        const previous = compactions.get(update.compactionId)
+        if (!previous && steps.size >= STEP_LIMIT) return []
+        const id = previous?.id ?? `compaction-${compactions.size}`
+        const status = update.status === 'cancelled' ? 'failed' : update.status
+        if (status !== 'in_progress' && status !== 'completed' && status !== 'failed') return []
+        const title = status === 'in_progress' ? 'Compacting context' : status === 'completed' ? 'Context compacted' : update.status === 'cancelled' ? 'Compaction cancelled' : 'Compaction failed'
+        const step: UiAgentStep = { id, kind: 'compaction', title, status }
+        compactions.set(update.compactionId, step)
+        steps.set(id, step)
+        return [...closeThinking(), { ...step }]
+      }
       if (update.sessionUpdate === 'agent_thought_chunk') {
         if (thinking || steps.size >= STEP_LIMIT) return []
         thinking = { id: `think-${thoughts++}`, kind: 'think', title: 'Thinking', status: 'in_progress' }
@@ -88,7 +103,9 @@ export function createAgentActivity(root: string, sanitize: (text: string) => st
     finish(): UiAgentStep[] {
       closeThinking()
       for (const step of steps.values()) {
-        if (step.status === 'pending' || step.status === 'in_progress') step.status = 'completed'
+        if (step.status !== 'pending' && step.status !== 'in_progress') continue
+        step.status = 'completed'
+        if (step.kind === 'compaction') step.title = 'Context compaction'
       }
       return [...steps.values()].map(step => ({ ...step }))
     },

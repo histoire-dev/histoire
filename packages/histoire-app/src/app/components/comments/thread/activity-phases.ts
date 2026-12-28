@@ -87,7 +87,7 @@ export function groupActivityPhases(steps: readonly UiAgentStep[]): ActivityPhas
   for (const step of steps) {
     const kind = phaseKind(step.kind)
     const last = groups.at(-1)
-    if (last?.kind === kind) last.steps.push(step)
+    if (last?.kind === kind && step.kind !== 'compaction' && last.steps[0].kind !== 'compaction') last.steps.push(step)
     else groups.push({ kind, steps: [step] })
   }
   return groups.map(({ kind, steps }) => {

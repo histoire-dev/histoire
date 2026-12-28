@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { saveAttachment } from '../comments/attachments.js'
 import { writeCommentsFile } from '../comments/file.js'
@@ -107,13 +108,21 @@ describe('pinned threads (canvas comments)', () => {
     expect(prompt.mock.calls[1][0]).toMatchObject({ command: false, text: expect.stringContaining('User comment:\n/api returns 500') })
   })
 
-  it('reports explicit capacity with its request before dispatch, keeping the conversation', async () => {
-    const comment = commentFixture({ status: 'replied', thread: commentMessages(64, 'Completed', 'agent') })
-    const { fixture, prompt, store } = await aiThreadsChannelFixture({ before: root => writeCommentsFile(root, '.histoire/threads.json', [comment]) })
-    await fixture.request('histoire:ui:ai-thread-create', { draft: { ...commentDraft(comment.body), id: comment.id }, agentId: 'agent', requestId: REQUEST_ID })
-    expect(prompt).not.toHaveBeenCalled()
-    expect(fixture.client.send).toHaveBeenLastCalledWith('histoire:ui:ai-threads-snapshot', expect.objectContaining({ error: 'Comment reply capacity reached. Start a new thread to continue; existing history is preserved.', requestId: REQUEST_ID }))
-    expect((await store.list())[0].thread).toHaveLength(64)
+  it('delivers long threads intact across bounded channel frames', async () => {
+    const history = commentMessages(70, '界'.repeat(400))
+    const comment = commentFixture({ agentId: 'agent', status: 'replied', thread: history })
+    const { fixture, prompt, store, errors } = await aiThreadsChannelFixture({ before: root => writeCommentsFile(root, '.histoire/threads.json', [comment]) })
+    await fixture.request('histoire:ui:ai-thread-reply', { id: comment.id, body: 'One more' })
+    expect(errors()).toEqual([])
+    expect(prompt.mock.calls[0][0]).toMatchObject({ followUp: 'One more' })
+    const parts = fixture.ws.send.mock.calls.map(call => call[1])
+    const final = parts.filter(part => part.revision === parts.at(-1).revision)
+    expect(final.length).toBeGreaterThan(1)
+    for (const part of final) expect(Buffer.byteLength(JSON.stringify(part))).toBeLessThan(65536)
+    const [saved] = await store.list()
+    expect(saved.thread).toHaveLength(72)
+    expect(saved.thread.at(-1)?.body).toBe('Done')
+    expect(JSON.parse(final.map(part => part.fragment).join(''))).toEqual([saved])
   })
 
   it('reopens archived threads on reply and sends unsent ones to the chosen agent', async () => {

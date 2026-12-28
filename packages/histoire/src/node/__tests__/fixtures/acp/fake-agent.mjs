@@ -155,6 +155,13 @@ lines.on('line', (line) => {
         update(message.params.sessionId, `before ${token.slice(0, 5)}`)
         update(message.params.sessionId, `${token.slice(5)} after`)
       }
+      else if (scenario === 'compaction' && clientCapabilities.session?.compaction) {
+        for (const status of ['in_progress', 'completed']) {
+          const update = { sessionUpdate: 'compaction_update', compactionId: 'one', status, summary: [{ type: 'text', text: 'private' }] }
+          send({ method: 'session/update', params: { sessionId: message.params.sessionId, update } })
+        }
+        update(message.params.sessionId, 'Done')
+      }
       else if (scenario === 'context') {
         update(message.params.sessionId, message.params.prompt[0].text)
       }

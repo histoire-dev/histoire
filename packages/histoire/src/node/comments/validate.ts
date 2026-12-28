@@ -72,7 +72,7 @@ export function validateCommentScreenshot(value: unknown): string | undefined {
 }
 
 /** Persisted agent step kinds and statuses mirror ACP tool calls. */
-const STEP_KINDS = ['read', 'edit', 'delete', 'move', 'search', 'execute', 'think', 'fetch', 'other']
+const STEP_KINDS = ['read', 'edit', 'delete', 'move', 'search', 'execute', 'think', 'fetch', 'compaction', 'other']
 const STEP_STATUSES = ['pending', 'in_progress', 'completed', 'failed']
 
 /** Optional non-negative line count. */
@@ -134,5 +134,5 @@ export function validateCommentMessage(value: unknown): UiCommentMessage {
           return { file: change.file, added: change.added, removed: change.removed }
         })
       : (() => { throw new Error('Invalid comment changes') })()
-  return { author: input.author, body: text(input.body, 8192, 'reply'), at: input.at, agentId: input.agentId === undefined ? undefined : text(input.agentId, 128, 'agent'), changes, ...(input.failed === true && input.author === 'agent' ? { failed: true } : {}), ...(input.author === 'agent' && input.steps !== undefined ? { steps: validateCommentSteps(input.steps) } : {}), ...(input.author === 'agent' && input.plan !== undefined ? { plan: validateCommentPlan(input.plan) } : {}), ...(input.author === 'agent' && input.decisions !== undefined ? { decisions: validateCommentDecisions(input.decisions) } : {}), ...(input.author === 'user' && input.attachments !== undefined ? { attachments: validateCommentAttachments(input.attachments) } : {}) }
+  return { author: input.author, body: text(input.body, input.author === 'agent' ? Infinity : 8192, 'reply'), at: input.at, agentId: input.agentId === undefined ? undefined : text(input.agentId, 128, 'agent'), changes, ...(input.failed === true && input.author === 'agent' ? { failed: true } : {}), ...(input.author === 'agent' && input.steps !== undefined ? { steps: validateCommentSteps(input.steps) } : {}), ...(input.author === 'agent' && input.plan !== undefined ? { plan: validateCommentPlan(input.plan) } : {}), ...(input.author === 'agent' && input.decisions !== undefined ? { decisions: validateCommentDecisions(input.decisions) } : {}), ...(input.author === 'user' && input.attachments !== undefined ? { attachments: validateCommentAttachments(input.attachments) } : {}) }
 }
