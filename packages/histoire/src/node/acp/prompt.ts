@@ -66,11 +66,9 @@ export async function promptAgent(record: AgentRecord, request: AcpPromptRequest
   let sessionId = record.sessions.get(request.threadId)?.sessionId
   const reused = Boolean(sessionId)
   try {
-    if (!sessionId || request.options) {
+    if (!sessionId) {
       record.status.state = 'starting'
       options.changed()
-    }
-    if (!sessionId) {
       const preset = options.settings.presets.find(item => item.id === record.status.id)
       const endpoint = options.settings.context.exposeMcp ? safeMcpEndpoint(options.mcpEndpoint) : undefined
       const initialized = await runtime.ready
@@ -95,11 +93,13 @@ export async function promptAgent(record: AgentRecord, request: AcpPromptRequest
     else if (request.options) {
       // Choices changed mid-conversation apply to the existing session before this turn.
       const session = record.sessions.get(request.threadId)!
-      const configured = await applySessionConfig(runtime, sessionId, request.options, session.configOptions ?? [], options.isOwned)
+      const configured = await applySessionConfig(runtime, sessionId, request.options, session.configOptions ?? [], options.isOwned, () => {
+        record.status.state = 'starting'
+        options.changed()
+      })
       record.sessions.set(request.threadId, { ...session, configOptions: configured.options })
       // Rejected choices stay visible, as for a new session.
       record.status.warning = configured.warning
-      options.changed()
     }
     if (!options.isOwned()) throw new Error('Agent runtime closed')
     record.active = { request, sessionId, text: '', output: createAgentOutputFilter(options.environment), changes: createAgentFileChanges(options.root, options.sanitize), activity: createAgentActivity(options.root, options.sanitize) }

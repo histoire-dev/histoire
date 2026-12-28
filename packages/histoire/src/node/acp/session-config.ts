@@ -30,7 +30,7 @@ const FIELDS = [['model', 'model'], ['effort', 'thought_level'], ['mode', 'mode'
 export type SessionConfigValues = Partial<Record<typeof FIELDS[number][0], string>>
 
 /** Apply model first so dependent effort choices come from accepted model response; unchanged values send nothing. */
-export async function applySessionConfig(runtime: ReturnType<typeof createAgentRuntime>, sessionId: string, values: SessionConfigValues, initial: SessionConfigOption[], isOwned: () => boolean) {
+export async function applySessionConfig(runtime: ReturnType<typeof createAgentRuntime>, sessionId: string, values: SessionConfigValues, initial: SessionConfigOption[], isOwned: () => boolean, onStart?: () => void) {
   let options = initial
   const warnings: string[] = []
   for (const [field, category] of FIELDS) {
@@ -42,6 +42,9 @@ export async function applySessionConfig(runtime: ReturnType<typeof createAgentR
       continue
     }
     if (option.currentValue === value) continue
+    // Announce setup once, only when an option actually goes over the wire.
+    onStart?.()
+    onStart = undefined
     try {
       const response = await runtime.connection.agent.request<SetSessionConfigOptionResponse>(methods.agent.session.setConfigOption, { sessionId, configId: option.id, value })
       if (!isOwned()) throw new Error('Agent runtime closed')

@@ -42,8 +42,19 @@ describe('agent model and effort defaults', () => {
   it('applies per-comment session choices and publishes advertised commands', async () => {
     const { root, manager } = await fakeManager('config-options')
     await manager.ready
+    const states: string[] = []
+    manager.onUpdate((event) => {
+      if (event.type === 'snapshot') states.push(event.value.agents[0].state)
+    })
     expect((await manager.prompt({ threadId: 'one', text: 'Hello', options: { model: 'large', effort: 'deep' } })).text).toBe('model=large effort=deep')
+    expect(states).toContain('starting')
+    states.length = 0
+    expect((await manager.prompt({ threadId: 'one', text: 'Continue', options: { model: 'large', effort: 'deep' } })).text).toBe('model=large effort=deep')
+    expect(states).not.toContain('starting')
+    expect(states).toContain('connected')
+    states.length = 0
     expect((await manager.prompt({ threadId: 'one', text: 'Again', options: { model: 'large', effort: 'quick' } })).text).toBe('model=large effort=quick')
+    expect(states).toContain('starting')
     expect(manager.snapshot().agents[0].commands).toEqual([{ name: 'review', description: 'Review changes', hint: 'files' }])
     expect(manager.commandNames('fake')).toEqual(['review'])
     expect(manager.commandNames('unknown')).toEqual([])
