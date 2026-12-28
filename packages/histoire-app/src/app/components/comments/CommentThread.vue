@@ -61,7 +61,7 @@ function agent(id?: string): { name: string, icon?: string } {
 /** Each message belongs to exact saved thread; form submission cannot duplicate work. */
 function submit() {
   const { body, attachments } = draft.value
-  if (!body.trim() || busy.value || props.disabled) return
+  if (!body.trim() || props.disabled) return
   const destination = props.thread.agentId ? undefined : agentId.value || undefined
   emit('reply', props.thread.id, body, { ...destination ? { agentId: destination } : {}, ...attachments.length ? { attachments } : {}, ...options.value ? { options: options.value } : {} })
   sent()
@@ -80,7 +80,7 @@ function submit() {
         </HstButton>
       </template>
     </CommentContext>
-    <div ref="scroller" class="htw:min-h-0 htw:[max-height:min(55dvh,_440px)] htw:overflow-auto htw:overscroll-contain htw:p-3">
+    <div ref="scroller" class="htw:[overflow-anchor:none] htw:min-h-0 htw:[max-height:min(55dvh,_440px)] htw:overflow-auto htw:overscroll-contain htw:p-3">
       <div ref="log">
         <ThreadMessage author="user" name="You" :at="thread.createdAt" :body="thread.body" :attachments="thread.attachments" />
         <ThreadMessage
@@ -107,7 +107,7 @@ function submit() {
     </div>
     <form class="htw:flex-none htw:max-h-[45dvh] htw:overflow-auto htw:p-2 htw:border-t htw:border-border" @submit.prevent="submit">
       <!-- Keyed by thread so a late upload of the previous thread cannot land in this draft. -->
-      <AgentPrompt :key="thread.id" ref="prompt" :model-value="draft.body" :attachments="draft.attachments" :options="options ?? thread.options" compact label="Reply to comment" :placeholder="busy ? 'Agent is working…' : keptPlanning ? PLAN_FOLLOW_UP_PLACEHOLDER : 'Reply…'" :agents="thread.agentId ? agents : usable" :agent-id="thread.agentId ?? agentId" :agent-locked="Boolean(thread.agentId)" :busy="busy" :disabled="disabled" @update:model-value="edit({ body: $event })" @update:attachments="edit({ attachments: $event })" @update:options="chooseOptions" @choose="choose" @send="submit" />
+      <AgentPrompt :key="thread.id" ref="prompt" :model-value="draft.body" :attachments="draft.attachments" :options="options ?? thread.options" compact label="Reply to comment" :placeholder="busy ? 'Queue a follow-up…' : keptPlanning ? PLAN_FOLLOW_UP_PLACEHOLDER : 'Reply…'" :agents="thread.agentId ? agents : usable" :agent-id="thread.agentId ?? agentId" :agent-locked="Boolean(thread.agentId)" :busy="busy" :queued-replies="thread.queuedReplies" :disabled="disabled" @update:model-value="edit({ body: $event })" @update:attachments="edit({ attachments: $event })" @update:options="chooseOptions" @choose="choose" @send="submit" />
     </form>
   </section>
 </template>

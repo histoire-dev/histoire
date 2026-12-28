@@ -103,12 +103,13 @@ describe('comment thread reply', () => {
     }
   })
 
-  it('blocks replies while agent works', async () => {
+  it('queues follow-ups while the agent works and clears the submitted draft', async () => {
     const wrapper = mountThread({ status: 'working', agentId: 'claude' })
     try {
-      expect(wrapper.get('textarea').attributes('disabled')).toBeDefined()
-      await wrapper.get('form').trigger('submit')
-      expect(wrapper.emitted('reply')).toBeUndefined()
+      await wrapper.get('textarea').setValue('Also update the label')
+      await wrapper.get('button[aria-label="Queue message"]').trigger('click')
+      expect(wrapper.emitted('reply')).toEqual([[expect.any(String), 'Also update the label', {}]])
+      expect(wrapper.get('textarea').element.value).toBe('')
     }
     finally { wrapper.unmount() }
   })

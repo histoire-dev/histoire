@@ -10,6 +10,46 @@ import { disposeConfigProjects } from './utils/config-codemod.js'
 afterEach(disposeConfigProjects)
 
 describe('aI threads channel', () => {
+  it('queues follow-ups behind the active reply and delivers each with its own options', async () => {
+    const { fixture, prompt, store, errors } = await aiThreadsChannelFixture()
+    const id = randomUUID()
+    const started = Promise.withResolvers<void>()
+    const answer = Promise.withResolvers<{ text: string }>()
+    prompt.mockImplementationOnce(() => {
+      started.resolve()
+      return answer.promise
+    })
+    const first = fixture.request('histoire:ui:ai-thread-create', { draft: { id, body: 'Start' }, agentId: 'claude' })
+    await started.promise
+    const second = fixture.request('histoire:ui:ai-thread-reply', { id, body: 'Next', options: { effort: 'low' } })
+    const third = fixture.request('histoire:ui:ai-thread-reply', { id, body: 'Last', options: { effort: 'high' } })
+    try {
+      await expect.poll(() => fixture.ws.send.mock.calls.at(-1)?.[1].threads[0].queuedReplies).toBe(2)
+      expect((await store.list())[0].thread).toEqual([])
+    }
+    finally {
+      answer.resolve({ text: 'First answer' })
+      await Promise.all([first, second, third])
+    }
+    expect(errors()).toEqual([])
+    expect(prompt.mock.calls[1][0].text).not.toContain('Last')
+    expect(prompt.mock.calls.slice(1).map(([request]) => request.options?.effort)).toEqual(['low', 'high'])
+    expect((await store.list())[0].thread.map(message => message.body)).toEqual(['First answer', 'Next', 'Done', 'Last', 'Done'])
+    expect(fixture.ws.send.mock.calls.at(-1)?.[1].threads[0].queuedReplies).toBeUndefined()
+  })
+
+  it('clears the queue for other clients when a follow-up fails validation', async () => {
+    const { fixture, errors } = await aiThreadsChannelFixture()
+    const id = randomUUID()
+    const first = fixture.request('histoire:ui:ai-thread-create', { draft: { id, body: 'Start' }, agentId: 'claude' })
+    const invalid = fixture.request('histoire:ui:ai-thread-reply', { id, body: '' })
+    await Promise.all([first, invalid])
+    expect(errors()).toHaveLength(1)
+    const counts = fixture.ws.send.mock.calls.map(([, snapshot]) => snapshot.threads[0]?.queuedReplies)
+    expect(counts).toContain(1)
+    expect(counts.at(-1)).toBeUndefined()
+  })
+
   it('creates a thread and sends story conventions plus optional story context to the agent', async () => {
     const { root, fixture, prompt, store } = await aiThreadsChannelFixture()
     prompt.mockResolvedValueOnce({ text: 'Created Meow.story.vue', changes: [{ file: 'src/Meow.story.vue', added: 20, removed: 0 }] })

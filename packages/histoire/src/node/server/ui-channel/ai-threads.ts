@@ -15,6 +15,7 @@ import { sweepAttachments } from '../../comments/attachments-sweep.js'
 import { attachmentExists } from '../../comments/attachments.js'
 import { CommentCapacityError, CommentReplyStorageError } from '../../comments/capacity.js'
 import { createProjectFileIndex } from '../../comments/files-search.js'
+import { COMMENT_MESSAGE_LIMIT } from '../../comments/limits.js'
 import { commentPromptFiles, isCommentCommand } from '../../comments/prompt.js'
 import { createCommentsStore } from '../../comments/store.js'
 import { commentId, validateCommentAttachments, validateCommentOptions } from '../../comments/validate.js'
@@ -64,13 +65,52 @@ export function registerAiThreadsChannel(ctx: Context, channel: UiChannelServer,
   const pinsEnabled = enabled && ctx.config.comments?.enabled !== false
   let closed = false
   const running = new Set<string>()
+  const turns = new Map<string, { tail: Promise<void>, waiting: number }>()
+  let latest: UiAiThread[] = []
   /** Publish complete snapshots to one client or all. */
   function send(threads: UiAiThread[], client?: UiChannelClient, error?: string, requestId?: string) {
     if (!closed && isActive()) {
-      for (const part of aiThreadsSnapshotParts(threads, enabled, error, requestId, pinsEnabled)) channel.send('histoire:ui:ai-threads-snapshot', part, client)
+      const snapshot = threads.map((thread) => {
+        const queuedReplies = turns.get(thread.id)?.waiting
+        return queuedReplies ? { ...thread, queuedReplies } : thread
+      })
+      for (const part of aiThreadsSnapshotParts(snapshot, enabled, error, requestId, pinsEnabled)) channel.send('histoire:ui:ai-threads-snapshot', part, client)
     }
   }
-  const store = createCommentsStore({ root: ctx.root, file: THREADS_FILE, enabled, codec: aiThreadsCodec, validateDraft: validateAiThreadDraft, changed: threads => send(threads) })
+  const store = createCommentsStore({ root: ctx.root, file: THREADS_FILE, enabled, codec: aiThreadsCodec, validateDraft: validateAiThreadDraft, changed(threads) {
+    latest = threads
+    send(threads)
+  } })
+  /** Serialize from admission through final persistence, before any async upload checks can reorder turns. */
+  async function enqueue(id: string, work: () => Promise<void>) {
+    const current = turns.get(id)
+    const lane = current ?? { tail: Promise.resolve(), waiting: 0 }
+    if (current) {
+      // Each queued round trip consumes a user and an agent history slot.
+      if (lane.waiting >= COMMENT_MESSAGE_LIMIT / 2) throw new CommentCapacityError()
+      lane.waiting++
+      if (latest.some(thread => thread.id === id)) send(latest)
+    }
+    const turn = lane.tail.then(async () => {
+      if (current) lane.waiting--
+      if (!closed && isActive()) await work()
+    })
+    // Each caller reports its own failure. A rejected turn cannot poison later replies.
+    const tail = turn.catch(() => {})
+    lane.tail = tail
+    turns.set(id, lane)
+    try {
+      await turn
+    }
+    catch (error) {
+      // Validation can fail before the store publishes the reduced queue count.
+      if (current && latest.some(thread => thread.id === id)) send(latest)
+      throw error
+    }
+    finally {
+      if (lane.tail === tail) turns.delete(id)
+    }
+  }
   const index = createProjectFileIndex(ctx.root)
   if (server && enabled) channel.addCleanup(registerCommentsHttp(ctx, server, index, () => !closed && isActive()))
   const ready = store.recover()
@@ -140,22 +180,23 @@ export function registerAiThreadsChannel(ctx: Context, channel: UiChannelServer,
   }
   channel.onReady(client => void ready.then(() => store.list()).then(threads => send(threads, client)).catch(() => failed(client)))
   handle('histoire:ui:ai-thread-save', async value => store.upsert(await validateDraft(value?.draft)))
-  handle('histoire:ui:ai-thread-create', async (value) => {
+  handle('histoire:ui:ai-thread-create', value => enqueue(commentId(value?.draft?.id), async () => {
     if (typeof value?.agentId !== 'string' || !value.agentId) throw new Error('Invalid AI thread agent')
     const draft = await validateDraft(value.draft)
     await store.upsert(draft)
     await dispatch(draft.id, value.agentId, validateCommentOptions(value.options))
-  })
-  handle('histoire:ui:ai-thread-reply', async (value) => {
-    const id = commentId(value?.id)
+  }))
+  handle('histoire:ui:ai-thread-reply', value => enqueue(commentId(value?.id), async () => {
+    const id = value.id
+    const options = validateCommentOptions(value.options)
     const attachments = validateCommentAttachments(value?.attachments)
     await assertAttachments(attachments)
     await store.reply(id, value?.body, attachments)
     const thread = (await store.list()).find(thread => thread.id === id)
     // Threads keep their agent; a thread whose first send failed uses the client choice.
     const agentId = thread?.agentId ?? (typeof value?.agentId === 'string' && value.agentId ? value.agentId : undefined)
-    if (agentId) await dispatch(id, agentId, validateCommentOptions(value?.options))
-  })
+    if (agentId) await dispatch(id, agentId, options)
+  }))
   handle('histoire:ui:ai-thread-archive', async (value) => {
     if (typeof value?.archived !== 'boolean') throw new Error('Invalid AI thread archive')
     await store.resolve(commentId(value.id), value.archived)

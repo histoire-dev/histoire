@@ -14,15 +14,23 @@ const THRESHOLD = 24
  */
 export function useStickToBottom(container: Ref<HTMLElement | undefined>, content: Ref<HTMLElement | undefined>, key: () => unknown): void {
   let stick = true
+  let pinnedTop = 0
   /** Scroll to the end when pinned. */
   function pin() {
     const element = container.value
-    if (element && stick) element.scrollTop = element.scrollHeight
+    if (!element || !stick) return
+    element.scrollTop = element.scrollHeight
+    pinnedTop = element.scrollTop
   }
   /** User scrolling decides whether later growth keeps following. */
   function scrolled() {
     const element = container.value
-    if (element) stick = element.scrollHeight - element.scrollTop - element.clientHeight <= THRESHOLD
+    if (!element) return
+    // A scroll event from pin() can arrive after another chunk grew the log.
+    // Only movement away from our last position can pause following.
+    if (stick && element.scrollTop >= pinnedTop) return
+    stick = element.scrollHeight - element.scrollTop - element.clientHeight <= THRESHOLD
+    pinnedTop = element.scrollTop
   }
   const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(pin)
   watch(key, () => {

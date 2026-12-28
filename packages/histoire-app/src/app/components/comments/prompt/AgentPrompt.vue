@@ -2,7 +2,7 @@
 import type { UiCommentAgent, UiCommentAttachment, UiCommentSessionOptions } from '@histoire/shared'
 import type { PromptCapture } from './actions.js'
 import type { PromptSuggestionSources } from './suggestions.js'
-import { BuiltinIcon, HstButton, HstPulsatingDisc, useLoadingDelay } from '@histoire/controls/vue'
+import { BuiltinIcon, HstButton, useLoadingDelay } from '@histoire/controls/vue'
 import { computed, ref, useId, watch } from 'vue'
 import { useAgentDiscovery } from '../../../composables/agent-discovery.js'
 import { useAgentsStore } from '../../../stores/agents.js'
@@ -35,8 +35,10 @@ const props = withDefaults(defineProps<{
   attachments?: readonly UiCommentAttachment[]
   /** Agent session choices (model, effort, mode). */
   options?: UiCommentSessionOptions
-  /** Agent is producing output; input and send are blocked. */
+  /** Follow-ups wait until the current turn finishes. */
   busy?: boolean
+  /** Follow-ups accepted by the server and awaiting delivery. */
+  queuedReplies?: number
   /** Blocks input and send (disconnected session). */
   disabled?: boolean
   /** Request or capture in flight; text stays editable, send waits. */
@@ -73,9 +75,9 @@ const input = ref<HTMLTextAreaElement>()
 const picker = ref<HTMLInputElement>()
 const listId = `prompt-suggestions-${useId()}`
 useAutoGrow(input, () => props.modelValue)
-const locked = computed(() => props.disabled || props.busy)
+const sendLabel = computed(() => props.busy ? 'Queue message' : 'Send')
 const hasAgent = computed(() => props.agentLocked || props.agents.length > 0)
-const files = usePromptAttachments({ attachments: () => props.attachments, update: value => emit('update:attachments', value), disabled: () => locked.value })
+const files = usePromptAttachments({ attachments: () => props.attachments, update: value => emit('update:attachments', value), disabled: () => props.disabled })
 const sendHint = `${formatKey(isMac ? 'meta' : 'ctrl')} ${formatKey('enter')}`
 /** Model/effort/mode choices and probe-announced commands of the current agent. */
 const { discovery } = useAgentDiscovery(useAgentsStore(), () => props.agentId || undefined)
@@ -96,8 +98,8 @@ const emptyText = computed(() => {
   return discovery.value?.loading ? (discoveryVisible.value ? 'Loading commands…' : '') : `No commands from ${agent.value?.name ?? 'this agent'} yet`
 })
 const showSuggestions = suggestions.visible
-const actions = usePromptActions({ input, picker, update: value => emit('update:modelValue', value), files, suggestions, capture: () => props.capture, locked: () => locked.value })
-const canSend = computed(() => Boolean(props.modelValue.trim() && (props.agentLocked || props.agentId) && !locked.value && !props.pending && !files.uploading.value && !actions.capturing.value))
+const actions = usePromptActions({ input, picker, update: value => emit('update:modelValue', value), files, suggestions, capture: () => props.capture, locked: () => props.disabled })
+const canSend = computed(() => Boolean(props.modelValue.trim() && (props.agentLocked || props.agentId) && !props.disabled && !props.pending && !files.uploading.value && !actions.capturing.value))
 // Commands discovered while the list is open replace the loading row. Agent snapshots rebuild
 // the array on every update, so only a changed name set reopens the list.
 watch(() => commands.value.map(command => command.name).join('\n'), () => {
@@ -140,7 +142,7 @@ defineExpose({
 </script>
 
 <template>
-  <div class="agent-prompt htw:[--histoire-control-accent:var(--histoire-agent)] htw:[--histoire-control-on-accent:#fff] htw:relative htw:flex htw:flex-col htw:border htw:border-border htw:rounded-control htw:bg-surface htw:[transition:border-color_120ms_ease,_box-shadow_120ms_ease] htw:group/prompt htw:focus-within:border-agent htw:focus-within:shadow-[0_0_0_3px_rgb(var(--histoire-agent-rgb)/0.2)] htw:data-[drop]:border-agent htw:data-[drop]:shadow-[0_0_0_3px_rgb(var(--histoire-agent-rgb)/0.2)]" :data-compact="compact" :data-disabled="locked" :data-drop="files.dropping.value || undefined" @dragover="files.dragover" @dragleave="files.dragleave" @drop="files.drop">
+  <div class="agent-prompt htw:[--histoire-control-accent:var(--histoire-agent)] htw:[--histoire-control-on-accent:#fff] htw:relative htw:flex htw:flex-col htw:border htw:border-border htw:rounded-control htw:bg-surface htw:[transition:border-color_120ms_ease,_box-shadow_120ms_ease] htw:group/prompt htw:focus-within:border-agent htw:focus-within:shadow-[0_0_0_3px_rgb(var(--histoire-agent-rgb)/0.2)] htw:data-[drop]:border-agent htw:data-[drop]:shadow-[0_0_0_3px_rgb(var(--histoire-agent-rgb)/0.2)]" :data-compact="compact" :data-disabled="disabled" :data-drop="files.dropping.value || undefined" @dragover="files.dragover" @dragleave="files.dragleave" @drop="files.drop">
     <PromptSuggestions v-if="showSuggestions" :id="listId" :label="suggestions.trigger.value?.char === '/' ? 'Commands' : 'Project files'" :items="suggestions.items.value" :active="suggestions.active.value" :empty="emptyText" @pick="suggestions.pick" />
     <div v-if="$slots.chips" class="htw:flex htw:flex-wrap htw:gap-1.5 htw:pt-2 htw:px-2.5 htw:pb-0">
       <slot name="chips" />
@@ -149,13 +151,13 @@ defineExpose({
     <!-- Auto-grow owns height; compact mode changes only its bounds. -->
     <textarea
       ref="input"
-      class="htw:box-border htw:block htw:w-full htw:[min-height:4.5rem] htw:max-h-60 htw:m-0 htw:pt-2.5 htw:px-3 htw:pb-1 htw:border-0 htw:outline-none htw:bg-transparent htw:text-text htw:[font-family:inherit] htw:[font-weight:inherit] htw:[font-style:inherit] htw:text-[13px] htw:leading-[1.45] htw:resize-none htw:overflow-y-auto htw:group-data-[compact=true]/prompt:min-h-9 htw:group-data-[compact=true]/prompt:max-h-40 htw:placeholder:text-muted htw:disabled:cursor-not-allowed"
+      class="htw:box-border htw:block htw:w-full htw:[min-height:4.5rem] htw:max-h-60 htw:m-0 htw:pt-2.5 htw:px-3 htw:pb-1 htw:border-0 htw:outline-none htw:bg-transparent htw:text-text htw:[font-family:inherit] htw:[font-weight:inherit] htw:[font-style:inherit] htw:text-[13px] htw:leading-[1.45] htw:caret-agent htw:resize-none htw:overflow-y-auto htw:group-data-[compact=true]/prompt:min-h-9 htw:group-data-[compact=true]/prompt:max-h-40 htw:placeholder:text-muted htw:disabled:cursor-not-allowed"
       rows="1"
       maxlength="8192"
       :value="modelValue"
       :aria-label="label"
       :placeholder="placeholder"
-      :disabled="locked"
+      :disabled="disabled"
       aria-autocomplete="list"
       :aria-expanded="showSuggestions"
       :aria-controls="showSuggestions ? listId : undefined"
@@ -170,18 +172,18 @@ defineExpose({
     <p v-if="files.notice.value" class="htw:m-0 htw:py-0.5 htw:px-3 htw:text-danger htw:text-[12px]" role="status">
       {{ files.notice.value }}
     </p>
-    <div class="htw:flex htw:flex-wrap htw:items-center htw:gap-0.5 htw:pt-1 htw:px-1.5 htw:pb-1.5">
-      <PromptAttachMenu :disabled="locked" :capture="Boolean(capture)" :capturing="Boolean(actions.capturing.value || pending)" :commands="commands.length > 0" :hints="{ files: actions.hint('comment.attach'), screenshot: actions.hint('comment.screenshot') }" @action="runAction" @screenshot="files.addScreenshot" />
+    <div class="htw:[--histoire-icon-button-size:28px] htw:flex htw:flex-wrap htw:items-center htw:gap-0.5 htw:pt-1 htw:px-1.5 htw:pb-1.5">
+      <PromptAttachMenu :disabled="disabled" :capture="Boolean(capture)" :capturing="Boolean(actions.capturing.value || pending)" :commands="commands.length > 0" :hints="{ files: actions.hint('comment.attach'), screenshot: actions.hint('comment.screenshot') }" @action="runAction" @screenshot="files.addScreenshot" />
       <input ref="picker" type="file" multiple hidden @change="picked">
       <slot name="tools" />
-      <SessionPicker v-if="hasAgent" :agents="agents" :agent-id="agentId" :locked="agentLocked" :config="discovery?.value" :loading="discovery?.loading" :options="options" :disabled="locked" @choose="emit('choose', $event)" @update:options="emit('update:options', $event)" />
-      <HstButton v-else color="flat" type="button" class="htw:py-1 htw:px-2 htw:text-agent htw:text-[12px] htw:font-semibold" @click="emit('setupAgent')">
+      <SessionPicker v-if="hasAgent" :agents="agents" :agent-id="agentId" :locked="agentLocked" :config="discovery?.value" :loading="discovery?.loading" :options="options" :disabled="disabled" @choose="emit('choose', $event)" @update:options="emit('update:options', $event)" />
+      <HstButton v-else color="flat" type="button" class="htw:h-(--histoire-icon-button-size) htw:py-1 htw:px-2 htw:text-agent htw:text-[12px] htw:font-semibold" @click="emit('setupAgent')">
         <BuiltinIcon icon="bot" :size="14" />Set up an agent
       </HstButton>
       <span class="htw:flex-1" />
-      <HstButton icon-only color="primary" type="button" class="htw:[--histoire-icon-button-size:28px] htw:rounded-full" :disabled="!canSend" :aria-label="busy ? 'Agent is working' : 'Send'" :title="busy ? 'Agent is working' : `Send (${sendHint})`" @click="send">
-        <HstPulsatingDisc v-if="busy" :size="12" />
-        <BuiltinIcon v-else icon="send-alt-filled" :size="14" />
+      <span v-if="queuedReplies" role="status" class="htw:shrink-0 htw:me-1.5 htw:text-agent-text htw:text-[11px]">{{ queuedReplies }} queued</span>
+      <HstButton icon-only color="primary" type="button" class="htw:rounded-full" :disabled="!canSend" :aria-label="sendLabel" :title="`${sendLabel} (${sendHint})`" @click="send">
+        <BuiltinIcon icon="send-alt-filled" :size="14" />
       </HstButton>
     </div>
   </div>

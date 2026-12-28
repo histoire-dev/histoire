@@ -24,6 +24,8 @@ export interface UiAiThreadAnchor {
  * pinned threads (canvas comments) also carry a canvas anchor on an exact variant.
  */
 export interface UiAiThread extends UiAgentThreadBase {
+  /** Follow-ups waiting in this development server, omitted from disk. */
+  queuedReplies?: number
   /** Server-derived label from the first message. */
   title: string
   /** Optional story context; pinned threads always name a variant. */
