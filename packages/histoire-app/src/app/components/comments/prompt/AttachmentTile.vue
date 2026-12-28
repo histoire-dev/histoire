@@ -34,7 +34,7 @@ const emit = defineEmits<{
         <span v-if="meta" class="htw:text-muted htw:text-[11px]">{{ meta }}</span>
       </span>
     </template>
-    <HstButton v-if="removable" icon-only color="flat" type="button" class="htw:[--histoire-icon-button-size:18px] htw:absolute htw:top-0.75 htw:right-0.75 htw:rounded-full htw:text-muted htw:[box-shadow:0_0_0_1px_var(--histoire-border)] htw:bg-surface htw:hover:bg-chip htw:group-data-[image=true]/attachment:opacity-0 htw:group-data-[image=true]/attachment:bg-black/70 htw:group-data-[image=true]/attachment:text-white htw:group-data-[image=true]/attachment:shadow-[0_0_0_1px_rgb(255_255_255/0.25)] htw:group-data-[image=true]/attachment:[transition:opacity_120ms_ease,background-color_120ms_ease] htw:group-data-[image=true]/attachment:hover:bg-black/90 htw:group-hover/attachment:opacity-100 htw:group-focus-within/attachment:opacity-100" :aria-label="`Remove ${name}`" :title="`Remove ${name}`" @click="emit('remove')">
+    <HstButton v-if="removable" icon-only color="flat" type="button" class="htw:[--histoire-icon-button-size:20px] htw:absolute htw:top-0.75 htw:right-0.75 htw:rounded-full htw:text-muted htw:[box-shadow:0_0_0_1px_var(--histoire-border)] htw:bg-surface htw:hover:bg-chip htw:group-data-[image=true]/attachment:bg-black/70 htw:group-data-[image=true]/attachment:text-white htw:group-data-[image=true]/attachment:shadow-[0_0_0_1px_rgb(255_255_255/0.25)] htw:group-data-[image=true]/attachment:hover:bg-black/90" :aria-label="`Remove ${name}`" :title="`Remove ${name}`" @click="emit('remove')">
       <BuiltinIcon icon="close" :size="12" />
     </HstButton>
   </div>

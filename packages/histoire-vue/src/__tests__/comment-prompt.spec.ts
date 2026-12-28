@@ -127,16 +127,18 @@ describe('agent prompt suggestions', () => {
 describe('agent prompt attachments', () => {
   it('uploads pasted files and shows them as removable chips', async () => {
     const fetch = stubServer()
-    const wrapper = mountPrompt()
+    const other = commentAttachment({ name: 'b.png', path: attachment.path.replace('a.png', 'b.png') })
+    const wrapper = mountPrompt({ attachments: [other], modelValue: 'Keep this draft' })
     try {
       const event = pasteEvent([pngFile()])
       wrapper.get('textarea').element.dispatchEvent(event)
       expect(event.defaultPrevented).toBe(true)
       await flushPromises()
       expect(fetch.mock.calls[0][0]).toContain('/__histoire/comments/attachments?name=a.png&type=image%2Fpng')
-      expect(wrapper.props('attachments')).toEqual([attachment])
+      expect(wrapper.props('attachments')).toEqual([other, attachment])
       await wrapper.get('button[aria-label="Remove a.png"]').trigger('click')
-      expect(wrapper.props('attachments')).toEqual([])
+      expect(wrapper.props('attachments')).toEqual([other])
+      expect(wrapper.props('modelValue')).toBe('Keep this draft')
     }
     finally { wrapper.unmount() }
   })
