@@ -35,11 +35,18 @@ describe('agent activity projection', () => {
     expect(activity.finish().at(-1)?.status).toBe('completed')
   })
 
-  it('bounds step count and title length', () => {
+  it('keeps compaction visible after reaching the activity step limit', () => {
     const activity = createAgentActivity('/project', text => text)
     for (let index = 0; index < 250; index++) activity.update(note({ sessionUpdate: 'tool_call', toolCallId: `t${index}`, title: 'x'.repeat(500), kind: 'read' }))
     expect(activity.snapshot()).toHaveLength(200)
     expect(activity.snapshot()[0].title).toHaveLength(300)
+
+    const compaction = { sessionUpdate: 'compaction_update', compactionId: 'private' }
+    expect(activity.update(note({ ...compaction, status: 'in_progress' }))).toMatchObject([{ kind: 'compaction', status: 'in_progress' }])
+    activity.update(note({ ...compaction, status: 'completed' }))
+    const steps = activity.finish()
+    expect(steps).toHaveLength(200)
+    expect(steps.at(-1)).toMatchObject({ kind: 'compaction', status: 'completed' })
   })
 
   it('leaves plan mode exits to the plan decision instead of listing a failed step', () => {

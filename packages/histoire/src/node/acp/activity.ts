@@ -27,7 +27,7 @@ export function createAgentActivity(root: string, sanitize: (text: string) => st
   let thinking: UiAgentStep | undefined
   let thoughts = 0
   /** Keep opaque provider ids off the UI channel. */
-  const compactions = new Map<string, UiAgentStep>()
+  let compactions = 0
 
   /** Ends the open thinking span, returning it when it changed. */
   function closeThinking(): UiAgentStep[] {
@@ -47,16 +47,18 @@ export function createAgentActivity(root: string, sanitize: (text: string) => st
       const update = notification.update
       if (update.sessionUpdate === 'compaction_update') {
         // Keep only lifecycle events. Summaries can contain private session data.
-        const previous = compactions.get(update.compactionId)
-        if (!previous && steps.size >= STEP_LIMIT) return []
-        const id = previous?.id ?? `compaction-${compactions.size}`
+        const key = `compaction:${update.compactionId}`
+        const previous = steps.get(key)
         const status = update.status === 'cancelled' ? 'failed' : update.status
         if (status !== 'in_progress' && status !== 'completed' && status !== 'failed') return []
+        // Match the live list's eviction order so a long turn still shows compaction.
+        const changed = closeThinking()
+        if (!previous && steps.size >= STEP_LIMIT) steps.delete(steps.keys().next().value!)
+        const id = previous?.id ?? `compaction-${compactions++}`
         const title = status === 'in_progress' ? 'Compacting context' : status === 'completed' ? 'Context compacted' : update.status === 'cancelled' ? 'Compaction cancelled' : 'Compaction failed'
         const step: UiAgentStep = { id, kind: 'compaction', title, status }
-        compactions.set(update.compactionId, step)
-        steps.set(id, step)
-        return [...closeThinking(), { ...step }]
+        steps.set(key, step)
+        return [...changed, { ...step }]
       }
       if (update.sessionUpdate === 'agent_thought_chunk') {
         if (thinking || steps.size >= STEP_LIMIT) return []
@@ -71,7 +73,8 @@ export function createAgentActivity(root: string, sanitize: (text: string) => st
       // Kept planning ends the exit tool as failed although nothing went wrong.
       if (update.kind === 'switch_mode') modeSwitches.add(update.toolCallId)
       if (modeSwitches.has(update.toolCallId)) return changed
-      const previous = steps.get(update.toolCallId)
+      const key = `tool:${update.toolCallId}`
+      const previous = steps.get(key)
       if (!previous && steps.size >= STEP_LIMIT) return changed
       const step: UiAgentStep = previous ?? { id: update.toolCallId.slice(0, 200), kind: 'other', title: 'Tool call', status: 'pending' }
       if (typeof update.title === 'string' && update.title.trim()) step.title = sanitize(update.title).slice(0, TITLE_LIMIT)
@@ -92,7 +95,7 @@ export function createAgentActivity(root: string, sanitize: (text: string) => st
         step.added = [...files.values()].reduce((sum, count) => sum + count.added, 0)
         step.removed = [...files.values()].reduce((sum, count) => sum + count.removed, 0)
       }
-      steps.set(update.toolCallId, step)
+      steps.set(key, step)
       return [...changed, { ...step }]
     },
     /** Current steps in arrival order. */
