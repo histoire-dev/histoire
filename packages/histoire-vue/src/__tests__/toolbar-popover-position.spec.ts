@@ -2,6 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { positionPopover, reservePopoverInlineEnd } from '../../../histoire-app/src/app/components/base/popover/position.js'
 
 describe('toolbar surface placement', () => {
+  it('keeps a submenu beside its row and flips left at the viewport edge', () => {
+    const bounds = { left: 0, top: 0, right: 720, bottom: 400 }
+    const viewport = { width: 720, height: 400 }
+    const anchor = { left: 440, right: 700, top: 340, bottom: 370, width: 260 } as DOMRect
+    const submenu = positionPopover(anchor, bounds, viewport, 220, { side: 'right', height: 260 })
+    expect(submenu.left + submenu.width).toBeLessThan(anchor.left)
+    expect(submenu.top + 260).toBeLessThanOrEqual(392)
+    const nearLeft = { ...anchor, left: 20, right: 280 } as DOMRect
+    expect(positionPopover(nearLeft, bounds, viewport, 220, { side: 'right' }).left).toBeGreaterThan(nearLeft.right)
+  })
+
   it('reserves inspector space on the logical end and clamps both panel edges', () => {
     const surface = { left: 56, top: 0, right: 700, bottom: 680 }
     const anchor = { left: 180, width: 28, bottom: 52 } as DOMRect

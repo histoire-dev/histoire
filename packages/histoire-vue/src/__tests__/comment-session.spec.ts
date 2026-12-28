@@ -1,8 +1,13 @@
 import type { UiAgentConfigOptions } from '@histoire/shared'
+import { createHistoireSessionWithAdapters } from '@histoire/sdk/internal'
+import { HistoireProvider } from '@histoire/vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
+import { h, nextTick } from 'vue'
 import SessionPicker from '../../../histoire-app/src/app/components/comments/prompt/SessionPicker.vue'
 import SessionSettings from '../../../histoire-app/src/app/components/comments/prompt/SessionSettings.vue'
+import { sourceFixture } from '../../../histoire-sdk/src/__tests__/fixtures/session.js'
+import { resizeObserverFixture } from './fixtures/resize-observer.js'
 import { readyAgents } from './utils/comment-prompt.js'
 
 const config: UiAgentConfigOptions = {
@@ -30,15 +35,29 @@ describe('agent session chip', () => {
 
 describe('agent session settings', () => {
   it('picks model, effort and mode, resetting effort when the model changes', async () => {
-    const wrapper = mount(SessionSettings, { props: { agents: readyAgents, agentId: 'claude', config, options: { effort: 'low' } }, global: { stubs } })
+    resizeObserverFixture()
+    const session = createHistoireSessionWithAdapters({ url: 'https://book.example/' }, sourceFixture().adapters)
+    const wrapper = mount(HistoireProvider, { props: { session }, attachTo: document.body, slots: { default: () => h(SessionSettings, { agents: readyAgents, agentId: 'claude', config, options: { effort: 'low' } }) }, global: { stubs } })
     try {
-      await wrapper.get('[role="radio"][aria-label="Sonnet 5.5"]').trigger('click')
-      await wrapper.get('[role="radio"][aria-label="Plan"]').trigger('click')
-      await wrapper.get('[aria-label="Reasoning effort"] button[aria-label="High"]').trigger('click')
-      expect(wrapper.emitted('update:options')).toEqual([[{ model: 'sonnet' }], [{ effort: 'low', mode: 'plan' }], [{ effort: 'high' }]])
-      expect(wrapper.get('[role="radio"][aria-label="Opus 5.5"]').attributes('aria-checked')).toBe('true')
+      const settings = wrapper.getComponent(SessionSettings)
+      for (const [label, choice] of [['Model', 'Sonnet 5.5'], ['Mode', 'Plan'], ['Reasoning effort', 'High']]) {
+        const row = settings.findAll('button').find(button => button.element.firstElementChild?.textContent === label)!
+        if (label === 'Model') await row.trigger('pointerenter', { pointerType: 'mouse' })
+        else await row.trigger('click')
+        await nextTick()
+        const menu = wrapper.get(`[role="menu"][aria-label="${label}"]`)
+        if (label === 'Model') expect(menu.get('[aria-checked="true"]').text()).toBe('Opus 5.5')
+        await menu.findAll('[role="menuitemradio"]').find(item => item.text() === choice)!.trigger('click')
+        expect(wrapper.find('[role="menu"]').exists()).toBe(false)
+        expect(document.activeElement).toBe(row.element)
+      }
+      expect(settings.emitted('update:options')).toEqual([[{ model: 'sonnet' }], [{ effort: 'low', mode: 'plan' }], [{ effort: 'high' }]])
     }
-    finally { wrapper.unmount() }
+    finally {
+      wrapper.unmount()
+      await session.dispose()
+      vi.unstubAllGlobals()
+    }
   })
 
   it('only offers switching agents while the conversation is not bound', async () => {

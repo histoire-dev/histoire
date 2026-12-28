@@ -32,7 +32,7 @@ const props = withDefaults(defineProps<{
   /** Horizontal alignment to the anchor. */
   align?: 'center' | 'start'
   /** Preferred side of the anchor. */
-  side?: 'bottom' | 'top'
+  side?: 'bottom' | 'top' | 'right'
 }>(), { role: 'dialog', width: 280 })
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 const overlay = usePopoverOverlay()
@@ -68,8 +68,10 @@ function place(): void {
   const view = props.anchor.ownerDocument.defaultView
   if (!view) return
   const bounds = typeof props.bounds === 'function' ? props.bounds() : props.bounds
-  // Natural content height (independent of the current max-height) decides whether the panel opens above.
-  position.value = positionPopover(props.anchor.getBoundingClientRect(), bounds ?? { left: 0, top: 0, right: view.innerWidth, bottom: view.innerHeight }, { width: view.innerWidth, height: view.innerHeight }, props.width, { height: panel.value?.scrollHeight, align: props.align, side: props.side })
+  // scrollHeight excludes borders, but max-height constrains the entire border box.
+  const element = panel.value
+  const height = element ? element.scrollHeight + element.offsetHeight - element.clientHeight : undefined
+  position.value = positionPopover(props.anchor.getBoundingClientRect(), bounds ?? { left: 0, top: 0, right: view.innerWidth, bottom: view.innerHeight }, { width: view.innerWidth, height: view.innerHeight }, props.width, { height, align: props.align, side: props.side })
 }
 
 /** Descendant portal clicks remain inside this logical overlay chain. */

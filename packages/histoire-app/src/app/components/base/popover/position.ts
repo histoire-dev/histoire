@@ -27,7 +27,7 @@ export interface PopoverPlacement {
   /** Horizontal alignment to the trigger; defaults to centered. */
   align?: 'center' | 'start'
   /** Preferred side; the other side is used when the panel only fits there. Defaults to below. */
-  side?: 'bottom' | 'top'
+  side?: 'bottom' | 'top' | 'right'
 }
 
 /** Clamp a floating panel to both surface and browser bounds, opening above when it fits better. */
@@ -37,6 +37,14 @@ export function positionPopover(anchor: DOMRect, bounds: PopoverBounds, viewport
   const topEdge = Math.max(8, bounds.top + 8)
   const bottomEdge = Math.max(topEdge + 1, Math.min(viewport.height - 8, bounds.bottom - 8))
   const width = Math.min(desiredWidth, rightEdge - leftEdge)
+  if (placement.side === 'right') {
+    const right = anchor.right + 10
+    const before = anchor.left - 10 - width
+    const preferred = right + width <= rightEdge || rightEdge - anchor.right >= anchor.left - leftEdge ? right : before
+    const left = Math.max(leftEdge, Math.min(preferred, rightEdge - width))
+    const top = Math.max(topEdge, Math.min(anchor.top - 5, bottomEdge - (placement.height ?? 40)))
+    return { left, top, width, maxHeight: bottomEdge - top }
+  }
   const preferred = placement.align === 'start' ? anchor.left : anchor.left + anchor.width / 2 - width / 2
   const left = Math.max(leftEdge, Math.min(preferred, rightEdge - width))
   const below = bottomEdge - anchor.bottom - 6

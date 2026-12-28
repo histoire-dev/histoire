@@ -2,12 +2,11 @@
 import type { UiAgentConfigOptions, UiCommentAgent, UiCommentSessionOptions } from '@histoire/shared'
 import type { PromptMenuItem } from './PromptMenu.vue'
 import { BuiltinIcon, HstButton, useLoadingDelay } from '@histoire/controls/vue'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import AgentLogo from '../../agents/AgentLogo.vue'
-import { useMenuTrigger } from './menu-trigger.js'
 import PromptMenu from './PromptMenu.vue'
-import { pickSessionOption, sessionValue } from './session-labels.js'
-import SessionRadioList from './SessionRadioList.vue'
+import { pickSessionOption, sessionLabel, sessionValue } from './session-labels.js'
+import { useSubmenuHover } from './submenu-hover.js'
 
 const props = defineProps<{
   /** Usable agents offered by "Switch agent". */
@@ -31,41 +30,51 @@ const emit = defineEmits<{
   'update:options': [value: UiCommentSessionOptions]
 }>()
 const loadingVisible = useLoadingDelay(() => !!props.loading && !props.config)
-const menu = useMenuTrigger()
+const menu = ref<InstanceType<typeof PromptMenu>>()
+const { active, trigger, close } = useSubmenuHover(() => menu.value?.panel)
+watch(() => [props.agentId, props.disabled, props.locked], close)
 const agent = computed(() => props.agents.find(agent => agent.id === props.agentId))
-const agentItems = computed<PromptMenuItem[]>(() => props.agents.map(agent => ({ id: agent.id, label: agent.name, logo: { icon: agent.icon }, checked: agent.id === props.agentId })))
-/** Agent selector with choices, if any. */
-function selector(field: keyof UiCommentSessionOptions) {
-  const value = props.config?.[field]
-  return value?.options.length ? value : undefined
-}
+const labels = { agent: 'Agents', model: 'Model', effort: 'Reasoning effort', mode: 'Mode' }
+const fields = computed(() => (['model', 'effort', 'mode'] as const).filter(field => props.config?.[field]?.options.length))
+const items = computed<PromptMenuItem[]>(() => {
+  const field = active.value?.field
+  if (!field) return []
+  if (field === 'agent') return props.agents.map(agent => ({ id: agent.id, label: agent.name, logo: { icon: agent.icon }, checked: agent.id === props.agentId }))
+  const selector = props.config?.[field]
+  const current = sessionValue(selector, props.options?.[field])
+  return selector?.options.map(option => ({
+    id: option.value,
+    label: option.group ? `${option.group} / ${option.label}` : option.label,
+    checked: option.value === current,
+  })) ?? []
+})
 
-/** Record one picked value. */
-function pick(field: keyof UiCommentSessionOptions, value: string): void {
-  emit('update:options', pickSessionOption(props.options, field, value))
-}
-/** Switch destination and dismiss the agent menu. */
-function switchAgent(id: string): void {
-  menu.close()
-  emit('choose', id)
+/** Apply one choice and leave the parent picker open. */
+function pick(value: string) {
+  const field = active.value?.field
+  close()
+  if (field === 'agent') emit('choose', value)
+  else if (field) emit('update:options', pickSessionOption(props.options, field, value))
 }
 </script>
 
 <template>
-  <div class="htw:flex htw:flex-col htw:gap-3 htw:p-3">
-    <div class="htw:flex htw:items-center htw:gap-2 htw:min-w-0">
+  <div class="htw:flex htw:flex-col htw:gap-0.5 htw:p-1">
+    <div class="htw:flex htw:items-center htw:gap-2 htw:min-w-0 htw:px-2 htw:py-1.5">
       <AgentLogo :icon="agent?.icon" :size="16" class="htw:flex-none htw:text-agent" />
       <strong class="htw:flex-1 htw:min-w-0 htw:overflow-hidden htw:text-[13px] htw:text-ellipsis htw:whitespace-nowrap">{{ agent?.name ?? agentId }}</strong>
-      <HstButton v-if="!locked" :ref="(el: any) => menu.trigger.value = el" color="flat" type="button" class="htw:inline-flex htw:items-center htw:gap-1 htw:py-1 htw:px-1.5 htw:text-muted htw:text-[12px]" aria-label="Switch agent" aria-haspopup="menu" :aria-expanded="menu.open.value" :disabled="disabled" @click="menu.toggle">
+      <HstButton v-if="!locked" color="flat" type="button" class="htw:inline-flex htw:items-center htw:gap-1 htw:py-1 htw:px-1.5 htw:text-muted htw:text-[12px]" aria-label="Switch agent" aria-haspopup="menu" :aria-expanded="active?.field === 'agent'" :disabled="disabled" v-on="trigger('agent')">
         Switch agent<BuiltinIcon icon="chevron-right" :size="12" />
       </HstButton>
-      <PromptMenu v-if="menu.open.value" :anchor="menu.anchor.value" label="Agents" :items="agentItems" radio ai @pick="switchAgent" @close="menu.close" />
     </div>
     <p v-if="loadingVisible" class="htw:m-0 htw:text-muted htw:text-[12px]" role="status">
       Loading models…
     </p>
-    <SessionRadioList v-if="selector('model')" label="Model" :selector="selector('model')!" :current="sessionValue(selector('model'), options?.model)" :disabled="disabled" @pick="pick('model', $event)" />
-    <SessionRadioList v-if="selector('effort')" label="Reasoning effort" :selector="selector('effort')!" :current="sessionValue(selector('effort'), options?.effort)" :disabled="disabled" @pick="pick('effort', $event)" />
-    <SessionRadioList v-if="selector('mode')" label="Mode" :selector="selector('mode')!" :current="sessionValue(selector('mode'), options?.mode)" :disabled="disabled" @pick="pick('mode', $event)" />
+    <HstButton v-for="field in fields" :key="field" color="flat" type="button" class="htw:flex htw:w-full htw:items-center htw:gap-2 htw:px-2 htw:py-1.5 htw:text-body htw:text-[12px] htw:aria-expanded:bg-chip" aria-haspopup="menu" :aria-expanded="active?.field === field" :disabled="disabled" v-on="trigger(field)">
+      <span class="htw:shrink-0">{{ labels[field] }}</span>
+      <span class="htw:ml-auto htw:truncate htw:text-muted">{{ sessionLabel(config?.[field], options?.[field]) }}</span>
+      <BuiltinIcon class="htw:shrink-0 htw:text-muted" icon="chevron-right" :size="12" />
+    </HstButton>
+    <PromptMenu v-if="active && !disabled && items.length" :key="active.field" ref="menu" :anchor="active.anchor" :label="labels[active.field]" :items="items" @pick="pick" @close="close" />
   </div>
 </template>
