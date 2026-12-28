@@ -22,6 +22,8 @@ export interface SupportPlugin {
   id: string
   moduleName: string
   setupFn: string | string[]
+  /** Dev-only source requiring a remount. Omit parts handled by HMR, or return undefined for full source. */
+  getStoryReloadSource?: (source: string, filename: string) => string | undefined
   importStoriesPrepend?: string
   importStoryComponent: (file: ServerStoryFile, index: number) => string
 }

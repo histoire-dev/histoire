@@ -3,6 +3,7 @@ import type { Plugin } from 'histoire'
 import generateStoryCommand from './commands/generate-story.server.js'
 import { collectVaporPlugin } from './util/collect-vapor.js'
 import { listComponentFiles } from './util/list-components.js'
+import { getStoryReloadSource } from './util/story-reload.js'
 import { templateLanguagePlugin } from './util/template-language.js'
 import { getUiLibraryInlineDeps } from './util/ui-libraries.js'
 
@@ -52,6 +53,7 @@ export function HstVue(): Plugin {
       id: 'vue3',
       moduleName: '@histoire/plugin-vue',
       setupFn: 'setupVue3',
+      getStoryReloadSource,
       importStoriesPrepend: `import { defineAsyncComponent as defineAsyncComponentVue3 } from 'vue'`,
       importStoryComponent: (file, index) => `const Comp${index} = defineAsyncComponentVue3(() => import(${JSON.stringify(file.moduleId)}))`,
     },

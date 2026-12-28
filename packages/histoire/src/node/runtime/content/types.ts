@@ -12,6 +12,8 @@ export interface SourceContentEntry {
   text?: string
   /** SHA-256 of full UTF-8 source. */
   sha256?: string
+  /** Dev-only digest excluding changes applied in place by framework HMR. */
+  reloadSha256?: string
   /** Canonical read identity for later freshness checks. */
   identity?: ContentIdentity
   /** Bounded reason for unavailable source. */

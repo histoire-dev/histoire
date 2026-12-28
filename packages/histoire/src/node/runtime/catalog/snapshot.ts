@@ -48,7 +48,7 @@ export async function captureCatalogSnapshot(ctx: Context, options: SnapshotOpti
     if (content.source.kind === 'unavailable') diagnostics.push({ filePath: file.relativePath, storyId: file.story.id, code: 'SOURCE_UNAVAILABLE', message: sanitizeDiagnosticMessage(content.source.reason, ctx.root, options.secret) })
     if (content.docsUnavailableReason) diagnostics.push({ filePath: file.relativePath, storyId: file.story.id, code: 'DOCS_UNAVAILABLE', message: sanitizeDiagnosticMessage(content.docsUnavailableReason, ctx.root, options.secret) })
     if (outcome?.sourceSha256 && content.source.sha256 && outcome.sourceSha256 !== content.source.sha256) throw new CatalogContentChangedError('Source changed after story collection')
-    const runtimeRevision = getStoryRuntimeRevision(content.source.sha256, file)
+    const runtimeRevision = getStoryRuntimeRevision(content.source.reloadSha256 ?? content.source.sha256, file)
     const story: CatalogStory = {
       id: file.story.id,
       title: file.story.title,

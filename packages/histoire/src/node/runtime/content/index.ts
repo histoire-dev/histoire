@@ -27,6 +27,19 @@ export async function indexStoryContent(root: string, file: ServerStoryFile, opt
     try {
       const captured = await readText(root, file.path)
       source = { kind: 'file', absolutePath: captured.identity.absolutePath, registeredPath: file.path, sha256: captured.sha256, identity: captured.identity }
+      const ctx = options.context
+      if (ctx?.mode === 'dev') {
+        const plugin = ctx.supportPlugins?.find(plugin => plugin.id === file.supportPluginId)
+        try {
+          const reloadSource = plugin?.getStoryReloadSource?.(captured.text, file.path)
+          if (reloadSource != null) {
+            source.reloadSha256 = hashContent(reloadSource)
+          }
+        }
+        catch {
+          // A failed HMR classification must still publish the exact source and force a reload.
+        }
+      }
     }
     catch (error) {
       if (error instanceof CatalogContentChangedError) throw error

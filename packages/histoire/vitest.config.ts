@@ -19,7 +19,8 @@ export default defineConfig({
       // import `vue`. Vue is only installed in that package, so a spec driving
       // their reactivity needs an explicit path to the very entry the stores
       // themselves resolve (one shared Vue instance).
-      { find: 'vue', replacement: resolve(currentDir, '../histoire-app/node_modules/vue/index.mjs') },
+      // Leave subpaths such as vue/compiler-sfc to the importing plugin.
+      { find: /^vue$/, replacement: resolve(currentDir, '../histoire-app/node_modules/vue/index.mjs') },
       // Real compatibility-store tests share this Pinia dependency and the
       // same Vue alias as app sources, without importing vendor-bundled Vue.
       { find: 'pinia', replacement: resolve(currentDir, '../histoire-vendors/node_modules/pinia/dist/pinia.mjs') },
