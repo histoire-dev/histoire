@@ -69,8 +69,8 @@ function submit() {
 </script>
 
 <template>
-  <section class="htw:w-90 htw:[max-width:calc(100vw_-_24px)] htw:rounded-panel htw:bg-surface htw:text-text htw:overflow-hidden" :class="flat ? 'htw:shadow-none' : 'htw:shadow-panel'" aria-label="Comment conversation" @keydown.escape.stop.prevent="emit('close')">
-    <CommentContext :title="title" :thread="thread" minimizable @minimize="emit('close')">
+  <section class="htw:flex htw:flex-col htw:max-h-[calc(100dvh_-_24px)] htw:w-90 htw:[max-width:calc(100vw_-_24px)] htw:rounded-panel htw:bg-surface htw:text-text htw:overflow-hidden" :class="flat ? 'htw:shadow-none' : 'htw:shadow-panel'" aria-label="Comment conversation" @keydown.escape.stop.prevent="emit('close')">
+    <CommentContext class="htw:flex-none" :title="title" :thread="thread" minimizable @minimize="emit('close')">
       <template #actions>
         <HstButton icon-only color="flat" type="button" :disabled="disabled" :aria-label="thread.status === 'resolved' ? 'Reopen comment' : 'Resolve comment'" :title="thread.status === 'resolved' ? 'Reopen' : 'Resolve'" class="htw:text-muted" @click="emit('resolve', thread.status !== 'resolved')">
           <BuiltinIcon :icon="thread.status === 'resolved' ? 'renew' : 'checkmark'" :size="16" />
@@ -80,7 +80,7 @@ function submit() {
         </HstButton>
       </template>
     </CommentContext>
-    <div ref="scroller" class="htw:[max-height:min(50vh,_400px)] htw:overflow-auto htw:py-4 htw:px-3.5">
+    <div ref="scroller" class="htw:min-h-0 htw:[max-height:min(55dvh,_440px)] htw:overflow-auto htw:overscroll-contain htw:p-3">
       <div ref="log">
         <ThreadMessage author="user" name="You" :at="thread.createdAt" :body="thread.body" :attachments="thread.attachments" />
         <ThreadMessage
@@ -105,7 +105,7 @@ function submit() {
         <AgentPendingInput v-if="busy" :thread-id="thread.id" />
       </div>
     </div>
-    <form class="htw:p-2.5 htw:border-t htw:border-border" @submit.prevent="submit">
+    <form class="htw:flex-none htw:max-h-[45dvh] htw:overflow-auto htw:p-2 htw:border-t htw:border-border" @submit.prevent="submit">
       <!-- Keyed by thread so a late upload of the previous thread cannot land in this draft. -->
       <AgentPrompt :key="thread.id" ref="prompt" :model-value="draft.body" :attachments="draft.attachments" :options="options ?? thread.options" compact label="Reply to comment" :placeholder="busy ? 'Agent is working…' : keptPlanning ? PLAN_FOLLOW_UP_PLACEHOLDER : 'Reply…'" :agents="thread.agentId ? agents : usable" :agent-id="thread.agentId ?? agentId" :agent-locked="Boolean(thread.agentId)" :busy="busy" :disabled="disabled" @update:model-value="edit({ body: $event })" @update:attachments="edit({ attachments: $event })" @update:options="chooseOptions" @choose="choose" @send="submit" />
     </form>

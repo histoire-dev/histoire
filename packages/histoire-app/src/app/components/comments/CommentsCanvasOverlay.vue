@@ -4,6 +4,7 @@ import type { AiThreads } from '../../stores/ai-threads.js'
 import { getHistoireTargetKey } from '@histoire/protocol'
 import { isPinnedThread } from '@histoire/shared'
 import { useHistoireContext, useHistoireResource } from '@histoire/vue/internal'
+import { useResizeObserver } from '@vueuse/core'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useCanvasFrames, useCanvasStore } from '../../composables/canvas-settings.js'
 import { useCommentScreenshot } from './capture.js'
@@ -41,7 +42,12 @@ useHistoireResource(context.session.subscribe(value => snapshot.value = value))
 const canvas = useCanvasStore()
 const frames = useCanvasFrames()
 const tick = ref(0)
-const viewport = ref({ width: 1024, height: 768 })
+const card = ref<HTMLElement>()
+const cardSize = ref({ width: 0, height: 0 })
+/** Streaming replies, attachments and question cards all change the available placement. */
+useResizeObserver(card, ([entry]) => {
+  cardSize.value = entry.contentRect
+})
 const draftOwner = shallowRef<{ id: string, documentId: string } | null>(null)
 const capture = useCommentScreenshot(props.model, frames, canvas)
 const picker = useCommentPick(props.model, frames)
@@ -100,10 +106,14 @@ const draftAnchor = computed(() => {
   return frame?.documentId === draftOwner.value.documentId ? position(draft) : null
 })
 const anchor = computed(() => props.model.draft.value ? draftAnchor.value : active.value ? position(active.value) : null)
+/** Stay next to the pin until the card reaches a viewport edge. */
+function fitCard(position: number, size: number, limit: number) {
+  return Math.max(12, Math.min(position, limit - size - 12))
+}
 const cardStyle = computed(() => anchor.value
   ? {
-      left: `${Math.max(12, Math.min(anchor.value.x + 24, viewport.value.width - 372))}px`,
-      top: `${Math.max(12, Math.min(anchor.value.y + 12, viewport.value.height - 430))}px`,
+      left: `${fitCard(anchor.value.x + 24, cardSize.value.width, window.innerWidth)}px`,
+      top: `${fitCard(anchor.value.y + 12, cardSize.value.height, window.innerHeight)}px`,
     }
   : undefined)
 
@@ -116,7 +126,6 @@ function title(pin: PinTarget): string {
 }
 /** Browser resize changes overlay projection, never saved logical coordinates. */
 function resize() {
-  viewport.value = { width: window.innerWidth, height: window.innerHeight }
   tick.value++
 }
 useFrameGeometryTick(canvas, frames, tick)
@@ -150,9 +159,9 @@ onBeforeUnmount(() => {
     <div v-if="draftAnchor" class="canvas-comment-pin htw:fixed htw:[z-index:28] htw:[transform:translateY(-100%)] htw:pointer-events-auto" :style="{ left: `${draftAnchor.x}px`, top: `${draftAnchor.y}px` }">
       <CommentPin active temporary />
     </div>
-    <div v-if="anchor && cardStyle" class="canvas-comment-overlay htw:fixed htw:[z-index:32] htw:pointer-events-auto" :style="cardStyle">
+    <div v-if="anchor && cardStyle" ref="card" class="canvas-comment-overlay htw:fixed htw:w-90 htw:max-w-[calc(100vw_-_24px)] htw:max-h-[calc(100dvh_-_24px)] htw:flex htw:flex-col htw:[z-index:32] htw:pointer-events-auto" :style="cardStyle">
       <!-- Scroll wrapper owns elevation so clipping cannot cut off the shadow. -->
-      <div class="htw:[max-height:calc(100vh_-_24px)] htw:overflow-auto htw:rounded-panel htw:shadow-panel">
+      <div class="htw:min-h-0 htw:overflow-auto htw:rounded-panel htw:shadow-panel">
         <CommentComposer v-if="model.draft.value" flat :draft="model.draft.value" :title="title(model.draft.value)" :agents="agents" :capturing="Boolean(capture.requestId.value) || model.pending.value" @send="model.sendDraft" @attach="capture.capture" @close="model.dismiss" @setup-agent="emit('setupAgent')" @remove-screenshot="capture.remove" />
         <CommentThread v-else-if="selected" flat :thread="selected" :title="title(selected)" :agents="agents" :disabled="!model.available.value" @reply="model.reply" @resolve="model.archive(selected!.id, $event)" @remove="model.remove(selected!.id)" @close="model.dismiss" />
       </div>
@@ -163,7 +172,7 @@ onBeforeUnmount(() => {
         leave-to-class="htw:opacity-0 htw:-translate-y-1.5 htw:motion-reduce:transform-none"
         appear
       >
-        <p v-if="model.error.value" class="htw:max-w-85 htw:mt-2 htw:mx-0 htw:mb-0 htw:py-2.25 htw:px-3 htw:rounded-control htw:bg-danger-soft htw:text-danger-text htw:text-[12px]" role="alert">
+        <p v-if="model.error.value" class="htw:max-w-85 htw:overflow-auto htw:mt-2 htw:mx-0 htw:mb-0 htw:py-2.25 htw:px-3 htw:rounded-control htw:bg-danger-soft htw:text-danger-text htw:text-[12px]" role="alert">
           {{ model.error.value }}
         </p>
       </Transition>

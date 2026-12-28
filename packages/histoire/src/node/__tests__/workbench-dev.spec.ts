@@ -92,6 +92,27 @@ describe('standalone dev feature ownership', () => {
     finally { await context.close() }
   })
 
+  it('keeps an open pin through story HMR but dismisses it when the source changes', async () => {
+    const context = await controlsFixture()
+    const comment = commentFixture({ context: { storyId: 'a:b', variantId: 'c' }, status: 'working' })
+    context.threads.threads.value = [comment]
+    try {
+      await context.controls.selectComment(comment.id)
+      context.fixture.descriptor.revision = 'edited-story'
+      context.fixture.emitCatalog()
+      context.fixture.ready()
+      expect(context.session.getSnapshot().source?.revision).toBe('edited-story')
+      expect(context.threads.activeId.value).toBe(comment.id)
+      expect(context.canvas.tool).toBe('comment')
+
+      context.fixture.descriptor.epoch = 'another-server'
+      context.fixture.emitCatalog()
+      expect(context.threads.activeId.value).toBeNull()
+      expect(context.canvas.tool).toBe('select')
+    }
+    finally { await context.close() }
+  })
+
   it('aligns screenshot selection with captured registered frame and rejects mismatched registration', async () => {
     const context = await controlsFixture()
     const target = { storyId: 'a:b', variantId: 'other', frameKey: getHistoireTargetKey({ storyId: 'a:b', variantId: 'other' }) }

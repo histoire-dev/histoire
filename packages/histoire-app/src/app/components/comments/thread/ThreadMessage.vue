@@ -41,30 +41,33 @@ const phases = computed(() => groupActivityPhases(props.steps ?? []))
 </script>
 
 <template>
-  <article class="htw:flex htw:gap-2.5 htw:mt-0 htw:mx-0 htw:mb-4.5 htw:group/message htw:last:mb-0" :data-author="author">
-    <span class="htw:grid htw:place-items-center htw:flex-none htw:w-7 htw:h-7 htw:rounded-full htw:bg-chip htw:text-muted htw:group-data-[author=agent]/message:bg-agent-soft htw:group-data-[author=agent]/message:text-agent-text">
-      <AgentLogo v-if="author === 'agent'" :icon="icon" :size="16" />
-      <BuiltinIcon v-else icon="user-avatar" :size="16" />
-    </span>
-    <div class="htw:min-w-0 htw:flex-1">
-      <header class="htw:flex htw:flex-wrap htw:items-baseline htw:gap-1.75 htw:mb-1">
-        <strong class="htw:text-[12px]">{{ name }}</strong><time v-if="at" :datetime="at" :title="at" class="htw:text-muted htw:text-[11px]">{{ commentAge(at) }}</time>
-      </header>
-      <AgentPlan v-if="plan?.length" :entries="plan" :live="streaming" />
-      <div v-if="phases.length" class="htw:grid htw:[grid-template-columns:minmax(0,_1fr)] htw:gap-0.25 htw:mb-1.5">
-        <AgentActivityPhase v-for="phase in phases" :key="phase.id" :phase="phase" />
-      </div>
-      <AgentPlanDecision v-for="(decision, index) in decisions" :key="index" :decision="decision" />
-      <p v-if="failed" class="failed htw:m-0 htw:text-[12px] htw:leading-[1.6] htw:whitespace-pre-wrap htw:wrap-anywhere htw:flex htw:items-center htw:gap-1.5 htw:text-danger-text" role="alert">
-        <BuiltinIcon icon="error-filled" :size="14" />{{ body }}
-      </p>
-      <AgentMarkdown v-else-if="author === 'agent' && body" :text="body" :streaming="streaming" />
-      <p v-else-if="body" class="plain htw:m-0 htw:text-[12px] htw:leading-[1.6] htw:text-body htw:whitespace-pre-wrap htw:wrap-anywhere">
-        {{ body }}
-      </p>
-      <AttachmentStrip v-if="attachments?.length" class="attachments htw:mt-1.5" :attachments="attachments" linked />
-      <code v-for="change in changes" :key="change.file" class="htw:flex htw:items-center htw:flex-wrap htw:gap-1.25 htw:w-fit htw:mt-1.5 htw:py-1.25 htw:px-1.75 htw:rounded-[6px] htw:bg-chip htw:text-[10px] htw:wrap-anywhere"><BuiltinIcon icon="code" :size="16" />{{ change.file }} <span class="added htw:text-accent-link">+{{ change.added }}</span><span class="removed htw:text-danger-text">-{{ change.removed }}</span></code>
-      <slot />
+  <article class="htw:min-w-0 htw:mb-3.5 htw:last:mb-0" :data-author="author">
+    <header class="htw:flex htw:items-center htw:gap-1.5 htw:mb-1">
+      <AgentLogo v-if="author === 'agent'" class="htw:flex-none htw:text-agent" :icon="icon" :size="14" />
+      <BuiltinIcon v-else class="htw:flex-none htw:text-muted" icon="user-avatar" :size="14" />
+      <strong class="htw:min-w-0 htw:truncate htw:text-[12px]">{{ name }}</strong>
+      <time v-if="at" :datetime="at" :title="at" class="htw:flex-none htw:ml-auto htw:text-muted htw:text-[11px]">{{ commentAge(at) }}</time>
+    </header>
+    <AgentPlan v-if="plan?.length" :entries="plan" :live="streaming" />
+    <div v-if="phases.length" class="htw:grid htw:[grid-template-columns:minmax(0,_1fr)] htw:gap-0.25 htw:mb-1.5">
+      <AgentActivityPhase v-for="phase in phases" :key="phase.id" :phase="phase" />
     </div>
+    <AgentPlanDecision v-for="(decision, index) in decisions" :key="index" :decision="decision" />
+    <p v-if="failed" class="failed htw:m-0 htw:text-[12px] htw:leading-[1.6] htw:whitespace-pre-wrap htw:wrap-anywhere htw:flex htw:items-center htw:gap-1.5 htw:text-danger-text" role="alert">
+      <BuiltinIcon icon="error-filled" :size="14" />{{ body }}
+    </p>
+    <AgentMarkdown v-else-if="author === 'agent' && body" :text="body" :streaming="streaming" />
+    <p v-else-if="body" class="plain htw:m-0 htw:text-[12px] htw:leading-[1.6] htw:text-body htw:whitespace-pre-wrap htw:wrap-anywhere">
+      {{ body }}
+    </p>
+    <AttachmentStrip v-if="attachments?.length" class="attachments htw:mt-1.5" :attachments="attachments" linked />
+    <div v-if="changes?.length" class="htw:mt-1.5 htw:grid htw:gap-1 htw:rounded-control htw:bg-chip htw:px-2 htw:py-1.5">
+      <code v-for="change in changes" :key="change.file" class="htw:flex htw:min-w-0 htw:items-center htw:gap-1.5 htw:text-[10px]">
+        <BuiltinIcon class="htw:flex-none htw:text-muted" icon="code" :size="13" />
+        <span class="htw:min-w-0 htw:flex-1 htw:wrap-anywhere">{{ change.file }}</span>
+        <span class="htw:flex-none htw:whitespace-nowrap htw:tabular-nums"><span class="added htw:text-accent-link">+{{ change.added }}</span> <span class="removed htw:text-danger-text">-{{ change.removed }}</span></span>
+      </code>
+    </div>
+    <slot />
   </article>
 </template>

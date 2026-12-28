@@ -50,7 +50,7 @@ export function createWorkbenchDevControls(options: WorkbenchDevOptions, threads
   const screenshotTrigger = ref(0)
   let active = true
   let generation = 0
-  let sourceOwner = JSON.stringify(options.session.getSnapshot().source)
+  let sourceOwner = options.session.getSnapshot().source
   const commentAgents = computed<UiCommentAgent[]>(() => {
     const snapshot = agents.state.value
     return snapshot.agents.map((agent) => {
@@ -80,11 +80,14 @@ export function createWorkbenchDevControls(options: WorkbenchDevOptions, threads
     if (!value) threads.dismiss()
   }, { flush: 'sync' })
   const stopSource = options.session.subscribe((snapshot) => {
-    const next = JSON.stringify(snapshot.source)
-    if (next !== sourceOwner) {
+    const next = snapshot.source
+    const replaced = next?.sourceId !== sourceOwner?.sourceId || next?.epoch !== sourceOwner?.epoch || next?.url !== sourceOwner?.url
+    if (replaced || next?.revision !== sourceOwner?.revision) {
       sourceOwner = next
       generation++
-      commentMode.value = false
+      // HMR replaces the story document. Only unsaved picks belong to that document.
+      if (replaced) commentMode.value = false
+      else threads.dismissDraft()
     }
     const capture = screenshotTarget.value
     if (capture && (snapshot.selection?.storyId !== capture.storyId || snapshot.selection.variantId !== capture.variantId)) screenshotTarget.value = undefined

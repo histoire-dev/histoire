@@ -6,7 +6,7 @@ const THRESHOLD = 24
 
 /**
  * Keeps a scroll container pinned to its bottom: when `key` changes (another thread
- * opens) and whenever its content grows (new messages, streamed text, async markdown),
+ * opens) and as its content or available space changes,
  * unless the user scrolled up to read history.
  * @param container Scrollable element.
  * @param content Element wrapping all scrollable content; its size changes are observed.
@@ -31,8 +31,11 @@ export function useStickToBottom(container: Ref<HTMLElement | undefined>, conten
   }, { flush: 'post' })
   watch([container, content], ([element, inner], [previous, previousInner]) => {
     previous?.removeEventListener('scroll', scrolled)
+    if (previous) observer?.unobserve(previous)
     if (previousInner) observer?.unobserve(previousInner)
     element?.addEventListener('scroll', scrolled, { passive: true })
+    // A taller composer or smaller viewport can hide the last line without changing the log.
+    if (element) observer?.observe(element)
     if (inner) observer?.observe(inner)
     pin()
   }, { flush: 'post', immediate: true })
