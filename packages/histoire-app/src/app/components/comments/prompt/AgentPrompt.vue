@@ -3,7 +3,7 @@ import type { UiCommentAgent, UiCommentAttachment, UiCommentSessionOptions } fro
 import type { PromptCapture } from './actions.js'
 import type { PromptSuggestionSources } from './suggestions.js'
 import { BuiltinIcon, HstButton, useLoadingDelay } from '@histoire/controls/vue'
-import { computed, ref, useId, watch } from 'vue'
+import { computed, onMounted, ref, useId, watch } from 'vue'
 import { useAgentDiscovery } from '../../../composables/agent-discovery.js'
 import { useAgentsStore } from '../../../stores/agents.js'
 import { searchProjectFiles } from '../../../util/comments-http.js'
@@ -72,6 +72,8 @@ defineSlots<{
   extra?: () => any
 }>()
 const input = ref<HTMLTextAreaElement>()
+// Draft and reply prompts are keyed by conversation, so updates never steal focus.
+onMounted(() => input.value?.focus())
 const picker = ref<HTMLInputElement>()
 const listId = `prompt-suggestions-${useId()}`
 useAutoGrow(input, () => props.modelValue)

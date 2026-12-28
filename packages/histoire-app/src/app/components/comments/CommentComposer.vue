@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { UiAiThreadDraft, UiCommentAgent, UiCommentAttachment, UiCommentSessionOptions } from '@histoire/shared'
 import { BuiltinIcon, HstButton } from '@histoire/controls/vue'
-import { nextTick, onMounted, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 
 import CommentContext from './CommentContext.vue'
 import { useCommentDestination } from './destination.js'
@@ -34,20 +34,15 @@ const emit = defineEmits<{
 const body = ref(props.draft.body)
 const attachments = ref<UiCommentAttachment[]>(props.draft.attachments ?? [])
 const options = ref<UiCommentSessionOptions>({})
-const prompt = ref<InstanceType<typeof AgentPrompt>>()
 const { agentId, usable, choose, reset } = useCommentDestination(() => props.agents)
-watch(() => props.draft.id, async () => {
+watch(() => props.draft.id, () => {
   body.value = props.draft.body
   attachments.value = props.draft.attachments ?? []
   options.value = {}
   reset()
-  // The keyed prompt remounts for the new draft; focus the fresh field.
-  await nextTick()
-  prompt.value?.focus()
 })
 // Session choices are agent-specific (models, modes); another agent starts from its defaults.
 watch(agentId, () => options.value = {})
-onMounted(() => prompt.value?.focus())
 /** Attach menu and capture shortcut share the current capture gate. */
 function attach() {
   if (!props.capturing) emit('attach')
@@ -72,7 +67,7 @@ function send() {
     </div>
     <div class="htw:p-3">
       <!-- Keyed by draft so a late upload of the previous draft cannot land in this one. -->
-      <AgentPrompt :key="draft.id" ref="prompt" v-model="body" v-model:attachments="attachments" v-model:options="options" label="Comment message" placeholder="Describe what to change…" :agents="usable" :agent-id="agentId" :pending="capturing" :capture="attach" :screenshot="draft.screenshot" @remove-screenshot="emit('removeScreenshot')" @choose="choose" @send="send" @setup-agent="emit('setupAgent')" />
+      <AgentPrompt :key="draft.id" v-model="body" v-model:attachments="attachments" v-model:options="options" label="Comment message" placeholder="Describe what to change…" :agents="usable" :agent-id="agentId" :pending="capturing" :capture="attach" :screenshot="draft.screenshot" @remove-screenshot="emit('removeScreenshot')" @choose="choose" @send="send" @setup-agent="emit('setupAgent')" />
     </div>
   </form>
 </template>

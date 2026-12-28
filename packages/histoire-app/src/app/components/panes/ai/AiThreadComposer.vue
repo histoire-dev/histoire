@@ -2,7 +2,7 @@
 import type { UiCommentAgent, UiCommentAttachment, UiCommentSessionOptions } from '@histoire/shared'
 import type { AiThreads } from '../../../stores/ai-threads.js'
 import { useHistoireSnapshot } from '@histoire/vue'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useCommentDestination } from '../../comments/destination.js'
 import AgentPrompt from '../../comments/prompt/AgentPrompt.vue'
 import ContextChip from '../../comments/prompt/ContextChip.vue'
@@ -21,9 +21,6 @@ const emit = defineEmits<{
   setupAgent: []
 }>()
 const body = ref('')
-const prompt = ref<InstanceType<typeof AgentPrompt>>()
-// The view opens on purpose to write a message.
-onMounted(() => prompt.value?.focus())
 const attachments = ref<UiCommentAttachment[]>([])
 const options = ref<UiCommentSessionOptions>({})
 const { agentId, usable, choose, reset } = useCommentDestination(() => props.agents)
@@ -61,7 +58,7 @@ function send() {
   <section class="htw:flex htw:flex-1 htw:flex-col htw:min-h-0" aria-label="New AI thread">
     <AiThreadHeader title="New thread" @back="model.back()" />
     <form class="htw:p-pane-gutter" @submit.prevent="send">
-      <AgentPrompt ref="prompt" v-model="body" v-model:attachments="attachments" v-model:options="options" :capture="capture" label="New AI thread" placeholder="Ask the agent to create or change stories…" :agents="usable" :agent-id="agentId" :pending="model.pending.value" :disabled="!model.available.value" @choose="choose" @send="send" @setup-agent="emit('setupAgent')">
+      <AgentPrompt v-model="body" v-model:attachments="attachments" v-model:options="options" :capture="capture" label="New AI thread" placeholder="Ask the agent to create or change stories…" :agents="usable" :agent-id="agentId" :pending="model.pending.value" :disabled="!model.available.value" @choose="choose" @send="send" @setup-agent="emit('setupAgent')">
         <template v-if="context" #chips>
           <ContextChip :label="context.label" title="Story sent as context" removable @remove="storyRemoved = true" />
         </template>

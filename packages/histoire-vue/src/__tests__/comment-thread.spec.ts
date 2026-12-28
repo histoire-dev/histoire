@@ -9,10 +9,12 @@ describe('comment thread drafts', () => {
   it('scopes unsent replies to their thread while retaining a same-thread draft through updates', async () => {
     const first = commentFixture({ agentId: 'first-agent' })
     const second = commentFixture({ agentId: 'second-agent' })
-    const wrapper = mount(CommentThread, { props: { thread: first, title: 'First', agents: [] }, global: { stubs: { CommentContext: true, BuiltinIcon: true } } })
+    const wrapper = mount(CommentThread, { attachTo: document.body, props: { thread: first, title: 'First', agents: [] }, global: { stubs: { CommentContext: true, BuiltinIcon: true } } })
     try {
+      expect(document.activeElement).toBe(wrapper.get('textarea').element)
       await wrapper.get('textarea').setValue('Instruction for first comment')
       await wrapper.setProps({ thread: second, title: 'Second' })
+      expect(document.activeElement).toBe(wrapper.get('textarea').element)
       expect((wrapper.get('textarea').element as HTMLTextAreaElement).value).toBe('')
       await wrapper.get('textarea').setValue('Instruction for second comment')
       await wrapper.setProps({ thread: { ...second, updatedAt: '2026-10-04T12:00:00.000Z' } })
@@ -139,6 +141,7 @@ describe('comment thread reply', () => {
     const working = commentFixture({ status: 'working', agentId: 'claude' })
     const wrapper = mount(CommentThread, { attachTo: document.body, props: { thread: working, title: 'Button', agents }, global: { stubs: { BuiltinIcon: true, ThreadMessage: true } } })
     try {
+      wrapper.get('textarea').element.blur()
       await wrapper.setProps({ thread: { ...working, status: 'replied', thread: [{ author: 'agent', agentId: 'claude', at: '2026-10-03T10:01:00.000Z', body: 'Kept planning.', decisions: [{ plan: '# Plan', outcome: 'kept-planning' }] }] } })
       await flushPromises()
       expect(wrapper.get('textarea').attributes('placeholder')).toBe('What should change in the plan?')
