@@ -38,9 +38,35 @@ const emit = defineEmits<{
   resolve: [resolved: boolean]
   /** Remove persisted comment. */
   remove: []
+  /** Move the floating card in viewport coordinates, leaving the pin untouched. */
+  move: [point: { x: number, y: number }]
   /** Dismiss floating thread. */
   close: []
 }>()
+/** Offset inside the header keeps the grab point under the pointer across iframe boundaries. */
+let drag: { pointerId: number, threadId: string, x: number, y: number } | undefined
+
+/** Capture only primary header presses outside the action buttons. */
+function startDrag(event: PointerEvent) {
+  if (!event.isPrimary || event.button !== 0 || drag || (event.target as Element).closest('button')) return
+  const header = event.currentTarget as HTMLElement
+  const rect = header.getBoundingClientRect()
+  event.preventDefault()
+  header.setPointerCapture(event.pointerId)
+  drag = { pointerId: event.pointerId, threadId: props.thread.id, x: event.clientX - rect.left, y: event.clientY - rect.top }
+}
+
+/** Ignore other pointers and gestures started on another conversation. */
+function moveDrag(event: PointerEvent) {
+  if (drag?.pointerId !== event.pointerId || drag.threadId !== props.thread.id) return
+  emit('move', { x: event.clientX - drag.x, y: event.clientY - drag.y })
+}
+
+/** Pointer up and cancellation both release native capture. */
+function endDrag(event: PointerEvent) {
+  if (drag?.pointerId === event.pointerId) drag = undefined
+}
+
 const model = useAiThreads()
 /** Live output of the working agent, if any. */
 const live = computed(() => model?.streaming.value[props.thread.id])
@@ -73,7 +99,16 @@ function submit() {
 
 <template>
   <section class="htw:flex htw:flex-col htw:max-h-[calc(100dvh_-_24px)] htw:w-90 htw:[max-width:calc(100vw_-_24px)] htw:rounded-panel htw:bg-surface htw:text-text htw:overflow-hidden" :class="flat ? 'htw:shadow-none' : 'htw:shadow-panel'" aria-label="Comment conversation" @keydown.escape.stop.prevent="emit('close')">
-    <CommentContext class="htw:flex-none" :title="title" :thread="thread" minimizable @minimize="emit('close')">
+    <CommentContext
+      class="htw:flex-none htw:touch-none htw:select-none htw:cursor-grab htw:active:cursor-grabbing"
+      :title="title"
+      :thread="thread"
+      minimizable
+      @pointerdown="startDrag"
+      @pointermove="moveDrag"
+      @lostpointercapture="endDrag"
+      @minimize="emit('close')"
+    >
       <template #actions>
         <HstButton icon-only color="flat" type="button" :disabled="disabled" :aria-label="thread.status === 'resolved' ? 'Reopen comment' : 'Resolve comment'" :title="thread.status === 'resolved' ? 'Reopen' : 'Resolve'" class="htw:text-muted" @click="emit('resolve', thread.status !== 'resolved')">
           <BuiltinIcon :icon="thread.status === 'resolved' ? 'renew' : 'checkmark'" :size="16" />

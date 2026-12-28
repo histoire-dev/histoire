@@ -106,14 +106,19 @@ const draftAnchor = computed(() => {
   return frame?.documentId === draftOwner.value.documentId ? position(draft) : null
 })
 const anchor = computed(() => props.model.draft.value ? draftAnchor.value : active.value ? position(active.value) : null)
-/** Stay next to the pin until the card reaches a viewport edge. */
+/** Manual placement lasts for this open thread, including story updates. */
+const placement = shallowRef<{ x: number, y: number }>()
+watch(() => active.value?.id, () => {
+  placement.value = undefined
+})
+/** Keep both automatic and dragged positions within reach. */
 function fitCard(position: number, size: number, limit: number) {
   return Math.max(12, Math.min(position, limit - size - 12))
 }
 const cardStyle = computed(() => anchor.value
   ? {
-      left: `${fitCard(anchor.value.x + 24, cardSize.value.width, window.innerWidth)}px`,
-      top: `${fitCard(anchor.value.y + 12, cardSize.value.height, window.innerHeight)}px`,
+      left: `${fitCard(placement.value?.x ?? anchor.value.x + 24, cardSize.value.width, window.innerWidth)}px`,
+      top: `${fitCard(placement.value?.y ?? anchor.value.y + 12, cardSize.value.height, window.innerHeight)}px`,
     }
   : undefined)
 
@@ -163,7 +168,7 @@ onBeforeUnmount(() => {
       <!-- Scroll wrapper owns elevation so clipping cannot cut off the shadow. -->
       <div class="htw:min-h-0 htw:overflow-auto htw:rounded-panel htw:shadow-panel">
         <CommentComposer v-if="model.draft.value" flat :draft="model.draft.value" :title="title(model.draft.value)" :agents="agents" :capturing="Boolean(capture.requestId.value) || model.pending.value" @send="model.sendDraft" @attach="capture.capture" @close="model.dismiss" @setup-agent="emit('setupAgent')" @remove-screenshot="capture.remove" />
-        <CommentThread v-else-if="selected" flat :capture="capture.captureReply" :thread="selected" :title="title(selected)" :agents="agents" :disabled="!model.available.value" @reply="model.reply" @resolve="model.archive(selected!.id, $event)" @remove="model.remove(selected!.id)" @close="model.dismiss" />
+        <CommentThread v-else-if="selected" flat :capture="capture.captureReply" :thread="selected" :title="title(selected)" :agents="agents" :disabled="!model.available.value" @move="placement = $event" @reply="model.reply" @resolve="model.archive(selected!.id, $event)" @remove="model.remove(selected!.id)" @close="model.dismiss" />
       </div>
       <Transition
         enter-active-class="htw:[transition:opacity_180ms_ease-out,transform_180ms_cubic-bezier(0.16,1,0.3,1)] htw:motion-reduce:transition-none"
