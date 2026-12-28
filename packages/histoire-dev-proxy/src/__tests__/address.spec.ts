@@ -1,3 +1,4 @@
+import { lookup } from 'node:dns/promises'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
@@ -31,7 +32,12 @@ it('moves the public listener to the configured address', async () => {
     expect(proxy.url).toBe(`http://127.0.0.1:${port}/`)
     expect(listening).toEqual([listening[0], proxy.url])
     expect((await (await fetch(proxy.url)).json()).origin).toBe(new URL(proxy.url).origin)
-    await expect(fetch(listening[0])).rejects.toThrow()
+    // Match server.listen's first address. Fetch can otherwise fall back to
+    // an unrelated server listening on the same port in the other IP family.
+    const initial = new URL(listening[0])
+    const { address, family } = await lookup(initial.hostname)
+    initial.hostname = family === 6 ? `[${address}]` : address
+    await expect(fetch(initial)).rejects.toMatchObject({ cause: { code: 'ECONNREFUSED' } })
   }
   finally {
     await proxy.close()
