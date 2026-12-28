@@ -66,6 +66,7 @@ export function createTestCollectionEligibility(ctx: Context, server: ViteDevSer
   const dependencies = new Set<string>()
   const tracker = createDependencyTracker()
   const container = server.environments?.client?.pluginContainer ?? server.pluginContainer
+  const resolvedIds = new Map<string, ReturnType<typeof container.resolveId>>()
   /** Virtual leaves are fingerprinted by the bytes the client container loads. */
   async function load(id: string): Promise<string | undefined> {
     const loaded = await container.load(id)
@@ -76,6 +77,7 @@ export function createTestCollectionEligibility(ctx: Context, server: ViteDevSer
     revision++
     token = {}
     modules.clear()
+    resolvedIds.clear()
     retireCollectionTransforms(ctx)
   }
   /** Watcher events touching proved graphs (or resolution) retire proofs, including files outside story roots. */
@@ -101,21 +103,32 @@ export function createTestCollectionEligibility(ctx: Context, server: ViteDevSer
   })
 
   /** Resolve before trusting runtime identities; unknown and external edges remain mounted. */
-  async function inspect(id: string, importer?: string, plumbing = false, signal?: AbortSignal): Promise<CollectionModuleAnalysis & { id: string, leaf?: string }> {
+  async function inspect(id: string, importer?: string, plumbing = false, signal?: AbortSignal, leafCache?: Map<string, Promise<string | undefined>>): Promise<CollectionModuleAnalysis & { id: string, leaf?: string }> {
     // Scan resolution preserves original package identities and aliases, without
     // replacing dependencies by opaque optimizer bundles shared with Vue itself.
     const resolutionOptions = { isEntry: false, scan: true }
-    const resolved = await container.resolveId(id, importer, resolutionOptions)
+    const resolveKey = `${importer ?? ''}\0${id}`
+    let pendingResolve = resolvedIds.get(resolveKey)
+    if (!pendingResolve) {
+      pendingResolve = container.resolveId(id, importer, resolutionOptions)
+      resolvedIds.set(resolveKey, pendingResolve)
+      pendingResolve.catch(() => {
+        if (resolvedIds.get(resolveKey) === pendingResolve) resolvedIds.delete(resolveKey)
+      })
+    }
+    const resolved = await pendingResolve
     throwIfTestAborted(signal)
     if (!resolved || resolved.external) {
       debugVitestBrowser('collection:unresolved-module', { id, importer })
       return { id, imports: [], safe: false, opaque: true }
     }
     const key = resolved.id
-    dependencies.add(key.split('?')[0])
+    const filePath = key.split('?')[0]
+    const isNewDependency = !dependencies.has(filePath)
+    dependencies.add(filePath)
     // Files outside the project root must participate in the same existing
     // watcher, otherwise successful definitions could survive dependency edits.
-    if (key.startsWith('/') && !key.includes('/node_modules/')) server.watcher.add(key.split('?')[0])
+    if (isNewDependency && key.startsWith('/') && !key.includes('/node_modules/')) server.watcher.add(filePath)
     if (key === STORY_VITEST_SHIM_ID) return { id: key, imports: [], safe: false }
     if (plumbing && key === clientRuntime) {
       const [app, shared] = await Promise.all(['@histoire/app', '@histoire/shared'].map(edge => container.resolveId(edge, key, resolutionOptions)))
@@ -132,8 +145,13 @@ export function createTestCollectionEligibility(ctx: Context, server: ViteDevSer
     // content fingerprint, checked on every reuse, makes them observable leaves.
     const ownedPlumbing = key === NOOP_ID || key === RESOLVED_GENERATED_GLOBAL_SETUP || key.startsWith(RESOLVED_GENERATED_SETUP_CODE) || key === '\0plugin-vue:export-helper'
     if (isInstalledModule(key) || (!key.startsWith('/') && !ownedPlumbing)) {
-      // Fingerprinted on every proof, never memoized: virtual bytes change without events.
-      const fingerprint = await fingerprintLeaf(key, load)
+      // Fingerprinted on every proof, never memoized across analyses: virtual bytes change without events.
+      let pendingFingerprint = leafCache?.get(key)
+      if (!pendingFingerprint) {
+        pendingFingerprint = fingerprintLeaf(key, load)
+        leafCache?.set(key, pendingFingerprint)
+      }
+      const fingerprint = await pendingFingerprint
       throwIfTestAborted(signal)
       if (!fingerprint) debugVitestBrowser('collection:unobserved-module', key)
       return fingerprint ? { id: key, imports: [], safe: false, leaf: fingerprint } : { id: key, imports: [], safe: false, opaque: true }
@@ -164,7 +182,7 @@ export function createTestCollectionEligibility(ctx: Context, server: ViteDevSer
   }
 
   /** Cycle-safe traversal checks every branch before accepting the root. */
-  async function prove(roots: string[], signal?: AbortSignal, observe = false): Promise<{ empty: boolean, observed: boolean, files: Set<string>, leaves: Map<string, string> }> {
+  async function prove(roots: string[], signal?: AbortSignal, observe = false, leafCache?: Map<string, Promise<string | undefined>>): Promise<{ empty: boolean, observed: boolean, files: Set<string>, leaves: Map<string, string> }> {
     const seen = new Set<string>()
     const files = new Set<string>()
     const leaves = new Map<string, string>()
@@ -173,7 +191,7 @@ export function createTestCollectionEligibility(ctx: Context, server: ViteDevSer
     /** Registration-bearing nodes still expose their static dependencies for cache invalidation. */
     async function walk(id: string, importer?: string, plumbing = false): Promise<void> {
       throwIfTestAborted(signal)
-      const node = await withTestAbort(() => inspect(id, importer, plumbing, signal), signal)
+      const node = await withTestAbort(() => inspect(id, importer, plumbing, signal, leafCache), signal)
       empty &&= node.safe
       observed &&= !node.opaque
       // Watched files and leaf fingerprints become the story's reuse evidence.
@@ -202,11 +220,12 @@ export function createTestCollectionEligibility(ctx: Context, server: ViteDevSer
       const captured = revision
       // Captured before any byte is read: later edits of these graphs retire the evidence.
       const since = tracker.current()
+      const leafCache = new Map<string, Promise<string | undefined>>()
       return withTestAbort(async () => {
-        const setup = await prove([SETUP_ID, GENERATED_GLOBAL_SETUP], signal, observe)
+        const setup = await prove([SETUP_ID, GENERATED_GLOBAL_SETUP], signal, observe, leafCache)
         const stories = ctx.storyFiles.filter(file => file.story && !file.story.docsOnly && (!storyId || (typeof storyId === 'string' ? file.story.id === storyId : storyId.includes(file.story.id))))
         const proofs = setup.empty || (observe && setup.observed)
-          ? await Promise.all(stories.map(async file => ({ id: file.story!.id, ...await prove([file.moduleId ?? file.path], signal, observe) })))
+          ? await Promise.all(stories.map(async file => ({ id: file.story!.id, ...await prove([file.moduleId ?? file.path], signal, observe, leafCache) })))
           : []
         throwIfTestAborted(signal)
         const current = captured === revision
