@@ -51,16 +51,40 @@ export function useFrameSnapshot(options: {
   })
   let cancelCapture = () => {}
 
-  watch([key, options.ready], async ([current, ready], _, onCleanup) => {
+  watch([key, options.ready, options.single], async ([current, ready, isSingle], _, onCleanup) => {
+    if (!current || isSingle) {
+      document.value = undefined
+      return
+    }
+    if (ready) {
+      if (!document.value) return
+      let retired = false
+      const frameWindow = options.container()?.querySelector('iframe')?.contentWindow ?? window
+      let raf1 = 0
+      let raf2 = 0
+      onCleanup(() => {
+        retired = true
+        frameWindow.cancelAnimationFrame(raf1)
+        frameWindow.cancelAnimationFrame(raf2)
+      })
+      raf1 = frameWindow.requestAnimationFrame(() => {
+        if (retired) return
+        raf2 = frameWindow.requestAnimationFrame(() => {
+          if (!retired && options.ready.value && key.value === current) {
+            document.value = undefined
+          }
+        })
+      })
+      return
+    }
     document.value = undefined
-    if (!current || ready) return
     // A fast pan can retire the frame before IndexedDB answers.
     let retired = false
     onCleanup(() => {
       retired = true
     })
     const stored = await getStore()?.get(current).catch(() => undefined)
-    if (retired || !stored || key.value !== current || options.ready.value) return
+    if (retired || !stored || key.value !== current || options.ready.value || options.single.value) return
     document.value = renderFrameSnapshot(stored, stored.css, new URL('__sandbox.html', options.previewBase()).href)
     // The stored size gives the cell its final height before the frame measures it.
     const target = options.target()

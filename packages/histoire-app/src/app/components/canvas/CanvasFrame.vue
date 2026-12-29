@@ -229,7 +229,7 @@ function openMenu(event: MouseEvent | KeyboardEvent) {
       <div class="histoire-frame-content htw:origin-top-left htw:group-data-[dimmed=true]/frame:group-data-[selected=true]/frame:opacity-35 htw:group-data-[stale=true]/frame:opacity-40 htw:group-data-[stale=true]/frame:pointer-events-none" :style="previewStyle" :aria-busy="status !== 'ready'" :inert="status !== 'ready' || stale ? true : undefined">
         <CanvasReplicaPreview v-if="live" ref="replica" :interactive="!dragging" :frame-id="frame.id" :story-id="frame.storyId" :variant-id="frame.variantId" :preview-base="previewBase" :viewport="single ? { width, height } : undefined" :declared-size="fixedSize ? { width, height } : undefined" @status="updateStatus" />
         <!-- Script-less copy of the last rendering; same origin only so fonts and assets load. -->
-        <iframe v-if="snapshotDocument" class="htw:absolute htw:inset-0 htw:w-full htw:h-full htw:border-0 htw:[color-scheme:normal] htw:pointer-events-none" :srcdoc="snapshotDocument" sandbox="allow-same-origin" tabindex="-1" aria-hidden="true" />
+        <iframe v-if="showSnapshot" class="htw:absolute htw:inset-0 htw:w-full htw:h-full htw:border-0 htw:[color-scheme:normal] htw:pointer-events-none" :srcdoc="snapshotDocument" sandbox="allow-same-origin" tabindex="-1" aria-hidden="true" />
       </div>
       <PixelGrid v-if="status === 'ready' || showSnapshot" :zoom="scale" :bounds="{ width, height }" :padding="padding" />
       <FramePaddingAligners v-if="padding > 0" :width="width * scale" :height="height * scale" :padding="padding * scale" :background="background" />
