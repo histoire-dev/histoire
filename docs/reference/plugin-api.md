@@ -31,7 +31,9 @@ import type { Plugin } from 'histoire'
 
 `mode` is `'dev'` or `'build'`. `context` gives the project `root`, a `tempDir`, `onCleanup` and `claimDir(name)`, which returns `.histoire/<name>` while no other live run of the project uses it, otherwise `<tempDir>/<name>`; stable for the run.
 
-Hook API objects share `root`, `getConfig()`, `getStories()`, `addStoryFile(file)`, `removeStoryFile(file)`, `moduleLoader`, `pluginTempDir`, `log`/`warn`/`error`, `colors`, `path` and `fs`. `getContext()` returns the captured config context (`root`, `tempDir`, `onCleanup`, `claimDir`); `isActive()` tells whether the captured runtime still accepts writes and publication.
+Hook API objects share `root`, `getConfig()`, `getStories()`, `addStoryFile(file, options?)`, `removeStoryFile(file)`, `moduleLoader`, `pluginTempDir`, `log`/`warn`/`error`, `colors`, `path` and `fs`. `getContext()` returns the captured config context (`root`, `tempDir`, `onCleanup`, `claimDir`); `isActive()` tells whether the captured runtime still accepts writes and publication.
+
+Use `api.addStoryFile(file, { excludeFromTests: true })` for reference stories that should stay browsable without running functional or visual tests. Histoire uses this option for generated Tailwind and Pinceau token stories. Visual testing plugins can check `excludeFromTests` in the `onPreviewStory` callback.
 
 `PluginApiBuild` also exposes the registered `previewStoryCallbacks`, `changeViteConfigCallbacks` and `buildEndCallbacks` arrays alongside the `onPreviewStory`, `changeViteConfig` and `onBuildEnd` registration helpers.
 

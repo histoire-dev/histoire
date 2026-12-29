@@ -25,6 +25,8 @@ export interface RunHistoireTestsOptions {
    * collection of such a run never writes back into the context.
    */
   skipStoryScan?: boolean
+  /** Generation-owned proof transferred only over the owned worker channel. */
+  knownEmptyStoryIds?: string[]
   /** Receives finished variant specs while assertions run. */
   onRunProgress?: (progress: HistoireTestRunProgress) => void
 }
@@ -46,8 +48,6 @@ export interface CollectHistoireTestsOptions extends RunHistoireTestsOptions {
   collectionDeadline?: number
   /** Stable captured catalog roots keep optimizer hashes independent of cache misses. */
   collectionOptimizerEntries?: string[]
-  /** Generation-owned proof transferred only over the owned worker channel. */
-  knownEmptyStoryIds?: string[]
   /** Stable operation identity shared by early results and worker completion. */
   collectionRunId?: string
   /** Completed target subsets; terminal result still contains every target. */

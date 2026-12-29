@@ -43,6 +43,7 @@ export function projectCatalog(stories: readonly CatalogStory[], diagnostics: re
       supportPluginId: story.supportPluginId,
       ...(story.runtimeRevision ? { runtimeRevision: story.runtimeRevision } : {}),
       docsOnly: story.docsOnly,
+      ...(story.excludeFromTests ? { excludeFromTests: true } : {}),
       ...(typeof extra?.layoutExplicit === 'boolean' ? { layoutExplicit: extra.layoutExplicit } : {}),
       ...(typeof extra?.hasCustomControls === 'boolean' ? { hasCustomControls: extra.hasCustomControls } : {}),
       ...(matrix ? { matrix } : {}),

@@ -58,7 +58,7 @@ export function projectWorkbenchTestResult(result: HistoireTestRunSummary, targe
 }
 
 /** Completed assertion work supplies current definitions, including successful empty collections. */
-function collectionFromTests(tests: HistoireTestRunSummary['tests']): HistoireTestCollectionResult {
+export function collectionFromTests(tests: HistoireTestRunSummary['tests']): HistoireTestCollectionResult {
   return { definitions: tests.map(test => ({ id: test.id, name: test.name, fullName: test.fullName, ...(test.state === 'skipped' ? { mode: 'skip' as const } : {}) })) }
 }
 

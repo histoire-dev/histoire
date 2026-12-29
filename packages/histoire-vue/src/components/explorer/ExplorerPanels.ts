@@ -65,6 +65,7 @@ export const ExplorerPanels = defineComponent({
       const activeKey = active.type === 'builtin' ? active.panel.key : active.type === 'plugin' ? active.tab.id : requested
       const activeId = active.type === 'builtin' ? active.panel.descriptor.id : activeKey
       const story = snapshot.value.catalog.stories.find(story => story.id === snapshot.value.selection?.storyId)
+      const testCount = tests?.state.value.summary?.total ?? tests?.state.value.collection?.definitions.length
       const body = active.type === 'builtin'
         ? h(active.panel.component, { anchor: props.docsAnchor, onError: (error: unknown) => emit('error', error) })
         : active.type === 'plugin' && frame
@@ -72,7 +73,7 @@ export const ExplorerPanels = defineComponent({
           : h('div', { 'aria-busy': 'true', 'aria-label': 'Loading panel' }, h(HstPulsatingDisc, { size: 16 }))
       return h('aside', { 'class': 'histoire-explorer-panels', 'aria-label': 'Histoire panels' }, [
         h('div', { class: 'histoire-explorer-tabs', role: 'tablist' }, [
-          ...NATIVE_BUILTIN_PANELS.map(panel => tabButton(panel.key, activeKey === panel.key, [panel.label, panel.key === 'tests' && tests?.state.value.collection ? h('span', { 'aria-label': 'Collected tests' }, ` ${tests.state.value.collection.definitions.length}`) : null])),
+          ...NATIVE_BUILTIN_PANELS.map(panel => tabButton(panel.key, activeKey === panel.key, [panel.label, panel.key === 'tests' && testCount !== undefined ? h('span', { 'aria-label': 'Collected tests' }, ` ${testCount}`) : null])),
           ...pluginTabs.map((tab) => {
             const badge = frame && readPluginBadge(tab, frame, extensions, failedBadges)
             return tabButton(tab.id, activeKey === tab.id, [tab.label, badge != null && badge !== '' ? h('span', null, ` ${badge}`) : null])

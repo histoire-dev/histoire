@@ -60,7 +60,7 @@ describe('standalone selected runtime services', () => {
     }
   })
 
-  it('shares automatic definitions from selected frame without running or disposing retained documents', async () => {
+  it('keeps new selections idle and scopes requested definitions to the selected frame', async () => {
     const test = await runtimeFixture()
     const collect = vi.spyOn(test.first.tests, 'collect').mockResolvedValue({ definitions: [{ id: 'first', name: 'First', fullName: 'First' }] })
     const otherCollect = vi.spyOn(test.second.tests, 'collect').mockResolvedValue({ definitions: [{ id: 'other', name: 'Other', fullName: 'Other' }] })
@@ -68,12 +68,17 @@ describe('standalone selected runtime services', () => {
     const tests = createStandaloneRuntimeTests(test.binding)
     try {
       test.binding.bind(test.first)
+      expect(collect).not.toHaveBeenCalled()
+      await tests.model.controller.collect()
       await vi.waitFor(() => expect(tests.model.state.value.collection?.definitions[0].id).toBe('first'))
       expect(tests.model.session).toBe(test.first)
       await test.canonical.selection.select({ storyId: 'a:b', variantId: 'other' })
       test.binding.bind(test.first)
       expect(test.binding.current.value).toBe(test.canonical)
       test.binding.bind(test.second)
+      expect(otherCollect).not.toHaveBeenCalled()
+      expect(tests.model.state.value.collection).toBeNull()
+      await tests.model.controller.collect()
       await vi.waitFor(() => expect(tests.model.state.value.collection?.definitions[0].id).toBe('other'))
       expect(tests.model.session).toBe(test.second)
       expect(collect).toHaveBeenCalledOnce()

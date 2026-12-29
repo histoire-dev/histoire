@@ -33,6 +33,8 @@ export interface GetViteConfigWithPluginsOptions {
   browserRuntime?: boolean
   /** Builds the config for a story collection run. */
   collecting?: boolean
+  /** Only these stories contribute dynamic imports to the test harness. */
+  testStoryFiles?: Context['storyFiles']
 }
 
 /**
@@ -70,7 +72,7 @@ export async function getViteConfigWithPlugins(
     browserRuntimePaths,
   }))
 
-  plugins.push(createVirtualFilesPlugin(ctx, isServer))
+  plugins.push(createVirtualFilesPlugin(ctx, isServer, options.testStoryFiles))
 
   // Sandbox documents share Histoire's built modules: serve them cacheable.
   if (ctx.mode === 'dev' && !isServer && !options.browserRuntime) {

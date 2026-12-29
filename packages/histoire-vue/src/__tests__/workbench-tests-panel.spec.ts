@@ -1,4 +1,4 @@
-import type { HistoireProjectTestCollectionResult } from '@histoire/protocol'
+import type { HistoireTestRunSummary } from '@histoire/protocol'
 import type { WorkbenchTestsOptions } from '../../../histoire-app/src/app/components/panes/tests/types.js'
 import { HistoireSdkError } from '@histoire/protocol'
 import { createHistoireSessionWithAdapters } from '@histoire/sdk/internal'
@@ -38,21 +38,6 @@ async function mountPanel(runnable: boolean, options: WorkbenchTestsOptions = {}
     state,
     update,
     wrapper,
-    /**
-     * Discovery acknowledges every executable target, including empty variants.
-     * @param tested Gives variant `c` one test definition.
-     * @param error Collection failure of every target.
-     */
-    collection(tested = false, error?: string): HistoireProjectTestCollectionResult {
-      const source = session.getSnapshot().source!
-      return {
-        execution: { runId: 'loading-test', mode: 'server', sourceId: source.sourceId, epoch: source.epoch, revision: source.revision },
-        variants: fixture.descriptor.catalog.stories.filter(story => !story.docsOnly).flatMap(story => story.variants.map(variant => ({
-          target: { storyId: story.id, variantId: variant.id },
-          collection: { definitions: tested && variant.id === 'c' ? [{ id: '0', name: 'test', fullName: 'test' }] : [], ...(error ? { error: { message: error } } : {}) },
-        }))),
-      }
-    },
     /** Releases every resource created for this mounted pane. */
     async close() {
       wrapper.unmount()
@@ -104,119 +89,40 @@ describe('workbench Tests pane watch mode', () => {
   })
 })
 
-describe('workbench Tests pane loading', () => {
-  it.each([false, true])('replaces deferred discovery with settled content (tests: %s)', async (tested) => {
-    const gate = deferred<HistoireProjectTestCollectionResult>()
-    const again = deferred<HistoireProjectTestCollectionResult>()
-    const collectProject = vi.fn().mockReturnValueOnce(gate.promise).mockReturnValueOnce(again.promise)
-    const test = await mountPanel(true, { collectProject })
-    try {
-      await vi.waitFor(() => expect(test.wrapper.get('[role="status"][aria-atomic="true"]').text()).toBe('Collecting tests…'))
-      gate.resolve(test.collection(tested))
-      await vi.waitFor(() => expect(test.model.discoveryStatus.value).toBe('completed'))
-      await nextTick()
-      expect(test.wrapper.find('[role="status"][aria-atomic="true"]').exists()).toBe(false)
-      expect(test.wrapper.text()).toContain(tested ? 'No failing tests' : 'No tests')
-      const guide = test.wrapper.find('[aria-label="Project tests"] a[href="https://histoire.dev/guide/testing.html"]')
-      expect(guide.exists()).toBe(!tested)
-      if (tested) {
-        const tree = test.wrapper.get('[aria-label="Project tests"]').element
-        test.model.retryCollection()
-        await vi.waitFor(() => expect(test.model.discoveryStatus.value).toBe('collecting'))
-        await nextTick()
-        expect(test.wrapper.find('[role="status"][aria-atomic="true"]').exists()).toBe(false)
-        expect(test.wrapper.get('[aria-label="Project tests"]').element).toBe(tree)
-        expect(test.model.visibleRows.value).toHaveLength(1)
-        again.resolve(test.collection())
-      }
-    }
-    finally {
-      gate.resolve(test.collection())
-      again.resolve(test.collection())
-      await test.close()
-    }
-  })
+it('runs from an idle pane, reports actual spec progress and replaces it with results', async () => {
+  const gate = deferred<HistoireTestRunSummary>()
+  const test = await mountPanel(true, { runProject: async (_, progress) => {
+    progress?.({ phase: 'run', completed: 1, total: 2 })
+    return gate.promise
+  } })
+  try {
+    expect(test.wrapper.text()).toContain('No tests run')
+    await test.wrapper.get('header button').trigger('click')
+    await vi.waitFor(() => expect(test.wrapper.get('[role="progressbar"]').attributes('aria-valuenow')).toBe('1'))
+    expect(test.wrapper.get('[role="progressbar"]').attributes('aria-valuemax')).toBe('2')
+    gate.resolve({ ok: true, total: 1, passed: 1, failed: 0, skipped: 0, errors: [], tests: [
+      { storyId: 'a:b', variantId: 'c', id: '0', name: 'works', fullName: 'works', state: 'passed', errors: [] },
+    ] })
+    await vi.waitFor(() => expect(test.wrapper.get('[aria-label="1 passed"]').text()).toBe('1'))
+    expect(test.wrapper.get('[role="progressbar"]').attributes('aria-label')).toBe('Completed tests')
+  }
+  finally { await test.close() }
+})
 
-  it('retires loading on discovery failure and keeps retry actionable', async () => {
-    const gate = deferred<HistoireProjectTestCollectionResult>()
-    const again = deferred<HistoireProjectTestCollectionResult>()
-    const pending = [gate.promise, again.promise]
-    const test = await mountPanel(true, { collectProject: () => pending.shift()! })
-    try {
-      await vi.waitFor(() => expect(test.wrapper.find('[role="status"][aria-atomic="true"]').exists()).toBe(true))
-      gate.reject(new Error('Collection unavailable'))
-      await vi.waitFor(() => expect(test.wrapper.get('[role="alert"] p').text()).toBe('Collection unavailable'))
-      expect(test.wrapper.get('[role="alert"] strong').text()).toBe('Test collection failed')
-      expect(test.wrapper.find('[role="status"][aria-atomic="true"]').exists()).toBe(false)
-      const retry = test.wrapper.get('[role="alert"] button')
-      expect(retry.text()).toBe('Retry collection')
-      await retry.trigger('click')
-      await vi.waitFor(() => expect(test.wrapper.find('[role="status"][aria-atomic="true"]').exists()).toBe(true))
-      expect(test.wrapper.find('[role="alert"]').exists()).toBe(false)
-      again.resolve(test.collection(true))
-      await vi.waitFor(() => expect(test.wrapper.find('[aria-label="Project tests"]').exists()).toBe(true))
-      expect(test.wrapper.find('[role="status"][aria-atomic="true"]').exists()).toBe(false)
-    }
-    finally {
-      again.resolve(test.collection(true))
-      await test.close()
-    }
-  })
-
-  it('keeps transport diagnostics behind details and allows retry after timeout', async () => {
-    const message = 'Histoire dev event "collectStoryTests" timed out after 140s without a result.'
-    const retry = deferred<HistoireProjectTestCollectionResult>()
-    const test = await mountPanel(true, { collectProject: async (_, __, options) => {
-      if (!options?.force) throw new HistoireSdkError('TIMEOUT', message)
-      return retry.promise
-    } })
-    try {
-      await vi.waitFor(() => expect(test.wrapper.get('[role="alert"] details').text()).toContain(message))
-      const details = test.wrapper.get('details')
-      expect((details.element as HTMLDetailsElement).open).toBe(false)
-      await test.wrapper.get('[role="alert"] button').trigger('click')
-      retry.resolve(test.collection(true))
-      await vi.waitFor(() => expect(test.model.discoveryStatus.value).toBe('completed'))
-      expect(test.wrapper.find('[role="alert"]').exists()).toBe(false)
-    }
-    finally { await test.close() }
-  })
-
-  it('offers setup and restores execution after retrying missing dependencies', async () => {
-    const installed = deferred<HistoireProjectTestCollectionResult>()
-    let ready = false
-    const test = await mountPanel(true, { collectProject: async () => {
-      if (!ready) throw new HistoireSdkError('DEPENDENCY_MISSING', 'Install browser dependencies in your project.\nnpm install -D playwright')
-      return installed.promise
-    } })
-    try {
-      await vi.waitFor(() => expect(test.wrapper.get('[role="alert"] code').text()).toBe('npm install -D playwright'))
-      expect(test.wrapper.get('[role="alert"] a').attributes('href')).toBe('https://histoire.dev/guide/testing.html')
-      expect(test.model.canRun.value).toBe(false)
-      ready = true
-      await test.wrapper.get('[role="alert"] button').trigger('click')
-      installed.resolve(test.collection(true))
-      await vi.waitFor(() => expect(test.wrapper.find('[aria-label="Project tests"]').exists()).toBe(true))
-      expect(test.model.canRun.value).toBe(true)
-    }
-    finally { await test.close() }
-  })
-
-  it('reports one collection error when no target could be collected', async () => {
-    const gate = deferred<HistoireProjectTestCollectionResult>()
-    const collectProject = vi.fn().mockReturnValueOnce(gate.promise).mockReturnValue(new Promise(() => {}))
-    const test = await mountPanel(true, { collectProject })
-    try {
-      // A run-wide failure (e.g. an unresolved harness import) fails every
-      // story the same way: one error, not one warning per variant.
-      gate.resolve(test.collection(false, 'Failed to resolve import "virtual:$histoire-test-harness"\n  at spec'))
-      await vi.waitFor(() => expect(test.wrapper.find('[role="alert"] strong').exists()).toBe(true))
-      expect(test.wrapper.get('[role="alert"] strong').text()).toBe('Test collection failed')
-      expect(test.wrapper.get('[role="alert"] p').text()).toBe('Failed to resolve import "virtual:$histoire-test-harness"')
-      expect(test.wrapper.find('[aria-label="Project tests"]').exists()).toBe(false)
-      await test.wrapper.get('[role="alert"] button').trigger('click')
-      expect(collectProject).toHaveBeenCalledTimes(2)
-    }
-    finally { await test.close() }
-  })
+it('offers dependency setup and allows rerunning directly after installation', async () => {
+  let installed = false
+  const test = await mountPanel(true, { runProject: async () => {
+    if (!installed) throw new HistoireSdkError('DEPENDENCY_MISSING', 'Install browser dependencies in your project.\nnpm install -D playwright')
+    return { ok: true, total: 0, passed: 0, failed: 0, skipped: 0, errors: [], tests: [] }
+  } })
+  try {
+    await test.wrapper.get('header button').trigger('click')
+    await vi.waitFor(() => expect(test.wrapper.get('[role="alert"] code').text()).toBe('npm install -D playwright'))
+    expect(test.wrapper.get('[role="alert"] a').attributes('href')).toBe('https://histoire.dev/guide/testing.html')
+    installed = true
+    await test.wrapper.get('header button').trigger('click')
+    await vi.waitFor(() => expect(test.wrapper.find('[role="alert"]').exists()).toBe(false))
+    expect(test.wrapper.text()).toContain('No tests')
+  }
+  finally { await test.close() }
 })

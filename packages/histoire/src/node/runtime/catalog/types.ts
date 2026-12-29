@@ -22,6 +22,8 @@ export interface CatalogStory {
   group?: string
   /** Documentation-only target. */
   docsOnly: boolean
+  /** Keep this story browsable while excluding it from functional and visual tests. */
+  excludeFromTests?: boolean
   /** Optional finite matrix axes copied into static metadata. */
   matrix?: HistoireMatrixHint
   /** Exact variants in collected order. */

@@ -233,6 +233,7 @@ export function previewMessageHandler() {
             variantId: runVariant.id,
             mcpNonce: event.data.mcpNonce,
             mcpEpoch: event.data.mcpEpoch,
+            collectionFailed: true,
             summary: createFailedRunSummary(runStory.id, runVariant.id, error),
           })
         }

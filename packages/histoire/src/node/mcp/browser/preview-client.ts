@@ -27,7 +27,7 @@ async function request(ready: ReadyPreview, command: PreviewTestCommand, timeout
   return result
 }
 
-/** Collect and run existing embedded session against one exact ready document. */
+/** Run the self-discovering embedded session against one exact ready document. */
 export async function runCompiledPreviewTests(options: {
   /** Owned session and its finite remaining deadline. */
   session: ReturnType<typeof createPreviewSession>
@@ -35,17 +35,13 @@ export async function runCompiledPreviewTests(options: {
   ready: ReadyPreview
   /** Captured authority independent of delimiter-based compatibility key. */
   target: { storyId: string, variantId: string, epoch: string }
-  /** Existing recorded collection deadline, bounded by whole job. */
-  collectTimeoutMs: number
   /** Private scrub inputs, never transmitted to preview. */
   sanitize: { root: string, secret?: string }
 }): Promise<HistoireTestRunSummary> {
   const { session, ready, target } = options
   const identity = { ...target, nonce: ready.nonce, documentId: ready.documentId }
-  const collection = await request(ready, { ...identity, kind: 'collect', id: randomUUID() }, Math.min(session.remaining(), options.collectTimeoutMs))
-  if (!Number.isSafeInteger(collection.count) || collection.count < 0) throw new McpDomainError('COLLECTION_FAILED', 'Compiled preview could not collect test definitions')
-  if (collection.error) throw new McpDomainError('COLLECTION_FAILED', 'Compiled preview test collection failed')
   const result = await request(ready, { ...identity, kind: 'run', id: randomUUID() }, session.remaining())
+  if (result.collectionFailed) throw new McpDomainError('COLLECTION_FAILED', 'Compiled preview test collection failed')
   // The existing embedded runner owns modifiers, hooks, assertions and deadlines.
   // Reuse common sanitizer before strict wire validation to discard raw causes.
   let summary: HistoireTestRunSummary

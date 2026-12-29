@@ -58,10 +58,11 @@ export class BasePluginApi implements PluginApiBase {
     console.error(this.colors.red(`[Plugin:${this.plugin.name}]`), ...msg)
   }
 
-  addStoryFile(file: string) {
+  addStoryFile(file: string, options?: { excludeFromTests?: boolean }) {
     if (!this.isActive()) return
     removeStory(this.ctx, file)
     const story = addStory(this.ctx, file)
+    if (options?.excludeFromTests) story.excludeFromTests = true
     notifyStoryListChange(this.ctx)
     notifyStoryChange(this.ctx, story)
   }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { HistoireTarget } from '@histoire/protocol'
 import type { WorkbenchTestRow } from './types.js'
-import { BuiltinIcon, HstButton, HstPulsatingDisc, HstSwitch, useLoadingDelay } from '@histoire/controls/vue'
+import { BuiltinIcon, HstSwitch } from '@histoire/controls/vue'
 import { getHistoireTargetKey } from '@histoire/protocol'
 import { useHistoireSnapshot } from '@histoire/vue'
 import { useHistoireContext, useHistoireResource } from '@histoire/vue/internal'
@@ -9,7 +9,6 @@ import { computed, ref, useId } from 'vue'
 import WorkbenchEmptyState from '../../shell/WorkbenchEmptyState.vue'
 import WorkbenchErrorState from '../../shell/WorkbenchErrorState.vue'
 import WorkbenchGuideLink from '../../shell/WorkbenchGuideLink.vue'
-import WorkbenchLoadingState from '../../shell/WorkbenchLoadingState.vue'
 import WorkbenchPaneHeader from '../../shell/WorkbenchPaneHeader.vue'
 import WorkbenchPanelAction from '../../shell/WorkbenchPanelAction.vue'
 
@@ -23,35 +22,19 @@ const emit = defineEmits<{ select: [target: HistoireTarget], error: [error: unkn
 const { session } = useHistoireContext()
 const snapshot = useHistoireSnapshot()
 const model = useWorkbenchTestsModel()
-const collectingVisible = useLoadingDelay(() => model?.discoveryStatus.value === 'collecting')
 const filter = ref<'failing' | 'all' | 'changed'>('failing')
 const watchModeId = `histoire-watch-tests-${useId()}`
 let active = true
 useHistoireResource(() => {
   active = false
 })
-const timedOut = computed(() => (model?.discoveryError.value as { code?: string } | null)?.code === 'TIMEOUT')
+const setup = computed(() => (model?.error.value as { code?: string } | null)?.code === 'DEPENDENCY_MISSING')
 const details = computed(() => {
-  const error = model?.discoveryError.value
-  return error instanceof Error ? error.message : String(error ?? '')
-})
-const setup = computed(() => {
-  const [message, command] = details.value.split('\n')
-  return { message, command }
-})
-const issue = computed(() => {
   const error = model?.error.value
-  if (error) return (error instanceof Error ? error.message : String(error)).split('\n')[0]
-  if (timedOut.value) return 'Test collection timed out. Check the dev server and retry.'
-  return model?.missingDependencies.value ? details.value : details.value.split('\n')[0]
+  return error ? (error instanceof Error ? error.message : String(error)).split('\n') : []
 })
-/** Keep partial collection rows usable; replace only failed empty collection. */
-const collectionFailure = computed(() => {
-  if (!model) return null
-  if (model.discoveryStatus.value === 'error' && !model.visibleRows.value.length) return details.value.split('\n')[0]
-  return model.discoveryStatus.value === 'collecting' ? null : getCollectionFailure(model.visibleRows.value)
-})
-const collectionFailed = computed(() => collectionFailure.value !== null)
+const failure = computed(() => model && !model.running.value ? getCollectionFailure(model.visibleRows.value) : null)
+const hasResults = computed(() => model?.rows.value.some(row => row.summary))
 /** Selection is canonical; root translates successful activation into inspector Tests tab. */
 async function select(row: WorkbenchTestRow) {
   if (!row.selectable) return
@@ -68,51 +51,26 @@ async function select(row: WorkbenchTestRow) {
 <template>
   <section class="tests-panel htw:flex htw:flex-col htw:h-full htw:min-h-0 htw:bg-surface htw:text-text" aria-label="Tests">
     <WorkbenchPaneHeader title="Tests">
-      <HstButton color="flat" type="button" class="htw:inline-flex htw:items-center htw:justify-center htw:p-2" aria-label="Refresh tests" title="Refresh tests" :disabled="!model?.canRefresh.value" @click="model?.retryCollection()">
-        <BuiltinIcon icon="renew" :size="16" />
-      </HstButton>
       <WorkbenchPanelAction v-if="model?.running.value" icon="stop-filled-alt" label="Stop" @click="model.cancel()" />
       <WorkbenchPanelAction v-else icon="play-filled-alt" label="Run all" :disabled="!model?.canRun.value" @click="model?.runAll()" />
     </WorkbenchPaneHeader>
     <template v-if="model">
       <TestsSummary :summary="model.summary.value" :running="model.running.value" :completed="model.completed.value" :total="model.total.value" />
       <TestsFilter v-model="filter" />
-      <div v-if="(model.discoveryStatus.value === 'error' || (model.discoveryStatus.value === 'collecting' && collectingVisible)) && model.discoveryProgress.value.completed" class="collection-progress htw:flex htw:items-center htw:gap-2 htw:my-2.5 htw:mx-pane-gutter htw:text-muted htw:text-[12px]" role="status">
-        <HstPulsatingDisc v-if="model.discoveryStatus.value === 'collecting'" immediate :size="12" />
-        {{ model.discoveryStatus.value === 'collecting' ? 'Collecting tests…' : 'Collected targets' }} {{ model.discoveryProgress.value.completed }}/{{ model.discoveryProgress.value.total }}
-      </div>
-      <p v-if="issue && !collectionFailed" class="htw:my-2.5 htw:mx-pane-gutter htw:text-danger-text htw:text-[12px] htw:wrap-anywhere htw:whitespace-pre-line" role="alert">
-        {{ issue }}
-      </p>
-      <HstButton v-if="model.discoveryStatus.value === 'error' && !collectionFailed" color="flat" type="button" class="htw:my-2.5 htw:mx-pane-gutter htw:self-start" @click="model.retryCollection()">
-        Retry collection
-      </HstButton>
-      <WorkbenchErrorState v-if="collectionFailed" fill :title="model.missingDependencies.value ? 'Test setup required' : timedOut ? 'Test collection timed out' : 'Test collection failed'">
-        <template v-if="model.missingDependencies.value">
-          {{ setup.message }}
-          <code v-if="setup.command" class="htw:block htw:mt-3 htw:p-3 htw:rounded-lg htw:bg-chip htw:text-text htw:text-left htw:select-all">{{ setup.command }}</code>
-        </template>
-        <template v-else-if="timedOut">
-          Check the dev server and retry.
-        </template>
-        <template v-else>
-          {{ collectionFailure }}
-        </template>
-        <template #actions>
-          <HstButton color="flat" tone="danger" type="button" @click="model.retryCollection()">
-            Retry collection
-          </HstButton>
-          <WorkbenchGuideLink v-if="model.missingDependencies.value" href="https://histoire.dev/guide/testing.html" label="Setup guide" />
-          <details v-if="timedOut" class="htw:w-full htw:min-w-0 htw:wrap-anywhere">
-            <summary class="htw:cursor-pointer">
-              Details
-            </summary>
-            {{ details }}
-          </details>
+      <WorkbenchErrorState v-if="setup || failure" fill :title="setup ? 'Test setup required' : 'Test run failed'">
+        {{ details[0] ?? failure }}
+        <code v-if="setup && details[1]" class="htw:block htw:mt-3 htw:p-3 htw:rounded-lg htw:bg-chip htw:text-text htw:text-left htw:select-all">{{ details[1] }}</code>
+        <template v-if="setup" #actions>
+          <WorkbenchGuideLink href="https://histoire.dev/guide/testing.html" label="Setup guide" />
         </template>
       </WorkbenchErrorState>
-      <WorkbenchLoadingState v-else-if="model.discoveryStatus.value === 'collecting' && !model.discoveryProgress.value.completed && !model.visibleRows.value.length" title="Collecting tests…" />
-      <TestsTree v-else-if="model.discoveryStatus.value !== 'error' || model.visibleRows.value.length" :rows="model.visibleRows.value" :filter="filter" :selected="snapshot.selection" @select="select" />
+      <template v-else>
+        <p v-if="details.length" class="htw:my-2.5 htw:mx-pane-gutter htw:text-danger-text htw:text-[12px] htw:wrap-anywhere" role="alert">
+          {{ details[0] }}
+        </p>
+        <WorkbenchEmptyState v-if="!model.visibleRows.value.length && !hasResults && !model.running.value" icon="chemistry" title="No tests run" tone="neutral" />
+        <TestsTree v-else-if="model.visibleRows.value.length || !model.running.value" :rows="model.visibleRows.value" :filter="filter" :selected="snapshot.selection" @select="select" />
+      </template>
       <footer class="htw:mt-auto htw:border-t htw:border-solid htw:border-border">
         <label :for="watchModeId" class="htw:flex htw:items-center htw:gap-[9px] htw:box-border htw:[inline-size:100%] htw:[min-inline-size:0] htw:py-3.5 htw:px-pane-gutter htw:cursor-pointer htw:hover:bg-chip htw:data-[disabled]:[cursor:default] htw:data-[disabled]:hover:bg-transparent" :data-disabled="!model.canRun.value || undefined">
           <BuiltinIcon class="htw:flex-none htw:text-muted" icon="view" :size="16" />

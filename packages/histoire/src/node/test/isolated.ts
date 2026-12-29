@@ -10,6 +10,7 @@ import { ExecutionError } from '../runtime/execution-types.js'
 import { throwIfTestAborted } from '../util/test-abort.js'
 import { getCollectTimeout, getRunStallTimeout } from '../util/test-timeouts.js'
 import { captureTestContextFiles } from './context-transfer.js'
+import { isTestStoryFile } from './targeting.js'
 
 /** Existing runner executes in owned process; caller's cwd/env/handlers/exitCode never borrowed. */
 export function runIsolatedHistoireTests(ctx: Context, options: RunHistoireTestsOptions): Promise<HistoireTestRunSummary> {
@@ -35,7 +36,7 @@ async function isolatedTestOperation(ctx: Context, options: CollectHistoireTests
   let failure: unknown
   let failed = false
   let rejectOperation: ((error: unknown) => void) | undefined
-  const targets = ctx.storyFiles.filter(file => file.story && !file.story.docsOnly && (!options.storyId || file.story.id === options.storyId)).flatMap(file => file.story!.variants.map(variant => ({ storyId: file.story!.id, variantId: variant.id })))
+  const targets = ctx.storyFiles.filter(file => isTestStoryFile(file) && (!options.storyId || file.story.id === options.storyId)).flatMap(file => file.story!.variants.map(variant => ({ storyId: file.story!.id, variantId: variant.id })))
   const admitted = new Set(targets.map(getHistoireTargetKey))
   const seen = new Set<string>()
   /** Only finite cancellation travels to existing runner; never release lane here. */

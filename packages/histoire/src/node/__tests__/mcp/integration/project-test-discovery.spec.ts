@@ -5,11 +5,9 @@ import { createHistoireProject } from 'histoire/node'
 import { expect, it } from 'vitest'
 import { getProjectServices } from '../../../../../dist/node/api/internal.js'
 import { createHistoireTestCollectionTask } from '../../../../../dist/node/test/execution-service.js'
-import { createEmbedDescriptor } from '../../../../../dist/node/virtual/embed/descriptor.js'
 import { closeOwnedServer, listenOwnedServer } from '../../../runtime/hosting/listener.js'
 import { launchEmbedBrowser } from '../../utils/embed/browser.js'
 import { createMcpBrowserTestProject } from '../../utils/mcp/browser-test-project.js'
-import { createTestDiscoveryPane } from '../../utils/mcp/test-discovery-pane.js'
 
 it('discovers variant-dependent definitions in real browser without running assertion bodies or hooks', async () => {
   const fixture = await createMcpBrowserTestProject()
@@ -54,28 +52,36 @@ onTest(({ variant }) => {
     expect(result.variants.find(entry => entry.target.storyId === 'empty')?.collection).toEqual({ definitions: [] })
     expect(result.variants.find(entry => entry.target.variantId === 'broken')?.collection.error).toMatchObject({ message: 'Registration failed' })
     expect(effects).toEqual([])
-    const pane = await createTestDiscoveryPane(fixture.root, createEmbedDescriptor(runtime.context, services.dev!.catalog!.current!, 'dev', undefined, 'local'), result)
-    let browser: Awaited<ReturnType<typeof launchEmbedBrowser>> | undefined
+    const browser = await launchEmbedBrowser()
     try {
-      browser = await launchEmbedBrowser()
       const page = await browser.newPage()
       const errors: string[] = []
+      const requests: string[] = []
       page.on('pageerror', error => errors.push(error.message))
-      await page.goto(pane.url)
-      await page.getByRole('button', { name: 'All', exact: true }).click()
-      await page.locator('.test-row').filter({ hasText: 'Tested' }).waitFor()
-      expect(await page.locator('.test-row').count()).toBe(4)
-      expect(await page.locator('.test-row').allTextContents()).toEqual(expect.arrayContaining([expect.stringContaining('Skipped only'), expect.stringContaining('Todo only')]))
-      expect(await page.getByText('Empty sibling', { exact: true }).count()).toBe(0)
-      expect(await page.getByText('Empty story', { exact: true }).count()).toBe(0)
-      expect(await page.evaluate('window.paneFacts()')).toEqual({ discoveries: 1, selection: null, results: [null, null, null, null, null, null] })
-      expect(errors).toEqual([])
+      page.on('websocket', socket => socket.on('framesent', (frame) => {
+        const message = JSON.parse(String(frame.payload))
+        if (message.event === 'histoire:dev-event' && message.data.event.endsWith('StoryTests')) requests.push(message.data.event)
+      }))
+      await page.addInitScript(`localStorage.setItem('_histoire-ui-shell', JSON.stringify({pane:'tests',panelOpen:true}))`)
+      await page.goto(dev.url)
+      const pane = page.locator('.tests-panel')
+      await pane.getByText('No tests run', { exact: true }).waitFor()
+      expect(requests).toEqual([])
       expect(effects).toEqual([])
-      await page.evaluate('window.closePane()')
+      await pane.getByRole('button', { name: 'Run all', exact: true }).click()
+      await pane.getByRole('button', { name: 'All', exact: true }).click()
+      await pane.getByRole('button', { name: /^Test book \/ Tested, tests completed/ }).waitFor()
+      expect(requests).toEqual(['runStoryTests'])
+      expect(await pane.locator('.test-row').count()).toBe(4)
+      expect(await pane.locator('.test-row').allTextContents()).toEqual(expect.arrayContaining([expect.stringContaining('Skipped only'), expect.stringContaining('Todo only')]))
+      expect(await pane.getByText('Empty sibling', { exact: true }).count()).toBe(0)
+      expect(await pane.getByText('Empty story', { exact: true }).count()).toBe(0)
+      expect(errors).toEqual([])
+      expect(effects.filter(path => path === '/body')).toHaveLength(1)
+      effects.length = 0
     }
     finally {
-      await browser?.close()
-      await pane.close()
+      await browser.close()
     }
     // Discovery cleanup releases the same lane for subsequent assertion execution.
     const run = await project.runTests({ storyId: 'test-book', variantId: 'tested' })

@@ -33,12 +33,12 @@ export function useInspectorTestsState(session: HistoireSession, snapshot: Retur
     const error = entry.value?.error
     return error ? (error as Error).message ?? String(error) : undefined
   })
-  const count = computed(() => cachedSummary.value?.total ?? cachedCollection.value?.definitions.length ?? tests?.state.value.collection?.definitions.length ?? 0)
+  const count = computed(() => cachedSummary.value?.total ?? tests?.state.value.summary?.total ?? cachedCollection.value?.definitions.length ?? tests?.state.value.collection?.definitions.length ?? 0)
   const status = computed((): InspectorTestStatus => {
     const value = tests?.state.value
     if (value?.status === 'running' || value?.status === 'collecting' || entry.value?.running) return 'running'
     const summary = cachedSummary.value ?? value?.summary
-    if (summary) return summary.ok ? 'passed' : 'failed'
+    if (summary) return !summary.ok ? 'failed' : summary.passed ? 'passed' : 'idle'
     if (value?.status === 'failed' || entry.value?.error) return 'failed'
     return 'idle'
   })

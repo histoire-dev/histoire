@@ -21,7 +21,7 @@ function empty(status: AffectedSelection['status'], missing: string[] = [], revi
  */
 export function selectAffected(snapshot: CatalogSnapshot | undefined, root: string, scope: TestTarget, changes: readonly AffectedChange[]): AffectedSelection {
   if (!snapshot) return empty('unavailable')
-  const runnable = snapshot.stories.filter(story => !story.docsOnly)
+  const runnable = snapshot.stories.filter(story => !story.docsOnly && !story.excludeFromTests)
   let inScope: CatalogStory[]
   if (scope.scope === 'all') {
     inScope = runnable

@@ -23,7 +23,7 @@ export type AdmissionPlan
  * @param snapshot Current completed catalog.
  */
 export function planAdmission(scope: TestTarget, selection: AffectedSelection, claim: PendingClaim, snapshot: CatalogSnapshot): AdmissionPlan {
-  const runnable = snapshot.stories.filter(story => !story.docsOnly)
+  const runnable = snapshot.stories.filter(story => !story.docsOnly && !story.excludeFromTests)
   const wanted = new Set([...selection.storyIds, ...claim.carried])
   const ids = runnable.filter(story => wanted.has(story.id)).map(story => story.id)
   if (claim.whole) return { kind: 'scope' }

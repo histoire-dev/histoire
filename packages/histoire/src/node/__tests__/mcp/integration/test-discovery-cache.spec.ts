@@ -8,7 +8,7 @@ import { createHistoireTestCollectionTask } from '../../../../../dist/node/test/
 import { closeOwnedServer, listenOwnedServer } from '../../../runtime/hosting/listener.js'
 import { launchEmbedBrowser } from '../../utils/embed/browser.js'
 import { createMcpBrowserTestProject } from '../../utils/mcp/browser-test-project.js'
-import { TEST_DISCOVERY_FACTS } from '../../utils/mcp/test-discovery-observer.js'
+import { collectPluginTests } from '../../utils/mcp/test-discovery-observer.js'
 
 /** Registration names depend on both watched source and an external setup response. */
 function story(origin: string, id: string, variant = 'main') {
@@ -80,11 +80,9 @@ it('reuses cleaned-up definitions across reloads and tabs, refreshes explicitly,
     }
     observe(page)
     await page.addInitScript(`localStorage.setItem('_histoire-ui-shell',JSON.stringify({pane:'tests',panelOpen:true}))`)
-    /** Wait for published definitions, not merely spinner removal. */
+    /** Each client explicitly requests the shared cached inventory. */
     async function ready(target = page) {
-      await target.waitForFunction(`(${TEST_DISCOVERY_FACTS})()?.status==='completed'`)
-      await target.getByRole('button', { name: 'All', exact: true }).click()
-      expect(await target.locator('.test-row').count()).toBe(2)
+      expect(names(await collectPluginTests(target))).toEqual(['first one', 'first one'])
     }
     await page.goto(dev.url)
     await ready()
@@ -100,8 +98,7 @@ it('reuses cleaned-up definitions across reloads and tabs, refreshes explicitly,
     expect(operations).toHaveLength(3)
     expect(new Set(operations).size).toBe(3)
     expect(effects).toHaveLength(mounts)
-    await page.getByRole('button', { name: 'Refresh tests', exact: true }).click()
-    await ready()
+    expect(names(await collectPluginTests(page, { force: true }))).toEqual(['second one', 'second one'])
     expect(names(await collect())).toEqual(['second one', 'second one'])
     expect(effects.length).toBeGreaterThan(mounts)
 

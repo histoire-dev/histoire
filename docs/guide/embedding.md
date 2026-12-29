@@ -302,7 +302,7 @@ const summary = await session.tests.run({ mode: 'preview', signal: abort.signal 
 console.log(summary.passed, summary.failed)
 ```
 
-Use `mode: 'preview'` to run tests in the ready story runtime. Use `mode: 'server'` to queue tests on a development server. Failed assertions return a completed summary. Unavailable engines, dependency or collection failures, cancellation, and transport failures return typed errors. Rerun explicitly after a failed operation. If you cancel a run in `preview` mode, unmount and remount the primary runtime before running again.
+Call `session.tests.run()` with the desired mode directly. Use `session.tests.collect()` only to list definitions without executing tests. Use `mode: 'preview'` to run tests in the ready story runtime. Use `mode: 'server'` to queue tests on a development server. Failed assertions return a completed summary. Unavailable engines, dependency or collection failures, cancellation, and transport failures return typed errors. Rerun explicitly after a failed operation. If you cancel a run in `preview` mode, unmount and remount the primary runtime before running again.
 
 Embedded persistence is off by default. Pass `persistenceKey` to `createHistoireSession({ url, persistenceKey })` to opt into source-scoped host settings storage; state and event history are not persisted. Denied storage retains in-memory behavior. Embedded sessions leave host URL, title, router, and document theme under host control.
 
@@ -349,4 +349,4 @@ Channels relay bounded JSON application data. They share a 50-message-per-second
 
 ## Standalone command compatibility
 
-The standalone workbench uses the same session implementation. It keeps configured `clientAction` commands and test-definition collection. Each action receives its own serializable copy of `currentVariant.state`, and only the leaves it edits are patched back into the runtime. Runtime callbacks and instance methods are unavailable in that context, and deleting an object property rejects with `INVALID_ARGUMENT` because `state.patch()` cannot express deletion.
+The standalone workbench uses the same session implementation. It keeps configured `clientAction` commands and runs tests on demand. Each action receives its own serializable copy of `currentVariant.state`, and only the leaves it edits are patched back into the runtime. Runtime callbacks and instance methods are unavailable in that context, and deleting an object property rejects with `INVALID_ARGUMENT` because `state.patch()` cannot express deletion.

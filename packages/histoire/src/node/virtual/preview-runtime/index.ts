@@ -131,13 +131,14 @@ ${previewMount()}
  * Bakes the story metadata the generated runtimes embed.
  * @param ctx Histoire context holding the collected story files.
  */
-export function getRuntimeStoryFiles(ctx: Context): PreviewRuntimeStoryFile[] {
+export function getRuntimeStoryFiles(ctx: Pick<Context, 'storyFiles'>): PreviewRuntimeStoryFile[] {
   return ctx.storyFiles
     .filter(file => !!file.story)
     .map(file => ({
       id: file.id,
       path: file.treePath,
       filePath: file.relativePath,
+      ...(file.excludeFromTests ? { excludeFromTests: true } : {}),
       docsFilePath: file.markdownFile?.relativePath,
       supportPluginId: file.supportPluginId,
       story: file.story,

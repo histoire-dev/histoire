@@ -1,4 +1,4 @@
-import type { HistoireProjectTestCollectionResult, HistoireTarget, HistoireTestCollectionResult, HistoireTestRunSummary } from '@histoire/protocol'
+import type { HistoireTarget, HistoireTestCollectionResult, HistoireTestRunSummary } from '@histoire/protocol'
 
 /** Cached facts for one exact variant; source identity stays model-owned. */
 export interface WorkbenchTestEntry {
@@ -54,13 +54,7 @@ export interface WorkbenchTestsSummary {
   duration: number
 }
 
-/** Private definition discovery policy; deadlines remain server-owned. */
-export interface WorkbenchTestCollectionOptions {
-  /** Explicit Retry and Refresh discard cached definitions for requested stories. */
-  force?: boolean
-}
-
-/** Server run progress: story collection (one spec per story), then assertions (one per variant). */
+/** Server run progress: variant specs, with optional story metadata discovery for unresolved files. */
 export interface WorkbenchTestRunProgress {
   /** Current phase; `queued` until the server reports (the shared lane may be busy). */
   phase: 'queued' | 'collect' | 'run'
@@ -72,10 +66,6 @@ export interface WorkbenchTestRunProgress {
 
 /** First-party execution adapter uses existing shared server lane. */
 export interface WorkbenchTestsOptions {
-  /** Discover every project variant without running assertion bodies. */
-  collectProject?: (signal: AbortSignal, onProgress?: (collection: HistoireProjectTestCollectionResult) => void, options?: WorkbenchTestCollectionOptions) => Promise<HistoireProjectTestCollectionResult>
-  /** Refresh all variants of one executable story after HMR. */
-  collectStory?: (storyId: string, signal: AbortSignal, onProgress?: (collection: HistoireProjectTestCollectionResult) => void, options?: WorkbenchTestCollectionOptions) => Promise<HistoireProjectTestCollectionResult>
   /** One project-wide server worker; returned cases retain exact target attribution. */
   runProject?: (signal: AbortSignal, onProgress?: (progress: WorkbenchTestRunProgress) => void) => Promise<HistoireTestRunSummary>
   /** One changed story worker, including all currently collected variants. */

@@ -70,7 +70,7 @@ export function createTailwindSession(api: PluginApiBase, options: TailwindToken
         await api.fs.rename(stage, file)
         if (!current()) return
         ensureDesignSystemGroup(api.getConfig())
-        api.addStoryFile(file)
+        api.addStoryFile(file, { excludeFromTests: true })
         published.set(source.id, { file, signature })
       }
       catch (error) {

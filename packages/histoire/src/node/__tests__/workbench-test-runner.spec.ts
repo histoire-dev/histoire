@@ -10,12 +10,6 @@ function createRunner(sendEvent = vi.fn(async (): Promise<HistoireTestRunSummary
 }
 
 describe('workbench server test adapter', () => {
-  it('requests project and changed-story discovery without running assertions', async () => {
-    const { options, sendEvent } = createRunner()
-    await options.collectProject!(new AbortController().signal)
-    await options.collectStory!('story', new AbortController().signal)
-    expect(sendEvent.mock.calls.map(call => call.slice(0, 2))).toEqual([['collectStoryTests', {}], ['collectStoryTests', { storyId: 'story' }]])
-  })
   it('requests one complete project run without per-variant worker startup', async () => {
     const { options, sendEvent } = createRunner()
     await options.runProject!(new AbortController().signal)

@@ -10,5 +10,5 @@ const { status, count } = useInspectorModel().tests
     <HstPulsatingDisc v-if="status === 'running'" :size="12" />
     <BuiltinIcon v-else :icon="status === 'passed' ? 'checkmark' : 'close'" :size="12" />
   </span>
-  <span v-else-if="count" class="htw:text-muted htw:text-[13px]" :aria-label="`${count} collected tests`">{{ count }}</span>
+  <span v-else-if="count" class="htw:text-muted htw:text-[13px]" :aria-label="`${count} tests`">{{ count }}</span>
 </template>

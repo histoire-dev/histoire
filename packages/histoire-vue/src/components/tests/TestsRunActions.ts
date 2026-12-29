@@ -17,8 +17,7 @@ export const HistoireTestsRunActions = defineComponent({
     serverAvailable: { type: Boolean, required: true },
   },
   emits: {
-    /** Omitted mode refreshes definitions without running assertions. */
-    perform: (_mode?: 'preview' | 'server') => true,
+    perform: (_mode: 'preview' | 'server') => true,
     cancel: () => true,
   },
   setup(props, { emit }) {
@@ -59,7 +58,7 @@ export const HistoireTestsRunActions = defineComponent({
       void focusItems(last)
     }
     /** Starts selected command after dismissing menu that contained it. */
-    function select(mode?: 'preview' | 'server'): void {
+    function select(mode: 'preview' | 'server'): void {
       close()
       emit('perform', mode)
     }
@@ -97,7 +96,7 @@ export const HistoireTestsRunActions = defineComponent({
         h(HstButton, { 'color': 'flat', 'type': 'button', 'class': 'histoire-tests-run', 'aria-label': 'Run tests', 'disabled': props.busy || !props.canvasAvailable, 'onClick': () => emit('perform', 'preview') }, {
           default: () => [h(BuiltinIcon, { 'icon': 'play-filled-alt', 'size': 14, 'aria-hidden': 'true' }), 'Run'],
         }),
-        h(HistoireDropdown, {
+        props.serverAvailable && h(HistoireDropdown, {
           class: 'histoire-tests-run-dropdown',
           placement: 'bottom-end',
           distance: 6,
@@ -123,7 +122,6 @@ export const HistoireTestsRunActions = defineComponent({
           }, { default: () => h(BuiltinIcon, { 'icon': 'chevron-down', 'size': 14, 'aria-hidden': 'true' }) }),
           popper: () => h('div', { 'ref': menu, 'class': 'histoire-tests-run-menu histoire-control-popover', 'role': 'menu', 'aria-label': 'Test actions', 'onKeydown': onMenuKeydown }, [
             h(HstButton, { color: 'flat', type: 'button', role: 'menuitem', tabindex: -1, disabled: props.busy || !props.serverAvailable, onClick: () => select('server') }, { default: () => 'Run on server' }),
-            h(HstButton, { color: 'flat', type: 'button', role: 'menuitem', tabindex: -1, disabled: props.busy || !props.canvasAvailable, onClick: () => select() }, { default: () => 'Force refresh' }),
           ]),
         }),
       ]),

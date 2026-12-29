@@ -4,7 +4,6 @@ import type { CanvasStore } from '../../stores/canvas.js'
 import { getHistoireTargetKey } from '@histoire/protocol'
 import { onBeforeUnmount, ref } from 'vue'
 import { captureFrameScreenshot } from '../../util/frame-screenshot.js'
-import { useCaptureDiscoveryPause } from '../panes/tests/capture.js'
 
 /**
  * Pinned draft and reply screenshots; owns one correlated request on the existing screenshot executor.
@@ -14,7 +13,6 @@ import { useCaptureDiscoveryPause } from '../panes/tests/capture.js'
  */
 export function useCommentScreenshot(model: AiThreads, frames: CanvasFrames, canvas: CanvasStore) {
   const requestId = ref('')
-  useCaptureDiscoveryPause(requestId)
   let controller: AbortController | undefined
   onBeforeUnmount(() => controller?.abort())
   /** Use the pin's exact frame even when another grid cell is selected. */

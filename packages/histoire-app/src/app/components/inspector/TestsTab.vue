@@ -14,9 +14,9 @@ const { entry, cachedFailure, cachedCollection, cachedSummary } = useInspectorMo
   <WorkbenchErrorState v-if="cachedFailure" title="Tests unavailable">
     {{ cachedFailure }}
   </WorkbenchErrorState>
-  <HistoireTests v-if="!cachedFailure || cachedCollection" :classes="{ root: 'htw:pt-[2px] htw:px-inspector-gutter htw:pb-[16px] htw:text-[12px]' }" :summary="cachedSummary" :collection="cachedCollection" :running="entry?.running" @error="$emit('error', $event)">
+  <HistoireTests :classes="{ root: 'htw:pt-[2px] htw:px-inspector-gutter htw:pb-[16px] htw:text-[12px]' }" :summary="cachedSummary" :collection="cachedCollection" :running="entry?.running" @error="$emit('error', $event)">
     <template #empty="{ collected }">
-      <WorkbenchEmptyState class="htw:flex-1" icon="chemistry" :title="collected ? 'No tests' : 'Tests not collected'">
+      <WorkbenchEmptyState class="htw:flex-1" icon="chemistry" :title="collected ? 'No tests' : 'Not run'">
         <template #actions>
           <InspectorGuideLink guide="tests" />
         </template>

@@ -5,19 +5,18 @@ import type { AiSection } from '../../../stores/shell.js'
 import { BuiltinIcon, HstButton, HstButtonGroup } from '@histoire/controls/vue'
 import { getHistoireTargetKey } from '@histoire/protocol'
 import { useHistoireSnapshot } from '@histoire/vue'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useContextMenu } from '../../../composables/context-menu.js'
 import { useShell } from '../../../composables/shell.js'
 import { useAiThreads } from '../../../stores/ai-threads.js'
 import { isOnCanvas } from '../../comments/presentation.js'
 import WorkbenchPaneToolbar from '../../shell/WorkbenchPaneToolbar.vue'
 import McpContent from '../mcp/McpContent.vue'
-import { useCaptureDiscoveryPause } from '../tests/capture.js'
 import AiThreadComposer from './AiThreadComposer.vue'
 import AiThreadList from './AiThreadList.vue'
 import AiThreadView from './AiThreadView.vue'
 
-const props = defineProps<{
+defineProps<{
   /** Current safe agent display states. */
   agents: readonly UiCommentAgent[]
   /** Capture the selected variant; absent without one. Resolves with the stored screenshot path. */
@@ -32,17 +31,6 @@ const emit = defineEmits<{
   setupAgent: []
 }>()
 const shell = useShell()
-/** Capture in flight; test discovery pauses meanwhile, like other captures. */
-const capturing = ref<string | null>(null)
-useCaptureDiscoveryPause(capturing)
-/** Selected-variant capture wrapped with the discovery pause. */
-const capture = computed(() => props.capture && (async () => {
-  capturing.value = 'ai'
-  try {
-    return await props.capture!()
-  }
-  finally { capturing.value = null }
-}))
 const threads = useAiThreads()
 const snapshot = useHistoireSnapshot()
 const menu = useContextMenu()

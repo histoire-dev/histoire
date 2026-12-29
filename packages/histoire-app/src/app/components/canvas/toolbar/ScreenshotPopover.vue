@@ -13,7 +13,6 @@ import PopoverDivider from '../../base/popover/PopoverDivider.vue'
 import PopoverError from '../../base/popover/PopoverError.vue'
 
 import PopoverTitle from '../../base/popover/PopoverTitle.vue'
-import { useCaptureDiscoveryPause } from '../../panes/tests/capture.js'
 import { getSelectedCanvasFrame } from '../frame-target.js'
 import ScreenshotSetup from './ScreenshotSetup.vue'
 import { useCanvasPreviewSettings } from './session-settings.js'
@@ -45,7 +44,6 @@ const scope = ref<'selected' | 'all'>('selected')
 const scale = ref<1 | 2 | 3>(1)
 const format = ref<'png' | 'webp'>('png')
 const requestId = ref<string | null>(null)
-useCaptureDiscoveryPause(requestId)
 const recent = ref<UiScreenshotFile[]>([])
 const error = ref<UiChannelError | null>(null)
 const capturedSetup = ref<ScreenshotSetupSnapshot | null>(null)

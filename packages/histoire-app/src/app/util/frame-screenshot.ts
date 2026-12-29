@@ -18,7 +18,7 @@ const CAPTURE_TIMEOUT = 25_000
  * @param canvas Canvas owning the frame's background choice.
  * @param options Abort signal and the request id prefix.
  * @param options.signal Cancels the request.
- * @param options.onRequest Receives the request id once sent, e.g. to pause test discovery.
+ * @param options.onRequest Receives the request id once sent.
  */
 export function captureFrameScreenshot(frame: CanvasFrame, canvas: CanvasStore, options: { signal?: AbortSignal, onRequest?: (requestId: string) => void } = {}): Promise<UiScreenshotFile> {
   const settings = frame.session?.getSnapshot().settings

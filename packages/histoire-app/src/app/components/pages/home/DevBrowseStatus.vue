@@ -15,7 +15,7 @@ const status = computed(() => {
   const rows = tests?.rows.value.filter(row => ids.has(row.target.storyId)) ?? []
   if (rows.some(row => !row.stale && (row.failed || row.notCollected))) return { name: 'error-filled', label: 'Failing tests', color: 'var(--histoire-danger)' }
   if (snapshot.value.catalog.diagnostics.some(issue => issue.storyId && ids.has(issue.storyId))) return { name: 'warning-alt-filled', label: 'Collection warning', color: 'var(--histoire-warn)' }
-  if (rows.length && rows.every(row => !row.stale && row.summary?.ok)) return { name: 'checkmark-filled', label: 'Tests passed', color: 'var(--histoire-accent)' }
+  if (rows.some(row => row.summary?.passed) && rows.every(row => !row.stale && row.summary?.ok)) return { name: 'checkmark-filled', label: 'Tests passed', color: 'var(--histoire-accent)' }
   return null
 })
 </script>

@@ -58,6 +58,7 @@ export async function captureCatalogSnapshot(ctx: Context, options: SnapshotOpti
       supportPluginId: file.supportPluginId,
       ...(runtimeRevision ? { runtimeRevision } : {}),
       docsOnly: file.story.docsOnly === true,
+      ...(file.excludeFromTests ? { excludeFromTests: true } : {}),
       matrix: normalizeHistoireMatrixHint(file.story.matrix),
       variants: file.story.variants.map(variant => ({ id: variant.id, title: variant.title })),
       docsAvailable: !!content.docs,

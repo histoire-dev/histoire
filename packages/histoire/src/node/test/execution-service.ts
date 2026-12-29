@@ -9,6 +9,7 @@ import { getRuntimeCatalogForContext } from '../runtime/catalog/attachment.js'
 import { getEmbedSourceId } from '../virtual/embed/identity.js'
 import { collectGenerationTests } from './collection-task.js'
 import { createTestContextSnapshot } from './context-snapshot.js'
+import { captureTestCollectionGeneration, getKnownEmptyTestStories } from './eligibility/index.js'
 
 /** Capture detached metadata before queueing; acquire runner only at lane head. */
 export function createHistoireTestTask(ctx: Context, options: Pick<RunHistoireTestsOptions, 'storyId' | 'variantId' | 'onRunProgress'>): ExecutionTask<HistoireTestRunSummary> {
@@ -41,8 +42,14 @@ function createTestOperationTask(ctx: Context, options: Pick<CollectHistoireTest
       assertSourceOwner()
       if (operation === 'collect') return collectGenerationTests(ctx, snapshot, source, options, assertSourceOwner, signal)
       const { runHistoireTests } = await import('./index.js')
-      const result = await runHistoireTests(snapshot, { storyId: options.storyId, variantId: options.variantId, onRunProgress: options.onRunProgress, skipStoryScan: true, signal, strictCleanup: true, isolate: true, maxRetries: 0 })
+      // Only a live graph proof can safely omit variants without mounting them.
+      const generation = captureTestCollectionGeneration(ctx)
+      const knownEmptyStoryIds = await getKnownEmptyTestStories(ctx, options.storyId, signal)
       assertSourceOwner()
+      generation?.assertCurrent()
+      const result = await runHistoireTests(snapshot, { knownEmptyStoryIds, storyId: options.storyId, variantId: options.variantId, onRunProgress: options.onRunProgress, skipStoryScan: true, signal, strictCleanup: true, isolate: true, maxRetries: 0 })
+      assertSourceOwner()
+      if (knownEmptyStoryIds.length) generation?.assertCurrent()
       // UI/SDK consumers admit work under the portable book identity, not the
       // private runtime-controller project ID. Revision remains admission-owned.
       return source && result.execution ? { ...result, execution: { ...result.execution, sourceId: getEmbedSourceId(snapshot.root), epoch: source.epoch, revision: source.revision } } : result

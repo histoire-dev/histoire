@@ -2,6 +2,7 @@ import type { HistoireProjectTestCollectionResult } from '@histoire/protocol'
 import type { ServerStoryFile } from '@histoire/shared'
 import type { Context } from '../context.js'
 import type { CollectionEvidence } from './eligibility/evidence.js'
+import { isTestStoryFile } from './targeting.js'
 
 /** Detached variant definitions of one collection. */
 type CollectedVariants = HistoireProjectTestCollectionResult['variants']
@@ -43,7 +44,7 @@ export function getTestCollectionCache(ctx: Context, source: object | undefined,
     caches.set(ctx, cache)
   }
   const owned = cache
-  const executable = inventory.filter(file => file.story && !file.story.docsOnly)
+  const executable = inventory.filter(isTestStoryFile)
   const stories = new Map(executable.map(file => [file.story!.id, file.story!]))
   for (const id of owned.stories.keys()) {
     if (!stories.has(id)) owned.stories.delete(id)

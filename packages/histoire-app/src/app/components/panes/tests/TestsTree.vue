@@ -65,7 +65,7 @@ const visible = computed<TestTreeEntry[]>(() => {
               ? 'stale'
               : all.every(row => row.summary?.ok && !row.stale) && all.some(row => row.summary?.passed) ? 'passed' : 'idle',
         count: all.reduce((sum, row) => sum + (row.summary?.passed ?? 0), 0),
-        total: all.reduce((sum, row) => sum + (row.collection?.definitions.length ?? row.summary?.total ?? 0), 0),
+        total: all.reduce((sum, row) => sum + (row.summary?.total ?? row.collection?.definitions.length ?? 0), 0),
       })
     }
     // Collection-only groups have no heading, so retained collapse state cannot hide recovery diagnostics.

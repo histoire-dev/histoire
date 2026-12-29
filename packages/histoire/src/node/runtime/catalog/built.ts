@@ -64,6 +64,7 @@ export async function readBuiltPreviewSnapshot(directory: string) {
         fileOrigin: story.fileOrigin ?? 'project',
         supportPluginId: story.supportPluginId,
         docsOnly: story.docsOnly === true,
+        ...(story.excludeFromTests ? { excludeFromTests: true } : {}),
         matrix: normalizeHistoireMatrixHint(story.matrix),
         ...(story.group == null ? {} : { group: story.group }),
         variants: story.variants.map(variant => ({ id: variant.id, title: variant.title })),

@@ -11,7 +11,7 @@ export function emptyTestEntry(target: HistoireTarget): WorkbenchTestEntry {
 export function projectTestRows(catalog: HistoireCatalog, entries: ReadonlyMap<string, WorkbenchTestEntry>): WorkbenchTestRow[] {
   const rows: WorkbenchTestRow[] = []
   for (const story of catalog.stories) {
-    if (story.docsOnly) continue
+    if (story.docsOnly || story.excludeFromTests) continue
     for (const variant of story.variants) {
       const target = { storyId: story.id, variantId: variant.id }
       const key = getHistoireTargetKey(target)
@@ -25,6 +25,7 @@ export function projectTestRows(catalog: HistoireCatalog, entries: ReadonlyMap<s
   for (const diagnostic of catalog.diagnostics) {
     if (diagnostic.severity !== 'error') continue
     const story = catalog.stories.find(story => story.id === diagnostic.storyId)
+    if (story?.excludeFromTests) continue
     const label = diagnostic.storyId ?? diagnostic.relativePath ?? diagnostic.message
     if (seen.has(label)) continue
     seen.add(label)

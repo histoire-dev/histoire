@@ -147,4 +147,23 @@ describe('project bulk test execution', () => {
       await session.dispose()
     }
   })
+  it('executes affected hidden variants in Watch and replaces collection after tests disappear', async () => {
+    const { session } = await setup()
+    const test = { id: '0', name: 'test', fullName: 'test', state: 'passed' as const, errors: [] }
+    const run = vi.fn().mockResolvedValueOnce({ ok: true, total: 1, passed: 1, failed: 0, skipped: 0, errors: [], tests: [test] }).mockResolvedValue({ ok: true, total: 0, passed: 0, failed: 0, skipped: 0, errors: [], tests: [] })
+    const model = createWorkbenchTestsModel(session, undefined, { run })
+    try {
+      model.setWatch(true)
+      model.invalidate('a:b')
+      await vi.waitFor(() => expect(model.summary.value.passed).toBe(1))
+      expect(run.mock.calls.map(([target]) => target.variantId)).toEqual(['c', 'other'])
+      model.invalidate('a:b')
+      await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(4))
+      expect(model.visibleRows.value).toHaveLength(0)
+    }
+    finally {
+      model.close()
+      await session.dispose()
+    }
+  })
 })

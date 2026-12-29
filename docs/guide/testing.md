@@ -1,6 +1,6 @@
 # Story tests
 
-Histoire collects and runs story tests in the same kind of browser iframe it uses to render variants. Tests use your project's Vitest installation and can use Vitest mocks. See [Mocking](./mocking.md) for modules and the network.
+Choose **Run** for one variant or **Run all** for the project. The Tests pane shows results after you run tests. Development runs reuse the story catalog and discover tests as each variant runs in a browser iframe. Tests use your project's Vitest installation and can use Vitest mocks. See [Mocking](./mocking.md) for modules and the network.
 
 ## Install Vitest browser runtime
 
@@ -47,7 +47,7 @@ pnpm histoire test
 
 Histoire supports `describe`/`suite`, `it`/`test`, `.only`, `.skip`, `.todo`, standard before and after hooks, `onTestFinished`, and `onTestFailed`. It skips benchmarks.
 
-Each test case gets an isolated story mount in the workbench and in `histoire test`. Suite hooks wrap each mount. Set [`test.maxWorkers`](../reference/config.md#test-maxworkers) to limit concurrency. Histoire defaults to half the CPUs or fewer when memory is short.
+Each test case gets an isolated story mount in the workbench and in `histoire test`. Vue, React, Svelte and vanilla test mounts configure only the selected variant. Suite hooks wrap each mount. Set [`test.maxWorkers`](../reference/config.md#test-maxworkers) to limit concurrency. Histoire defaults to half the CPUs or fewer when memory is short.
 
 Mock dependencies as described in [Mocking](./mocking.md).
 

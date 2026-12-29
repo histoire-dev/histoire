@@ -123,6 +123,9 @@ export function createStoryModuleCache(options: StoryModuleCacheOptions) {
    */
   async function createSessionStoryFile(storyId: string, testing = true): Promise<SessionStoryFile> {
     const imported = await loadImportedStory(storyId, testing)
+    if (testing && imported.file.excludeFromTests) {
+      throw new Error(`Story "${storyId}" is excluded from tests`)
+    }
     const importedDefinitions = imported.definitions.slice()
 
     // Story invalidation replaces its module cache, while project setup modules

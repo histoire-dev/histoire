@@ -207,7 +207,7 @@ export function createTestsService(options: TestsServiceOptions) {
       if (matches.length > 1) throw new CatalogError('STORY_AMBIGUOUS', 'Story ID is ambiguous', false, { storyId })
       if (!matches.length) throw new CatalogError('STORY_NOT_FOUND', 'Story not found', false, { storyId })
       const [story] = matches
-      if (story.docsOnly || !story.variants.length) throw new CatalogError('VARIANT_NOT_FOUND', 'Story has no executable variants', false, { storyId })
+      if (story.excludeFromTests || story.docsOnly || !story.variants.length) throw new CatalogError('VARIANT_NOT_FOUND', 'Story has no executable variants', false, { storyId })
       if (variantId !== undefined && story.variants.filter(variant => variant.id === variantId).length !== 1) throw new CatalogError('VARIANT_NOT_FOUND', 'Variant not found', false, { storyId, variantId })
     }
     catch (error) { throw admissionError(error) }

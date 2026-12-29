@@ -72,6 +72,7 @@ export async function renderPreviewStories(ctx: Context, previewStoryCallbacks: 
         for (const fn of previewStoryCallbacks) {
           await fn({
             file: storyFile.path,
+            ...(storyFile.excludeFromTests ? { excludeFromTests: true } : {}),
             story,
             variant,
             url,

@@ -12,6 +12,7 @@ import { throwIfTestAborted, withTestAbort } from '../../util/test-abort.js'
 import { GENERATED_GLOBAL_SETUP, NOOP_ID, RESOLVED_GENERATED_GLOBAL_SETUP, RESOLVED_GENERATED_SETUP_CODE, SETUP_ID } from '../../virtual/index.js'
 import { histoireSharedPath } from '../../vite/resolve-paths.js'
 import { STORY_VITEST_SHIM_ID } from '../../vite/story-vitest-shim.js'
+import { isTestStoryFile } from '../targeting.js'
 import { createDependencyTracker, fingerprintLeaf, isIgnoredEvent, isInstalledModule } from './evidence.js'
 import { retireCollectionTransforms, transformCollectionEligibility } from './transforms.js'
 
@@ -204,7 +205,7 @@ export function createTestCollectionEligibility(ctx: Context, server: ViteDevSer
       const since = tracker.current()
       return withTestAbort(async () => {
         const setup = await prove([SETUP_ID, GENERATED_GLOBAL_SETUP], signal, observe)
-        const stories = ctx.storyFiles.filter(file => file.story && !file.story.docsOnly && (!storyId || (typeof storyId === 'string' ? file.story.id === storyId : storyId.includes(file.story.id))))
+        const stories = ctx.storyFiles.filter(file => isTestStoryFile(file) && (!storyId || (typeof storyId === 'string' ? file.story.id === storyId : storyId.includes(file.story.id))))
         const proofs = setup.empty || (observe && setup.observed)
           ? await Promise.all(stories.map(async file => ({ id: file.story!.id, ...await prove([file.moduleId ?? file.path], signal, observe) })))
           : []

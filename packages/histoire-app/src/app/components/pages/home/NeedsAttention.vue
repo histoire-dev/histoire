@@ -19,7 +19,7 @@ const issues = computed(() => {
   const reportedDiagnostics = new Set(rows.filter(row => row.key.startsWith('diagnostic:')).map(row => String(row.error)))
   const diagnostics = snapshot.value.catalog.diagnostics.filter(issue => issue.severity === 'warning' || (!reportedDiagnostics.has(issue.message) && (!issue.storyId || !reported.has(issue.storyId))))
   return [
-    ...rows.map(row => ({ id: row.key, title: `${row.storyTitle}${row.variantTitle ? ` › ${row.variantTitle}` : ''}${row.notCollected ? ' failed to collect' : ' — failing tests'}`, message: row.error ? String((row.error as Error).message ?? row.error) : row.summary?.tests.filter(test => test.state === 'failed').map(test => test.fullName).join(', ') ?? '', warning: false, target: row.selectable ? row.target : undefined })),
+    ...rows.map(row => ({ id: row.key, title: `${row.storyTitle}${row.variantTitle ? ` › ${row.variantTitle}` : ''}${row.notCollected ? ' — unavailable' : ' — failing tests'}`, message: row.error ? String((row.error as Error).message ?? row.error) : row.summary?.tests.filter(test => test.state === 'failed').map(test => test.fullName).join(', ') ?? '', warning: false, target: row.selectable ? row.target : undefined })),
     ...diagnostics.map((issue, index) => ({ id: `diagnostic:${index}`, title: issue.code, message: [issue.relativePath, issue.message].filter(Boolean).join(' — '), warning: issue.severity === 'warning', target: issue.storyId && snapshot.value.catalog.stories.some(story => story.id === issue.storyId) ? { storyId: issue.storyId } : undefined })),
   ]
 })

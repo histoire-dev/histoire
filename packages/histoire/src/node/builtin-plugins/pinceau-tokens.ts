@@ -19,7 +19,7 @@ export function pinceauTokens(_options: PinceauTokensOptions = {}): Plugin {
       const theme = await api.moduleLoader.loadModule(themePath)
       const storyFile = api.path.resolve(api.pluginTempDir, 'Pinceau.story.js')
       await api.fs.writeFile(storyFile, storyTemplate(theme))
-      api.addStoryFile(storyFile)
+      api.addStoryFile(storyFile, { excludeFromTests: true })
     }
     catch (e) {
       api.error(e.stack ?? e.message)

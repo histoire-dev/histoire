@@ -13,6 +13,8 @@ export interface HistoireBrowserRunConfigOptions {
    * `HST_COLLECT` flag baked into the bundle.
    */
   collecting: boolean
+  /** Only these stories contribute dynamic imports to the test harness. */
+  testStoryFiles?: Context['storyFiles']
   /** Definition discovery keeps test runtime flags but uses bounded browser work. */
   definitions?: boolean
   /** Generated specs for metadata collection. Test runs scan stable story roots. */
@@ -35,14 +37,22 @@ export async function getHistoireBrowserRunConfig(
   const { collecting, entries } = options
   const { viteConfig } = await getViteConfigWithPlugins(false, ctx, {
     browserRuntime: true,
+    testStoryFiles: options.testStoryFiles,
     collecting,
   })
+  // The linked Vue client imports this ESM helper outside the story graph.
+  // Serve it directly unless the project already prebundles it. Discovering it
+  // mid-run reloads Chromium and interrupts the first batch of assertions.
+  const linkedVue = process.env.HISTOIRE_DEV && ctx.supportPlugins.some(plugin => plugin.id === 'vue3')
+  if (!collecting && linkedVue && !viteConfig.optimizeDeps?.include?.includes('change-case') && !viteConfig.environments?.client?.optimizeDeps?.include?.includes('change-case')) {
+    viteConfig.optimizeDeps = { ...viteConfig.optimizeDeps, exclude: [...viteConfig.optimizeDeps?.exclude ?? [], 'change-case'] }
+  }
   // Random spec paths would invalidate the persistent optimizer on every run.
   // Story roots only drive dependency discovery; specs still own admission.
   const userEntries = viteConfig.optimizeDeps?.entries ?? []
   const optimizerEntries = collecting
     ? entries
-    : [...new Set([...options.collectionOptimizerEntries ?? ctx.storyFiles.map(file => file.path), ...typeof userEntries === 'string' ? [userEntries] : userEntries])]
+    : [...new Set([...options.collectionOptimizerEntries ?? ctx.storyFiles.filter(file => !file.excludeFromTests).map(file => file.path), ...typeof userEntries === 'string' ? [userEntries] : userEntries])]
 
   if (options.plugins?.length) {
     viteConfig.plugins = [...((viteConfig.plugins as VitePlugin[] | undefined) ?? []), ...options.plugins]

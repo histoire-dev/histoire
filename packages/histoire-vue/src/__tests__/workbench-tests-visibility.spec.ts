@@ -8,6 +8,8 @@ import { virtualViewport } from './fixtures/virtual-viewport.js'
 describe('project test visibility', () => {
   it('hides empty siblings and stories while retaining skipped definitions and collection diagnostics', async () => {
     const catalog = createEmbedDescriptor().catalog
+    catalog.stories.push({ ...catalog.stories[0], id: 'tokens', excludeFromTests: true, variants: [{ id: 'color', title: 'Color', hasTests: true }] })
+    catalog.diagnostics.push({ code: 'COLLECTION_FAILED', message: 'Tokens unavailable', severity: 'error', storyId: 'tokens' })
     catalog.diagnostics.push({ code: 'COLLECTION_FAILED', message: 'Broken collection', severity: 'error', relativePath: 'Broken.story.vue' })
     const target = { storyId: 'a:b', variantId: 'c' }
     const entries = new Map([[getHistoireTargetKey(target), { ...emptyTestEntry(target), collection: { definitions: [{ id: '0', name: 'skipped', fullName: 'skipped', mode: 'skip' as const }] } }]])

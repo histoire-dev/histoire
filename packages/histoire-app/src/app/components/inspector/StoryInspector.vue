@@ -39,7 +39,7 @@ const id = useId()
 const root = ref<HTMLElement>()
 const extensions = useInspectorExtensions(snapshot)
 const tests = useInspectorTestsState(session, snapshot, props.projectTestSession)
-const testsEnabled = computed(() => isInspectorTestsEnabled(__HISTOIRE_DEV__, snapshot.value.source?.mode))
+const testsEnabled = computed(() => !story.value?.excludeFromTests && isInspectorTestsEnabled(__HISTOIRE_DEV__, snapshot.value.source?.mode))
 const resolution = computed(() => resolveInspectorTab(props.activeTab ?? '', { testsEnabled: testsEnabled.value, pluginTabs: extensions.tabs.value.map(tab => tab.id), ready: extensions.ready.value }))
 const active = computed(() => resolution.value.value)
 /** Built-in views of the active tab; `undefined` for plugin tabs. */

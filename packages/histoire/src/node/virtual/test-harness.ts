@@ -67,12 +67,13 @@ export async function prepareVariantTestRun(storyId, variantId) {
 
 /**
  * Virtual module factory for `virtual:$histoire-test-harness`.
- * @param ctx Histoire context holding the collected story files.
+ * @param ctx Project context, including the full catalog for plugin resolution.
+ * @param storyFiles Stories backing the generated specs for this run.
  */
-export function testHarness(ctx: Context) {
+export function testHarness(ctx: Context, storyFiles = ctx.storyFiles) {
   return buildTestHarnessSource({
     variantTestSessionId: resolveBrowserRuntimeEntry('variant-test-session'),
-    files: getRuntimeStoryFiles(ctx),
+    files: getRuntimeStoryFiles({ storyFiles }),
     mountTimeoutMs: getStoryCollectTimeout(ctx),
   })
 }

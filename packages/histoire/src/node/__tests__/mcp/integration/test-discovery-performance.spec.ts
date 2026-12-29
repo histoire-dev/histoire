@@ -1,11 +1,11 @@
 import { appendFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { createHistoireProject } from 'histoire/node'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { getProjectServices } from '../../../../../dist/node/api/internal.js'
 import { createHistoireTestCollectionTask } from '../../../../../dist/node/test/execution-service.js'
 import { launchEmbedBrowser } from '../../utils/embed/browser.js'
-import { TEST_DISCOVERY_FACTS as publishedFacts } from '../../utils/mcp/test-discovery-observer.js'
+import { collectPluginTests } from '../../utils/mcp/test-discovery-observer.js'
 import { createVue3DiscoveryProject } from '../../utils/mcp/vue3-discovery-project.js'
 
 /**
@@ -59,28 +59,15 @@ export default { ...config, plugins: config.plugins.map(plugin => plugin.name ==
           if (message.event === 'histoire:dev-event-result' && message.data?.event === 'collectStoryTests') terminal = { ...message.data, duration: performance.now() - requested }
         })
       })
-      /** Both transport inventory and immutable UI evidence must agree before timing can pass. */
+      /** Both transport inventory and plugin results must agree before timing can pass. */
       async function verify(started: number, inventory = targets, definitions = 12, phase = 'cold') {
-        try {
-          // HMR admission may be rejected during catalog publication. Measure
-          // actual replacement completion, including any automatic retry.
-          const states = phase === 'HMR' ? ['completed'] : ['completed', 'error']
-          await page.waitForFunction(`${JSON.stringify(states)}.includes((${publishedFacts})()?.status)`, undefined, { timeout: 10_000, polling: 20 })
-        }
-        catch (error) {
-          console.error('Discovery incomplete', { sample, terminal: terminal && { error: terminal.error, code: terminal.code, targets: terminal.result?.variants.length }, errors, pane: await page.locator('.tests-panel').textContent().catch(() => null) })
-          throw error
-        }
+        const result = await collectPluginTests(page, phase === 'HMR' ? { storyId: inventory[0].storyId } : {})
         const duration = performance.now() - started
-        const facts = await page.evaluate(`(${publishedFacts})()`)
-        expect(facts.status, JSON.stringify({ error: facts.error, terminal: terminal?.error, errors })).toBe('completed')
         expect(terminal.error).toBeUndefined()
         expect(terminal.result.variants.map((entry: any) => entry.target)).toEqual(inventory)
-        expect(facts.progress).toEqual({ completed: inventory.length, total: inventory.length })
-        const admitted = new Set(inventory.map(target => JSON.stringify(target)))
-        const published = facts.variants.filter((entry: any) => admitted.has(JSON.stringify(entry.target)))
+        const published = result.variants
         expect(published.map((entry: any) => entry.target)).toEqual(inventory)
-        expect(published.every((entry: any) => entry.collection && !entry.collection.error && !entry.summary)).toBe(true)
+        expect(published.every((entry: any) => entry.collection && !entry.collection.error)).toBe(true)
         expect(published.reduce((total: number, entry: any) => total + entry.collection.definitions.length, 0)).toBe(definitions)
         if (inventory.some(target => target.storyId === asyncFactory.story!.id)) {
           const factory = published.filter((entry: any) => entry.target.storyId === asyncFactory.story!.id)
@@ -115,8 +102,9 @@ export default { ...config, plugins: config.plugins.map(plugin => plugin.name ==
         terminal = undefined
         const changed = performance.now()
         const lifecycle = stories.find(file => file.story!.title === 'Vitest Lifecycle')!
+        const revision = services.dev!.catalog!.current!.revision
         await appendFile(resolve(fixture.root, lifecycle.relativePath), '\n<!-- Discovery HMR gate -->\n')
-        await page.waitForFunction(`(${publishedFacts})()?.status !== 'completed'`, undefined, { timeout: 10_000 })
+        await vi.waitFor(() => expect(services.dev!.catalog!.current!.revision).not.toBe(revision))
         await verify(changed, targets.filter(target => target.storyId === lifecycle.story!.id), 5, 'HMR')
         // Definition collection must leave native Vitest mocks intact for subsequent assertions.
         const mocked = stories.find(file => file.story!.title === 'Vitest Mocking')!

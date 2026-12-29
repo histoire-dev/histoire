@@ -42,7 +42,7 @@ const MatrixView = defineAsyncComponent(() => import('../canvas/matrix/MatrixVie
 const StoryInspector = defineAsyncComponent(() => import('../inspector/StoryInspector.vue'))
 /** Document route downloads its renderer when selected. */
 const MarkdownPage = defineAsyncComponent(() => import('../pages/markdown/MarkdownPage.vue'))
-/** Settings route does not delay first project-test discovery. */
+/** Load settings only when selected. */
 const SettingsPage = defineAsyncComponent(() => import('../pages/settings/SettingsPage.vue'))
 const VisualViewer = __HISTOIRE_DEV__ ? defineAsyncComponent(() => import('../panes/visual/VisualViewer.vue')) : undefined
 const TestsPanel = __HISTOIRE_DEV__ ? defineAsyncComponent(() => import('../panes/tests/TestsPanel.vue')) : undefined

@@ -89,7 +89,7 @@ export interface PluginApiBase {
   error: (...msg) => void
 
   getStories: () => ServerStory[]
-  addStoryFile: (file: string) => void
+  addStoryFile: (file: string, options?: { excludeFromTests?: boolean }) => void
   /** Remove owned generated story and announce inventory change. */
   removeStoryFile: (file: string) => void
   /** Whether captured runtime still accepts writes and publication. */
@@ -104,7 +104,7 @@ export interface PluginApiDev extends PluginApiBase {
 
 export type ChangeViteConfigCallback = (config: ViteInlineConfig) => Awaitable<void>
 export type BuildEndCallback = () => Awaitable<void>
-export type PreviewStoryCallback = (payload: { file: string, story: ServerStory, variant: ServerVariant, url: string }) => Awaitable<void>
+export type PreviewStoryCallback = (payload: { file: string, excludeFromTests?: boolean, story: ServerStory, variant: ServerVariant, url: string }) => Awaitable<void>
 
 export interface PluginApiBuild extends PluginApiBase {
   /** Directory receiving the static book; files written there by `onBuildEnd` are published with it. */

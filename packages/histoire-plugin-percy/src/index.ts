@@ -112,7 +112,8 @@ export function HstPercy(options: PercyPluginOptions = {}): Plugin {
       const CLIENT_INFO = `${sdkPkg.name}/${sdkPkg.version}`
       const ENV_INFO = `${puppeteerPkg.name}/${puppeteerPkg.version}`
 
-      api.onPreviewStory(async ({ file, story, variant, url }) => {
+      api.onPreviewStory(async ({ file, story, variant, url, excludeFromTests }) => {
+        if (excludeFromTests) return
         const payload = {
           file,
           story: {

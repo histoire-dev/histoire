@@ -1,5 +1,11 @@
+import type { ServerStory, ServerStoryFile } from '@histoire/shared'
 import type { Context } from '../context.js'
-import type { GeneratedSpecFile, RunHistoireTestsOptions } from './types.js'
+import type { RunHistoireTestsOptions } from './types.js'
+
+/** Functional and visual tests share the same catalog admission rule. */
+export function isTestStoryFile(file: ServerStoryFile): file is ServerStoryFile & { story: ServerStory } {
+  return !!file.story && !file.story.docsOnly && !file.excludeFromTests
+}
 
 /**
  * Restricts the stories handed to the browser collection when the run targets
@@ -14,20 +20,6 @@ export function getTargetStoryFiles(ctx: Context, options: RunHistoireTestsOptio
   }
 
   return ctx.storyFiles.filter(file => file.story?.id === options.storyId || file.id === options.storyId)
-}
-
-/**
- * Keeps only the generated specs matching the run's explicit story/variant
- * filter.
- * @param specFiles Every generated spec of the run.
- * @param options The run options carrying the filters.
- */
-export function selectSpecFiles(specFiles: GeneratedSpecFile[], options: RunHistoireTestsOptions) {
-  return specFiles.filter((item) => {
-    if (options.storyId && item.storyId !== options.storyId) return false
-    if (options.variantId && item.variantId !== options.variantId) return false
-    return true
-  })
 }
 
 /**

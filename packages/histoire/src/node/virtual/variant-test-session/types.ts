@@ -16,6 +16,8 @@ export interface SerializedStoryFile {
   docsFilePath?: string
   /** Id of the support plugin (vue3, svelte3, …) owning the file. */
   supportPluginId: string
+  /** Keep this story browsable while excluding it from functional and visual tests. */
+  excludeFromTests?: boolean
   /** Collected story data (variants, title, …). */
   story: ServerStory
   /** Vite module id the generated loader dynamically imports. */

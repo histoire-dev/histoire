@@ -26,6 +26,7 @@ export const mcpStorySchema = z.strictObject({
   group: z.string().optional(),
   /** Documentation story without executable variant. */
   docsOnly: z.boolean(),
+  excludeFromTests: z.boolean().optional(),
   /** Explicitly projected variants. */
   variants: z.array(mcpVariantSchema),
   /** Catalog content availability. */

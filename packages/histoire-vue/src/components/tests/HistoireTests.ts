@@ -67,9 +67,9 @@ export const HistoireTests = defineComponent({
       cachedCollectionAtRun = props.collection
     }, { flush: 'sync' })
     /** UI always observes errors; failed assertions still emit completed summary. */
-    function perform(mode?: 'preview' | 'server') {
-      void (mode ? controller.run(mode) : controller.collect()).then((result) => {
-        if (mode && state.value.summary === result) emit('completed', result)
+    function perform(mode: 'preview' | 'server') {
+      void controller.run(mode).then((result) => {
+        if (state.value.summary === result) emit('completed', result)
       }).catch((error) => {
         if (state.value.error === error) emit('error', error)
       })
@@ -81,6 +81,7 @@ export const HistoireTests = defineComponent({
       const server = snapshot.value.source?.mode === 'dev' && snapshot.value.capabilities.serverTests.available && !!snapshot.value.selection?.variantId
       const summary = localBusy || (operated && state.value.status === 'completed' && props.summary === cachedSummaryAtRun) ? state.value.summary : props.summary ?? state.value.summary
       const collection = operated && state.value.collection && props.collection === cachedCollectionAtRun ? state.value.collection : props.collection ?? state.value.collection
+      const collected = !!summary || !!collection
       const definitions = collection?.definitions ?? []
       const rows = projectTestRows(summary, definitions, busy)
       // A fresh host-owned result supersedes a retired local operation's failure.
@@ -109,7 +110,7 @@ export const HistoireTests = defineComponent({
           ? h(HistoireVirtualList, { class: 'histoire-tests-list', items: rows, minItemSize: 36, listTag: 'ul', itemTag: 'li' }, {
               default: ({ index }: HistoireVirtualSlot) => renderTestRow(rows[index]),
             })
-          : busy ? busyVisible.value ? h(LoadingDelayBoundary, null, () => renderPartState(slots.loading?.({ collecting: state.value.status === 'collecting' }), props.classes?.state)) : null : renderPartState(slots.empty?.({ collected: !!collection }) ?? h('p', { class: 'histoire-tests-empty' }, collection ? 'No tests' : 'Tests not collected'), props.classes?.state),
+          : busy ? busyVisible.value ? h(LoadingDelayBoundary, null, () => renderPartState(slots.loading?.({ collecting: state.value.status === 'collecting' }), props.classes?.state)) : null : renderPartState(slots.empty?.({ collected }) ?? h('p', { class: 'histoire-tests-empty' }, collected ? 'No tests' : 'Not run'), props.classes?.state),
       ])
     }
   },

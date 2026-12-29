@@ -1,3 +1,4 @@
+import { init, parse } from 'es-module-lexer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   cleanupRunTestsTempDirs,
@@ -55,9 +56,11 @@ describe('runHistoireTests targeting', () => {
       failures: [],
     }))
 
-    await runHistoireTests(createRunTestsContext([indirectStory, plainStory]))
+    const excluded = createRunTestsStoryFile({ id: 'excluded', variantId: 'one', source: 'export default {}' })
+    excluded.excludeFromTests = true
+    await runHistoireTests(createRunTestsContext([indirectStory, plainStory, excluded]))
 
-    // Every story is collected — a source scan must never remove candidates.
+    // Every eligible story is collected — a source scan must never remove candidates.
     expect(mocks.collectStoriesBrowserMock.mock.calls[0][1].storyFiles).toEqual([indirectStory, plainStory])
     expect(mocks.createVitestMock).toHaveBeenCalledOnce()
     // The run must not wait for the test run twice: `start()` already resolves
@@ -132,14 +135,14 @@ describe('runHistoireTests targeting', () => {
 
     // Answering "no tests matched" to a request we simply failed to honour
     // would hide a broken story behind a green run.
-    await expect(runHistoireTests(createRunTestsContext([targetStory]), {
+    await expect(runHistoireTests(createRunTestsContext([{ ...targetStory, id: 'target-story', story: undefined }]), {
       storyId: 'target-story',
       skipStoryScan: true,
     })).rejects.toThrow(/target-story|unexpected token/)
     expect(mocks.createVitestMock).not.toHaveBeenCalled()
   })
 
-  it('narrows browser collection to the targeted story for variant-scoped runs', async () => {
+  it('runs only the selected dev variant without a separate browser collection', async () => {
     const targetStory = createRunTestsStoryFile({
       id: 'target-story',
       variantId: 'target-variant',
@@ -151,34 +154,45 @@ describe('runHistoireTests targeting', () => {
       source: 'onTest(() => {})',
     })
 
-    // Clicking "Run tests" on one variant must not re-collect every other
-    // story: an unrelated broken story would fail the run and the collection
-    // pass would cost a full headless-browser sweep of the project.
+    targetStory.story.variants.push({ id: 'sibling', title: 'Sibling' })
     await runHistoireTests(createRunTestsContext([targetStory, otherStory]), {
       storyId: 'target-story',
       variantId: 'target-variant',
       skipStoryScan: true,
     })
 
-    expect(mocks.collectStoriesBrowserMock).toHaveBeenCalledOnce()
-    expect(mocks.collectStoriesBrowserMock.mock.calls[0][1].storyFiles).toEqual([targetStory])
-
-    // The CLI path (no story filter) still collects everything.
-    await runHistoireTests(createRunTestsContext([targetStory, otherStory]))
-    expect(mocks.collectStoriesBrowserMock.mock.calls[1][1].storyFiles).toEqual([targetStory, otherStory])
+    expect(mocks.collectStoriesBrowserMock).not.toHaveBeenCalled()
+    expect(mocks.createVitestMock.mock.calls[0][1].include).toEqual([expect.stringContaining('target-variant.')])
   })
 
-  it('collects into detached copies for live dev-context runs', async () => {
+  it('collects only missing dev metadata into detached copies', async () => {
     const story = createRunTestsStoryFile({
       id: 'detached-story',
       variantId: 'detached-variant',
       source: 'onTest(() => {})',
     })
 
-    // The dev server keeps collecting into the same `ctx.storyFiles` objects
-    // while a test run is in flight, so a run must not write back into them.
-    await runHistoireTests(createRunTestsContext([story]), { skipStoryScan: true })
-    expect(mocks.collectStoriesBrowserMock.mock.calls[0][1].applyToContext).toBe(false)
+    const missing = { ...story, id: 'missing', relativePath: 'missing.story.ts', story: undefined }
+    const empty = createRunTestsStoryFile({ id: 'empty', variantId: 'empty-variant', source: 'export default {}' })
+    const context = createRunTestsContext([story, missing, empty])
+    const resolved = createRunTestsStoryFile({ id: 'missing', variantId: 'new-variant', source: 'onTest(() => {})' })
+    mocks.collectStoriesBrowserMock.mockResolvedValueOnce({
+      files: [{ storyFile: resolved, hasTests: true }],
+      failures: [],
+    })
+    await runHistoireTests(context, { skipStoryScan: true, knownEmptyStoryIds: ['empty'] })
+    expect(mocks.createVitestMock.mock.calls[0][1].include).toEqual([expect.stringContaining('detached-variant.'), expect.stringContaining('new-variant.')])
+    // Both specs must have browser loaders, including the detached result.
+    const { getViteConfigWithPlugins } = await import('../vite/index.js')
+    const { testHarness } = await import('../virtual/test-harness.js')
+    const [, browser, options] = vi.mocked(getViteConfigWithPlugins).mock.calls[0]
+    await init
+    const [imports] = parse(testHarness(browser, options?.testStoryFiles))
+    const loaders = imports.filter(entry => entry.d >= 0).map(entry => entry.n)
+    expect(loaders).toEqual(expect.arrayContaining([story.moduleId, resolved.moduleId]))
+    expect(loaders).not.toContain(empty.moduleId)
+    expect(mocks.collectStoriesBrowserMock.mock.calls[0][1]).toMatchObject({ storyFiles: [missing], applyToContext: false })
+    expect(context.storyFiles[1].story).toBeUndefined()
 
     // The CLI path owns its context and may still apply the collected data.
     await runHistoireTests(createRunTestsContext([story]))

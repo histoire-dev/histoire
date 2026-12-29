@@ -69,6 +69,8 @@ export interface HistoireCatalogStory {
   iconColor?: string
   /** Standalone documentation story. */
   docsOnly: boolean
+  /** Keep this story browsable while excluding it from functional and visual tests. */
+  excludeFromTests?: boolean
   /** Preview layout advertised by source. */
   layout?: { type: 'single' | 'grid' } & HistoireStoryFrame
   /** Explicit layout declaration, absent on older sources. */

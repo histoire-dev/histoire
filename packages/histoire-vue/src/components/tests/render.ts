@@ -27,7 +27,7 @@ const STATES: Record<HistoireTestRowState, { icon?: string, label: string, disc?
 
 /** Results take precedence; definitions fall back to skipped, running or not run. */
 export function projectTestRows(summary: HistoireTestRunSummary | null | undefined, definitions: readonly HistoireSerializedTestDefinition[], busy: boolean): HistoireTestRow[] {
-  if (summary?.tests.length) return summary.tests.map(test => ({ key: test.id, test, state: test.state }))
+  if (summary) return summary.tests.map(test => ({ key: test.id, test, state: test.state }))
   return definitions.map(test => ({
     key: test.id,
     test,

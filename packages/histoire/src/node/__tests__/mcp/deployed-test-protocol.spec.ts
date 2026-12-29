@@ -1,4 +1,4 @@
-import { COLLECT_TESTS, RUN_TESTS, TEST_DEFINITIONS, TEST_RESULT } from '@histoire/shared'
+import { RUN_TESTS, TEST_DEFINITIONS, TEST_RESULT } from '@histoire/shared'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installPreviewTestHost } from '../../mcp/browser/preview-test-script.js'
 
@@ -11,7 +11,7 @@ function host() {
   let documentId = 'document-1'
   const frame = { contentWindow: { postMessage: vi.fn() } }
   const state = { active: true, ready: true, storyId: 'a:b', variantId: 'c', epoch: 'epoch', nonce: 'nonce', documentId, currentDocumentId: () => documentId }
-  const api = installPreviewTestHost(frame as any, state, { origin: 'http://localhost:6006', types: [COLLECT_TESTS, RUN_TESTS, TEST_DEFINITIONS, TEST_RESULT], resultBytes: 4096 })
+  const api = installPreviewTestHost(frame as any, state, { origin: 'http://localhost:6006', types: [RUN_TESTS, TEST_RESULT], resultBytes: 4096 })
   const command = { kind: 'run' as const, id: 'run-id', documentId, nonce: state.nonce, epoch: state.epoch, storyId: state.storyId, variantId: state.variantId }
   return { frame, state, api, command, navigate: () => {
     documentId = 'document-2'

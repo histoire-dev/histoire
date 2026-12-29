@@ -6,7 +6,7 @@ export interface HistoireSpecProgress {
   total: number
 }
 
-/** Progress of a test run: story collection (one spec per story), then assertions (one per variant). */
+/** Progress of a test run: variant specs, preceded by story discovery only when metadata is missing. */
 export interface HistoireTestRunProgress extends HistoireSpecProgress {
   /** Current phase. */
   phase: 'collect' | 'run'

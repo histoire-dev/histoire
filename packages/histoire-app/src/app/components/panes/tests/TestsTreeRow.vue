@@ -12,7 +12,7 @@ const menu = useContextMenu()
 /** Collection warnings retain priority over an active test operation. */
 const running = computed(() => !props.row.notCollected && props.row.running)
 const icon = computed(() => props.row.notCollected ? 'warning-alt-filled' : props.row.stale ? 'renew' : props.row.failed ? 'error-filled' : props.row.summary?.passed ? 'checkmark-filled' : 'subtract')
-const status = computed(() => props.row.notCollected ? 'not collected' : props.row.stale ? 'outdated' : props.row.running ? 'running' : props.row.failed ? 'tests failing' : props.row.summary ? 'tests completed' : 'not run')
+const status = computed(() => props.row.notCollected ? 'unavailable' : props.row.stale ? 'outdated' : props.row.running ? 'running' : props.row.failed ? 'tests failing' : props.row.summary ? 'tests completed' : 'not run')
 
 /** Project test menu keeps exact target when current selection differs. */
 function openMenu(event: MouseEvent | KeyboardEvent): void {
@@ -38,7 +38,7 @@ function onKeydown(event: KeyboardEvent): void {
     <HstPulsatingDisc v-if="running" class="htw:text-muted" />
     <BuiltinIcon v-else :class="!row.failed && row.summary?.passed ? 'htw:text-accent' : row.notCollected ? 'htw:text-warn' : row.failed ? 'htw:text-danger' : undefined" :icon="icon" :size="16" />
     <span class="htw:flex-1 htw:overflow-hidden htw:whitespace-nowrap htw:text-ellipsis">{{ row.variantTitle ?? row.storyTitle }}</span>
-    <span v-if="row.notCollected" class="htw:text-muted htw:font-mono htw:text-[11px] htw:whitespace-nowrap">not collected</span>
+    <span v-if="row.notCollected" class="htw:text-muted htw:font-mono htw:text-[11px] htw:whitespace-nowrap">unavailable</span>
     <span v-else-if="row.stale" class="htw:text-muted htw:font-mono htw:text-[11px] htw:whitespace-nowrap">outdated</span>
     <span v-else-if="row.duration !== null" class="htw:text-muted htw:font-mono htw:text-[11px] htw:whitespace-nowrap">{{ Math.round(row.duration) }}ms</span>
   </HstButton>

@@ -13,7 +13,7 @@ describe('automatic Tailwind token books', () => {
     try {
       const stories = fixture.catalog.stories
       const story = version === 3 ? stories.find(story => story.id === 'tailwind') : stories.find(story => story.title.includes('main.css'))
-      expect(story).toBeTruthy()
+      expect(story).toMatchObject({ excludeFromTests: true })
       await page.goto(`${fixture.hosts.hostOrigin}/host.html`)
       await page.evaluate(`Promise.race([(async()=>{
         const {createHistoireSession}=await import('/sdk.js');
@@ -37,6 +37,10 @@ describe('automatic Tailwind token books', () => {
       await expect.poll(() => runtime().evaluate('window.copiedTokens')).toEqual([name])
       await page.evaluate(`session.selection.select({storyId:${JSON.stringify(story.id)},variantId:'font-size'})`)
       await expect.poll(() => controls().getByRole('textbox', { name: 'Sample text' }).count()).toBe(1)
+      // Tailwind v4 ships enough sizes to virtualize text-lg outside the viewport.
+      if (version === 4) {
+        await controls().getByRole('textbox', { name: 'Filter tokens' }).fill('text-lg')
+      }
       await controls().getByRole('textbox', { name: 'Sample text' }).fill('Changed typography sample')
       await expect.poll(() => runtime().locator('[data-tailwind-value$="text-lg"]').textContent()).toBe('Changed typography sample')
       await expect.poll(() => runtime().locator('[data-tailwind-value$="text-lg"]').evaluate(el => getComputedStyle(el).fontSize)).toBe('20px')
@@ -63,7 +67,7 @@ describe('automatic Tailwind token books', () => {
       expect(errors).toEqual([])
     }
     catch (error) {
-      throw new Error(`${String(error)}; browser errors: ${errors.join('; ')}`)
+      throw new Error(`${String(error)}; browser errors: ${errors.join('; ')}`, { cause: error })
     }
     finally {
       await page.close()

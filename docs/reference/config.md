@@ -615,7 +615,7 @@ export default defineConfig({
 
 `number` - Default: `120000`
 
-Maximum time in milliseconds the headless browser story collection is allowed to take before the run is aborted. Raise it for large projects where collecting every story takes more than two minutes.
+Maximum time in milliseconds for browser story discovery or an explicit request for project test definitions. Development runs reuse available story metadata. A fresh CLI run needs to discover stories before Vitest can run their variants.
 
 ```ts
 export default defineConfig({

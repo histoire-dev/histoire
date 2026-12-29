@@ -5,6 +5,7 @@ import type { ProjectRuntimeHandle } from '../../types.js'
 import type { EvidenceIndex } from './evidence-index.js'
 import type { AffectedChange, AffectedSelection } from './types.js'
 import { captureTestCollectionEligibility, captureTestCollectionGeneration } from '../../../test/eligibility/index.js'
+import { isTestStoryFile } from '../../../test/targeting.js'
 import { classifyFileEvent } from './classify.js'
 import { buildEvidenceIndex, EMPTY_INDEX } from './evidence-index.js'
 import { findChangedLeaves, withLeafOwners } from './leaves.js'
@@ -60,7 +61,7 @@ export function createAffectedSelector(options: AffectedSelectorOptions) {
   /** One analysis pass over every collected story. */
   async function analyze(): Promise<boolean> {
     const started = seq
-    const storyFiles = ctx.storyFiles.filter(file => file.story && !file.story.docsOnly).map(file => ({ path: file.path, storyId: file.story!.id }))
+    const storyFiles = ctx.storyFiles.filter(isTestStoryFile).map(file => ({ path: file.path, storyId: file.story!.id }))
     // Without the eligibility service no analysis exists; that is a failure, not an empty graph.
     if (!captureTestCollectionGeneration(ctx)) return false
     let evidence

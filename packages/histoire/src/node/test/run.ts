@@ -22,7 +22,7 @@ import { ensureBrowserTestDepsInstalled, ensureProjectVitest } from './preflight
 import { progressReporterOptions } from './progress-reporter.js'
 import { generateSpecFiles } from './spec-files.js'
 import { createEmptyTestSummary, summarizeResults } from './summary.js'
-import { formatNoMatchingTestsWarning, getTargetStoryFiles, selectSpecFiles } from './targeting.js'
+import { formatNoMatchingTestsWarning, getTargetStoryFiles, isTestStoryFile } from './targeting.js'
 import { assertTargetedStoriesCollected, warnAboutUncollectedStories, withUncollectedStories } from './uncollected.js'
 import { getTestVitestConfig } from './vitest-config.js'
 
@@ -77,13 +77,16 @@ async function runTests(ctx: Context, options: RunHistoireTestsOptions, specRoot
   }
 
   throwIfTestAborted(options.signal)
-  const targetStoryFiles = options.strictTarget && !options.skipStoryScan ? ctx.storyFiles : getTargetStoryFiles(ctx, options)
-  // `onTest` is registered at runtime at any call depth (shared helpers,
-  // renamed imports…), so only executing the story reveals whether it defines
-  // tests: the browser collection is the sole source of eligibility.
-  const collection = targetStoryFiles.length
+  const targetStoryFiles = (options.strictTarget && !options.skipStoryScan ? ctx.storyFiles : getTargetStoryFiles(ctx, options))
+    .filter(file => !file.excludeFromTests)
+  // The dev catalog already identifies variants. Their generated specs call
+  // prepareVariantTestRun to discover registrations and execute in one browser.
+  // Fresh CLI runs and unresolved files still need story metadata first.
+  const captured = options.skipStoryScan ? targetStoryFiles.filter(isTestStoryFile) : []
+  const unresolved = options.skipStoryScan ? targetStoryFiles.filter(file => !file.story) : targetStoryFiles
+  const collection = unresolved.length
     ? await collectStoriesBrowser(ctx, {
-      storyFiles: targetStoryFiles,
+      storyFiles: unresolved,
       // The dev server keeps collecting into its own story file objects
       // while this run is in flight — never write back into them.
       applyToContext: !options.skipStoryScan,
@@ -99,10 +102,10 @@ async function runTests(ctx: Context, options: RunHistoireTestsOptions, specRoot
   throwIfTestAborted(options.signal)
   assertTargetedStoriesCollected(collection.failures, targetStoryFiles, options)
   if (options.strictTarget && options.storyId) {
-    const matches = collection.files.filter(file => file.storyFile.story?.id === options.storyId)
+    const matches = [...captured, ...collection.files.map(file => file.storyFile)].filter(file => file.story?.id === options.storyId)
     if (!matches.length) throw new HistoireSdkError(collection.failures.length ? 'COLLECTION_FAILED' : 'STORY_NOT_FOUND', 'Requested story could not be resolved')
     if (matches.length > 1) throw new HistoireSdkError('STORY_AMBIGUOUS', 'Requested story ID is ambiguous')
-    if (options.variantId && !matches[0].storyFile.story.variants.some(variant => variant.id === options.variantId)) throw new HistoireSdkError('VARIANT_NOT_FOUND', 'Requested variant does not exist')
+    if (options.variantId && !matches[0].story.variants.some(variant => variant.id === options.variantId)) throw new HistoireSdkError('VARIANT_NOT_FOUND', 'Requested variant does not exist')
   }
   warnAboutUncollectedStories(collection.failures)
 
@@ -110,12 +113,13 @@ async function runTests(ctx: Context, options: RunHistoireTestsOptions, specRoot
   // cannot prove that configured setup hooks contribute no tests. Let variant
   // collection inspect these candidates, retaining fast omission for other stories.
   const hasSetup = Boolean(ctx.config.setupFile || ctx.config.setupCode?.length)
-  const specFiles = await generateSpecFiles(
-    collection.files.filter(collected => collected.hasTests || (hasSetup && collected.storyFile.supportPluginId === 'vanilla')).map(collected => collected.storyFile),
-    specRoot,
-  )
-  const selectedSpecFiles = selectSpecFiles(specFiles, options)
-  if (hasExplicitSelection && selectedSpecFiles.length === 0) {
+  const empty = new Set(options.knownEmptyStoryIds)
+  const candidates = captured.filter(file => !empty.has(file.story.id))
+  for (const { storyFile, hasTests } of collection.files) {
+    if (isTestStoryFile(storyFile) && (hasTests || (hasSetup && storyFile.supportPluginId === 'vanilla'))) candidates.push(storyFile)
+  }
+  const specFiles = await generateSpecFiles(candidates, specRoot, options)
+  if (hasExplicitSelection && specFiles.length === 0) {
     console.warn(pc.yellow(formatNoMatchingTestsWarning(options)))
     return withUncollectedStories(createEmptyTestSummary(), collection.failures)
   }
@@ -125,7 +129,7 @@ async function runTests(ctx: Context, options: RunHistoireTestsOptions, specRoot
   const { filter, options: vitestOptions } = parseCLI(['vitest', ...(options.rawVitestArgs ?? [])], {
     allowUnknownOptions: true,
   })
-  const include = selectedSpecFiles.map(item => item.path)
+  const include = specFiles.map(item => item.path)
   if (include.length === 0) {
     return withUncollectedStories(createEmptyTestSummary(), collection.failures)
   }
@@ -133,6 +137,10 @@ async function runTests(ctx: Context, options: RunHistoireTestsOptions, specRoot
     console.warn(pc.yellow('`histoire test` does not support watch mode yet — running once.'))
   }
 
+  // Only admitted stories need loaders. Keep every sibling in each story for
+  // implicit variant IDs and retain detached metadata from browser collection.
+  const admitted = new Set(specFiles.map(spec => spec.storyId))
+  const testStoryFiles = candidates.filter(file => admitted.has(file.story.id))
   const summary = await runVitestAttempts<undefined, HistoireTestRunSummary>({
     label: CLEANUP_LABEL,
     root: ctx.root,
@@ -143,7 +151,7 @@ async function runTests(ctx: Context, options: RunHistoireTestsOptions, specRoot
     // Rebuilt per attempt: the config carries live plugin instances bound to
     // the Vite server of the attempt that created them.
     setup: async () => {
-      const runtimeConfig = await getTestVitestConfig(ctx, include)
+      const runtimeConfig = await getTestVitestConfig(ctx, { entries: include, testStoryFiles })
       debugVitestBrowserLifecycle('test:starting vitest...')
       // Every finished spec restarts the stall timeout and reaches progress listeners (dev UI runs).
       const activity = createVitestRunActivity()

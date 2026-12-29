@@ -49,12 +49,11 @@ describe('independent tests panel', () => {
     await test.session.dispose()
   })
 
-  it('runs in canvas by default and force refreshes definitions without running assertions', async () => {
+  it('runs in canvas by default without a separate collection', async () => {
     const test = await fixture()
     const summary = { ok: true, total: 1, passed: 1, failed: 0, skipped: 0, errors: [], tests: [{ id: 'passed', name: 'assertion', fullName: 'assertion', state: 'passed' as const, errors: [] }] }
-    const collection = { definitions: [{ id: 'definition', name: 'definition', fullName: 'definition' }] }
     const run = vi.spyOn(test.session.tests, 'run').mockResolvedValue(summary)
-    const collect = vi.spyOn(test.session.tests, 'collect').mockResolvedValue(collection)
+    const collect = vi.spyOn(test.session.tests, 'collect')
     const wrapper = mount(HistoireProvider, { props: { session: test.session }, slots: { default: () => h(HistoireTests) } })
     const canvas = test.session.mount(document.createElement('div'), { surface: 'preview' })
     try {
@@ -63,10 +62,8 @@ describe('independent tests panel', () => {
       await wrapper.get('button[aria-label="Run tests"]').trigger('click')
       await vi.waitFor(() => expect(run).toHaveBeenCalledWith(expect.objectContaining({ mode: 'preview' })))
       expect(collect).not.toHaveBeenCalled()
-      await chooseTestAction(wrapper, 'Force refresh')
-      await vi.waitFor(() => expect(collect).toHaveBeenCalledOnce())
+      await vi.waitFor(() => expect(wrapper.get('output').text()).toBe('1 passed'))
       expect(run).toHaveBeenCalledOnce()
-      expect(wrapper.get('output').text()).toBe('1 test')
     }
     finally {
       wrapper.unmount()
@@ -84,12 +81,12 @@ describe('independent tests panel', () => {
       await nextTick()
       const trigger = wrapper.get('button[aria-label="More test actions"]')
       await trigger.trigger('keydown', { key: 'ArrowUp' })
-      await vi.waitFor(() => expect(document.activeElement?.textContent).toBe('Force refresh'))
+      await vi.waitFor(() => expect(document.activeElement?.textContent).toBe('Run on server'))
       const menu = wrapper.get('[role="menu"]')
       await menu.trigger('keydown', { key: 'ArrowUp' })
       expect(document.activeElement?.textContent).toBe('Run on server')
       await menu.trigger('keydown', { key: 'End' })
-      expect(document.activeElement?.textContent).toBe('Force refresh')
+      expect(document.activeElement?.textContent).toBe('Run on server')
       await menu.trigger('keydown', { key: 'Home' })
       expect(document.activeElement?.textContent).toBe('Run on server')
       await menu.trigger('keydown', { key: 'Escape' })
@@ -176,6 +173,14 @@ describe('independent tests panel', () => {
       expect(panel.get('output').text()).toBe('1 passed')
       expect(testRows(panel)).toEqual([['Suite › Cached test', 'Passed']])
       expect(panel.find('[role="alert"]').exists()).toBe(false)
+      const empty = { ok: true, total: 0, passed: 0, failed: 0, skipped: 0, errors: [], tests: [] }
+      cached.value = { collection, summary: empty }
+      await nextTick()
+      expect(testRows(panel)).toEqual([])
+      cached.value = { summary: empty }
+      await nextTick()
+      expect(panel.text()).toContain('No tests')
+      expect(panel.text()).not.toContain('Tests not collected')
       expect(run).toHaveBeenCalledOnce()
       expect(collect).not.toHaveBeenCalled()
     }

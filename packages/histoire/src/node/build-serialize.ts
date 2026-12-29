@@ -8,6 +8,8 @@ interface SerializedStory extends Omit<ServerStory, 'docsText'> {
   docsText?: string
   relativePath: string
   fileOrigin?: ServerStoryFile['fileOrigin']
+  /** Keep this story browsable while excluding it from functional and visual tests. */
+  excludeFromTests?: boolean
   supportPluginId: string
   treePath?: string[]
   virtual?: boolean
@@ -53,6 +55,7 @@ export function getSerializedStoryData(ctx: Context): SerializedStoryData {
         ...(keepDocsText ? { docsText } : {}),
         relativePath: storyFile.relativePath,
         fileOrigin: storyFile.fileOrigin ?? 'project',
+        ...(storyFile.excludeFromTests ? { excludeFromTests: true } : {}),
         supportPluginId: storyFile.supportPluginId,
         treePath: storyFile.treePath,
         virtual: storyFile.virtual,

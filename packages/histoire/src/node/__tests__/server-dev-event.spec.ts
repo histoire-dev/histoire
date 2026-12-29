@@ -79,6 +79,7 @@ describe('dev-event handler', () => {
       variantId: 'variant',
       onRunProgress: expect.any(Function),
       skipStoryScan: true,
+      knownEmptyStoryIds: [],
       signal: expect.any(AbortSignal),
       strictCleanup: true,
       isolate: true,

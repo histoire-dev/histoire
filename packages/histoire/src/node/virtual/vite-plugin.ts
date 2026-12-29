@@ -11,7 +11,7 @@ import { MARKETPLACE_OFFICIAL_ID, RESOLVED_MARKETPLACE_OFFICIAL_ID, resolvedMark
 import { resolveSetup } from './setup.js'
 import { ID_SEPARATOR } from './util.js'
 
-export function createVirtualFilesPlugin(ctx: Context, isServer: boolean) {
+export function createVirtualFilesPlugin(ctx: Context, isServer: boolean, testStoryFiles?: Context['storyFiles']) {
   let command: 'serve' | 'build' = ctx.mode === 'dev' ? 'serve' : 'build'
   return {
     name: 'histoire-virtual-files',
@@ -174,7 +174,7 @@ export function createVirtualFilesPlugin(ctx: Context, isServer: boolean) {
         return VirtualFiles.browserCollector(ctx)
       }
       if (id === VirtualFiles.RESOLVED_TEST_HARNESS_ID) {
-        return VirtualFiles.testHarness(ctx)
+        return VirtualFiles.testHarness(ctx, testStoryFiles)
       }
       if (id === VirtualFiles.RESOLVED_PREVIEW_RUNTIME_ID) {
         // Generated code has no original source to map to. An empty map stops

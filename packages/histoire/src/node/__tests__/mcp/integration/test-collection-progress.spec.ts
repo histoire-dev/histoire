@@ -9,7 +9,7 @@ import { createHistoireTestCollectionTask } from '../../../../../dist/node/test/
 import { closeOwnedServer, listenOwnedServer } from '../../../runtime/hosting/listener.js'
 import { launchEmbedBrowser } from '../../utils/embed/browser.js'
 import { createMcpBrowserTestProject } from '../../utils/mcp/browser-test-project.js'
-import { TEST_DISCOVERY_FACTS } from '../../utils/mcp/test-discovery-observer.js'
+import { collectPluginTests } from '../../utils/mcp/test-discovery-observer.js'
 
 it('preserves partial definitions through cancellation, reload, browser timeout and lost transport reply', async () => {
   const fixture = await createMcpBrowserTestProject()
@@ -93,7 +93,7 @@ async function setup(){await fetch('${origin}/setup')}
       let lateReply: ((value: string) => void) | undefined
       const cancellations: string[] = []
       // Suppress only terminal frames at the actual WebSocket boundary. Owned
-      // transport, deadlines, server cleanup and workbench model remain real.
+      // transport, deadlines, server cleanup and plugin API remain real.
       await page.routeWebSocket('**/*', (socket) => {
         const server = socket.connectToServer()
         socket.onMessage((value) => {
@@ -115,61 +115,37 @@ async function setup(){await fetch('${origin}/setup')}
       })
       hold = false
       await page.goto(dev.url, { waitUntil: 'domcontentloaded' })
-      // Let initial discovery finish before holding setup. Only the forced
-      // refresh below should count toward the partial progress deadline.
-      await page.waitForFunction(`(${TEST_DISCOVERY_FACTS})()?.status==='completed'`)
-      const refresh = page.getByRole('button', { name: 'Refresh tests', exact: true })
-      expect(await refresh.isEnabled()).toBe(true)
+      const initial = await collectPluginTests(page)
       hold = true
       const started = performance.now()
-      await refresh.click()
-      await page.waitForFunction(`document.querySelector('.collection-progress')?.textContent.includes('2/3')`, undefined, { timeout: 5000 })
+      const partial = collectPluginTests(page, { force: true }).catch(error => error)
+      // A cached publication from the preceding request cannot satisfy this deadline.
+      await page.waitForFunction(`window.discovered?.some(entry => entry.target.storyId === "healthy" && entry.collection.definitions.length === 1) && window.discoveryRun !== ${JSON.stringify(initial.execution.runId)}`, undefined, { timeout: 5000 })
       expect(performance.now() - started).toBeLessThan(5000)
-      // Same concurrent-spec ordering as above: 2/3 may precede the held request.
       await vi.waitFor(() => expect(pending.size).toBe(1), { timeout: 5000 })
-      await page.getByRole('button', { name: 'All', exact: true }).click()
-      const healthy = page.getByRole('button', { name: /^Healthy \// })
-      await healthy.waitFor({ timeout: 1000 })
-      expect(await healthy.isEnabled()).toBe(true)
-      expect(await page.locator('.collection-progress').textContent()).toContain('Collecting tests…')
       const previous = requests
       const retired = [...pending]
       await page.reload({ waitUntil: 'domcontentloaded' })
+      expect(await partial).toBeInstanceOf(Error)
+      const replacement = collectPluginTests(page, { force: true })
       await vi.waitFor(() => expect(requests).toBe(previous + 1), { timeout: 10_000 })
       expect(retired.every(response => response.destroyed)).toBe(true)
       expect(peak).toBe(1)
-      await page.getByRole('button', { name: 'All', exact: true }).click()
-      await healthy.waitFor()
       for (const response of pending) response.end('released')
-      await page.waitForFunction(`!document.querySelector('.collection-progress')`, undefined, { timeout: 5000 })
-      expect(await page.locator('.test-row').count()).toBe(2)
-      expect(await page.getByRole('alert').count()).toBe(0)
-      // A stalled mounted setup consumes the same deadline as worker startup.
-      await refresh.click()
-      await page.waitForFunction(`(${TEST_DISCOVERY_FACTS})()?.status==='error'`, undefined, { timeout: 15_000 })
-      expect(await page.evaluate(`(${TEST_DISCOVERY_FACTS})().error.code`)).toBe('TIMEOUT')
-      expect(await page.locator('.test-row').count()).toBe(2)
-      expect(await refresh.isEnabled()).toBe(true)
+      expect((await replacement).variants.flatMap(entry => entry.collection.definitions)).toHaveLength(2)
+      await expect(collectPluginTests(page, { force: true })).rejects.toThrow(/timed out/i)
       await vi.waitFor(() => expect(pending.size).toBe(0))
       hold = false
-      await page.getByRole('button', { name: 'Retry collection', exact: true }).click()
-      await page.waitForFunction(`(${TEST_DISCOVERY_FACTS})()?.status==='completed'`)
+      expect((await collectPluginTests(page)).variants).toHaveLength(3)
       expect(await project.runTests({ storyId: 'healthy', variantId: 'main' })).toMatchObject({ passed: 1, failed: 0 })
       dropReply = true
-      await page.reload({ waitUntil: 'domcontentloaded' })
-      await page.getByRole('button', { name: 'All', exact: true }).click()
+      const lost = expect(collectPluginTests(page, {}, 5000)).rejects.toThrow(/timed out/i)
       await vi.waitFor(() => expect(lostId).toBeTypeOf('string'), { timeout: 5000 })
-      await page.waitForFunction(`(${TEST_DISCOVERY_FACTS})()?.status==='error'`, undefined, { timeout: 32_000 })
-      expect(await page.evaluate(`(${TEST_DISCOVERY_FACTS})().error.code`)).toBe('TIMEOUT')
-      expect(cancellations).toContain(lostId)
-      expect(await page.locator('.test-row').count()).toBe(2)
-      expect(await refresh.isEnabled()).toBe(true)
+      await lost
+      await vi.waitFor(() => expect(cancellations).toContain(lostId))
       lateReply!(lostReply!)
-      expect(await page.evaluate(`(${TEST_DISCOVERY_FACTS})().status`)).toBe('error')
       dropReply = false
-      await page.getByRole('button', { name: 'Retry collection', exact: true }).click()
-      await page.waitForFunction(`(${TEST_DISCOVERY_FACTS})()?.status==='completed'`)
-      expect(await page.getByRole('alert').count()).toBe(0)
+      expect((await collectPluginTests(page)).variants.flatMap(entry => entry.collection.definitions)).toHaveLength(2)
     }
     finally { await browser.close() }
   }

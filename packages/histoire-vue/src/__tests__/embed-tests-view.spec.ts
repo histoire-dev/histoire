@@ -4,7 +4,7 @@ import { createEmbedTestsView } from '../../../histoire-app/src/embed/adapters/t
 import { connectedSession } from './fixtures/connected-session.js'
 
 describe('embedded tests view', () => {
-  it('collects definitions for ready canvas and stops when view closes', async () => {
+  it('keeps ready canvas idle until an explicit run', async () => {
     const { fixture, session } = await connectedSession()
     const collect = vi.spyOn(session.tests, 'collect').mockResolvedValue({ definitions: [] })
     const run = vi.spyOn(session.tests, 'run')
@@ -13,13 +13,15 @@ describe('embedded tests view', () => {
     const canvas = session.mount(document.createElement('div'), { surface: 'preview' })
     try {
       await canvas.ready
-      await vi.waitFor(() => expect(collect).toHaveBeenCalledOnce())
+      await flushPromises()
+      expect(container.textContent).toContain('Not run')
+      expect(collect).not.toHaveBeenCalled()
       expect(run).not.toHaveBeenCalled()
       view.close()
       for (const listener of fixture.frameListeners) listener({ type: 'runtime', ...fixture.owner(), runtime: { ...fixture.runtime(), status: 'mounting' } })
       fixture.ready()
       await flushPromises()
-      expect(collect).toHaveBeenCalledOnce()
+      expect(collect).not.toHaveBeenCalled()
     }
     finally {
       view.close()

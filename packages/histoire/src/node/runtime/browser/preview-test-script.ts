@@ -1,4 +1,4 @@
-import { COLLECT_TESTS, RUN_TESTS, TEST_DEFINITIONS, TEST_RESULT } from '@histoire/shared'
+import { RUN_TESTS, TEST_RESULT } from '@histoire/shared'
 import { CAPTURE_LIMITS } from './limits.js'
 
 /** Fixed host operation state; messages retain document and tuple authority. */
@@ -26,7 +26,7 @@ interface PreviewTestHostState {
 /** Internal command accepts identifiers, never caller JavaScript or URLs. */
 export interface PreviewTestCommand {
   /** Fixed operation kind. */
-  kind: 'collect' | 'run'
+  kind: 'run'
   /** Fresh unique correlation ID for this request. */
   id: string
   /** Document that was ready before dispatch. */
@@ -54,17 +54,16 @@ export function installPreviewTestHost(frame: HTMLIFrameElement, state: PreviewT
   }
   window.addEventListener('message', (event) => {
     const data = event.data
-    const kind = data?.type === options.types[2] ? 'collect' : data?.type === options.types[3] ? 'run' : undefined
-    if (!kind || event.source !== frame.contentWindow || event.origin !== options.origin || data.__histoire !== true) return
-    const id = kind === 'collect' ? data.requestId : data.runId
+    if (data?.type !== options.types[1] || !data || event.source !== frame.contentWindow || event.origin !== options.origin || data.__histoire !== true) return
+    const id = data.runId
     const command = pending.get(id)
-    if (!command || command.kind !== kind || !current(command) || data.documentId !== command.documentId
+    if (!command || command.kind !== 'run' || !current(command) || data.documentId !== command.documentId
       || data.mcpNonce !== command.nonce || data.mcpEpoch !== command.epoch
       || data.storyId !== command.storyId || data.variantId !== command.variantId) {
       return
     }
     pending.delete(id)
-    const result = kind === 'collect' ? { count: Array.isArray(data.definitions) ? data.definitions.length : undefined, error: data.error } : { summary: data.summary }
+    const result = data.collectionFailed === true ? { collectionFailed: true } : { summary: data.summary }
     try {
       results.set(id, new TextEncoder().encode(JSON.stringify(result)).byteLength <= options.resultBytes ? result : { oversized: true })
     }
@@ -78,8 +77,8 @@ export function installPreviewTestHost(frame: HTMLIFrameElement, state: PreviewT
       pending.set(command.id, command)
       frame.contentWindow!.postMessage({
         __histoire: true,
-        type: options.types[command.kind === 'collect' ? 0 : 1],
-        ...(command.kind === 'collect' ? { requestId: command.id } : { runId: command.id }),
+        type: options.types[0],
+        runId: command.id,
         variantKey: `${command.storyId}:${command.variantId}`,
         storyId: command.storyId,
         variantId: command.variantId,
@@ -105,5 +104,5 @@ export function installPreviewTestHost(frame: HTMLIFrameElement, state: PreviewT
 
 /** Fragment references only enclosing fixed bootstrap frame/state/options. */
 export function renderPreviewTestScript(): string {
-  return `(${installPreviewTestHost.toString()})(frame, state, { origin: options.authority.origin, types: ${JSON.stringify([COLLECT_TESTS, RUN_TESTS, TEST_DEFINITIONS, TEST_RESULT])}, resultBytes: ${CAPTURE_LIMITS.artifactBytes} });`
+  return `(${installPreviewTestHost.toString()})(frame, state, { origin: options.authority.origin, types: ${JSON.stringify([RUN_TESTS, TEST_RESULT])}, resultBytes: ${CAPTURE_LIMITS.artifactBytes} });`
 }

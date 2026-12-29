@@ -2,7 +2,6 @@ import type { HistoireSession } from '@histoire/sdk'
 import type { HistoireVisualCase, HistoireVisualRunOptions, UiVisualCase, UiVisualReply, UiVisualResult, UiVisualRun } from '@histoire/shared'
 import type { InjectionKey } from 'vue'
 import { computed, inject, provide, ref, shallowRef, watch } from 'vue'
-import { useCaptureDiscoveryPause } from '../components/panes/tests/capture.js'
 import { createVisualApproval } from './visual-approval.js'
 import { createVisualCollection } from './visual-collection.js'
 import { createVisualRefresh, loadVisualInventory } from './visual-refresh.js'
@@ -40,7 +39,6 @@ export function createWorkbenchVisual(session: HistoireSession) {
     selectedIds.value = []
     viewerOpen.value = false
   })
-  useCaptureDiscoveryPause(requestId)
   /** A stale owner cannot publish into replacement runtime's pane or viewer. */
   function disconnect() {
     generation++

@@ -68,7 +68,7 @@ async function highlight(group: ProjectGroup, finding: NodeFinding): Promise<voi
     <WorkbenchPaneHeader title="Accessibility">
       <WorkbenchPanelAction v-if="state.kind === 'tests'" icon="play-filled-alt" label="Run all" :disabled="!state.canRun || state.running" @click="source.runAll()" />
     </WorkbenchPaneHeader>
-    <!-- Stories are collected before variants run; each phase has its own count. -->
+    <!-- Unresolved stories may report a separate discovery count. -->
     <div v-if="state.kind === 'tests' && state.running" class="histoire-a11y-run-progress">
       <div class="histoire-a11y-progress" :data-indeterminate="determinate ? undefined : ''" role="progressbar" :aria-label="phaseLabel" aria-valuemin="0" :aria-valuemax="determinate ? state.progress!.total : undefined" :aria-valuenow="determinate ? state.progress!.completed : undefined">
         <span :style="determinate ? { width: `${state.progress!.completed / state.progress!.total * 100}%` } : undefined" />

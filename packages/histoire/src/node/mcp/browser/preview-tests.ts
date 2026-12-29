@@ -59,7 +59,7 @@ export function createCompiledPreviewTestTask(input: McpToolInput<'histoire_run_
           } })
           try {
             const ready = await session.open(signal)
-            const value = await runCompiledPreviewTests({ session, ready, target: { storyId: input.storyId, variantId: variant.id, epoch: capture.epoch }, collectTimeoutMs: manifest.timeouts.storyCollect, sanitize: { root: artifact.root, secret } })
+            const value = await runCompiledPreviewTests({ session, ready, target: { storyId: input.storyId, variantId: variant.id, epoch: capture.epoch }, sanitize: { root: artifact.root, secret } })
             summary = sanitizeMcpTestSummary(mergeHistoireTestSummaries([summary, value]), { root: artifact.root, secret })
           }
           finally { await session.close() }

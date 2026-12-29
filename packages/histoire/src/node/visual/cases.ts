@@ -3,6 +3,7 @@ import type { Context } from '../context.js'
 import type { ResolvedVisualConfig } from './config.js'
 import { measureWireValue } from '@histoire/shared'
 import micromatch from 'micromatch'
+import { isTestStoryFile } from '../test/targeting.js'
 import { listVisualFiles, safeVisualRead, safeVisualWrite } from './files.js'
 import { stableVisualJson, visualHash } from './identity.js'
 
@@ -29,7 +30,10 @@ export function createMatrixCase(input: Omit<HistoireVisualCase, 'id' | 'kind' |
 
 /** Canonical inventory and saved cells share exclusions and current catalog authority. */
 export async function listVisualCases(ctx: Context, config: ResolvedVisualConfig): Promise<HistoireVisualCase[]> {
-  const automatic: HistoireVisualCase[] = ctx.storyFiles.filter(file => !config.exclude.some(glob => micromatch.isMatch(file.relativePath, glob, { dot: true }))).flatMap(file => !file.story || file.story.docsOnly ? [] : file.story.variants.map(variant => createCanonicalCase(file.story.id, variant.id, `${file.story.title} › ${variant.title}`)))
+  const automatic = ctx.storyFiles
+    .filter(isTestStoryFile)
+    .filter(file => !config.exclude.some(glob => micromatch.isMatch(file.relativePath, glob, { dot: true })))
+    .flatMap(({ story }) => story.variants.map(variant => createCanonicalCase(story.id, variant.id, `${story.title} › ${variant.title}`)))
   const saved: HistoireVisualCase[] = []
   for (const name of await listVisualFiles(ctx.root, `${config.baselineDir}/cases`)) {
     if (!/^[a-f0-9]{64}\.json$/.test(name)) {

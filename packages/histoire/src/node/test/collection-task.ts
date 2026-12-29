@@ -11,6 +11,7 @@ import { getEmbedSourceId } from '../virtual/embed/identity.js'
 import { getTestCollectionCache } from './collection-cache.js'
 import { createCollectionDeadline } from './collection-deadline.js'
 import { captureTestCollectionEligibility, captureTestCollectionGeneration } from './eligibility/index.js'
+import { isTestStoryFile } from './targeting.js'
 
 /** Collect one captured publication, sharing completed definitions without sharing active cancellation. */
 export async function collectGenerationTests(ctx: Context, snapshot: Context, source: CatalogSnapshot | undefined, options: Pick<CollectHistoireTestsOptions, 'storyId' | 'force' | 'onProgress'>, assertSourceOwner: () => void, external: AbortSignal): Promise<HistoireProjectTestCollectionResult> {
@@ -21,7 +22,7 @@ export async function collectGenerationTests(ctx: Context, snapshot: Context, so
     deadline.assertCurrent()
     if (options.storyId !== undefined && !validId(options.storyId)) throw new HistoireSdkError('INVALID_ARGUMENT', 'Test target IDs must be non-empty strings')
     if (options.force !== undefined && typeof options.force !== 'boolean') throw new HistoireSdkError('INVALID_ARGUMENT', 'Test collection force must be a boolean')
-    const stories = snapshot.storyFiles.filter(file => file.story && !file.story.docsOnly && (options.storyId === undefined || file.story.id === options.storyId))
+    const stories = snapshot.storyFiles.filter(file => isTestStoryFile(file) && (options.storyId === undefined || file.story.id === options.storyId))
     if (options.storyId !== undefined && !stories.length) throw new HistoireSdkError('STORY_NOT_FOUND', 'Requested story could not be resolved')
     if (options.storyId !== undefined && stories.length > 1) throw new HistoireSdkError('STORY_AMBIGUOUS', 'Requested story ID is ambiguous')
     const targets = stories.flatMap(file => file.story!.variants.map(variant => ({ storyId: file.story!.id, variantId: variant.id })))
@@ -74,7 +75,7 @@ export async function collectGenerationTests(ctx: Context, snapshot: Context, so
       const { collectHistoireProjectTests } = await import('./collect.js')
       assertCurrent()
       const empty = new Set(eligibility.knownEmptyStoryIds)
-      const optimizerEntries = snapshot.storyFiles.filter(file => file.story && !file.story.docsOnly && !empty.has(file.story.id)).map(file => file.path)
+      const optimizerEntries = snapshot.storyFiles.filter(file => isTestStoryFile(file) && !empty.has(file.story.id)).map(file => file.path)
       const fresh = await collectHistoireProjectTests({ ...snapshot, storyFiles: remaining }, {
         storyId: options.storyId,
         knownEmptyStoryIds: eligibility.knownEmptyStoryIds,

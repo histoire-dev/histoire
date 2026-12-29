@@ -9,6 +9,8 @@ export interface StoryFile {
   filePath: string
   /** Ownership of the registered file relative to the user project. */
   fileOrigin?: HistoireStoryFileOrigin
+  /** Keep this story browsable while excluding it from functional and visual tests. */
+  excludeFromTests?: boolean
   hasVitestMocks?: boolean
   docsFilePath?: string
   source: () => Promise<{ default: string }>
@@ -66,6 +68,8 @@ export interface Story {
   file?: StoryFile
   /** Collected documentation fallback when the host cannot import this story. */
   docsText?: string
+  /** Isolated test mounts only configure this variant. Absent on interactive stories. */
+  testVariant?: Variant
   lastSelectedVariant?: Variant
   slots?: () => any
   meta?: StoryMeta
@@ -120,6 +124,8 @@ export interface ServerStoryFile {
   relativePath: string
   /** Ownership of the registered file relative to the user project. */
   fileOrigin?: HistoireStoryFileOrigin
+  /** Keep this story browsable while excluding it from functional and visual tests. */
+  excludeFromTests?: boolean
   /**
    * File name without extension
    */

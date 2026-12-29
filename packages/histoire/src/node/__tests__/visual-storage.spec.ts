@@ -176,6 +176,11 @@ describe('durable Matrix and safe storage', () => {
     await saveVisualCase(ctx, config, { storyId: 'button', variantId: 'primary', label: 'Enabled', propsOverride: { size: 'small', disabled: false } })
     const fresh = await listVisualCases({ ...ctx }, { ...config })
     expect(fresh.filter(item => item.kind === 'matrix').sort((a, b) => a.id.localeCompare(b.id))).toEqual([first, second].sort((a, b) => a.id.localeCompare(b.id)))
+    ctx.storyFiles[0].excludeFromTests = true
+    expect(await listVisualCases(ctx, config)).toEqual([])
+    await expect(saveVisualCase(ctx, config, first)).rejects.toThrow('Visual target unavailable')
+    ctx.storyFiles[0].excludeFromTests = false
+    expect(await listVisualCases(ctx, config)).toEqual(fresh)
     config.exclude = ['**/Button.story.vue']
     expect(await listVisualCases(ctx, config)).toEqual([])
   })

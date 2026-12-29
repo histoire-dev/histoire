@@ -17,6 +17,7 @@ import { createTestCollectionChannel } from './collection-channel.js'
 import { createCollectionDeadline } from './collection-deadline.js'
 import { ensureBrowserTestDepsInstalled, ensureProjectVitest } from './preflight.js'
 import { generateSpecFiles } from './spec-files.js'
+import { isTestStoryFile } from './targeting.js'
 import { getTestVitestConfig } from './vitest-config.js'
 
 /** Collect mounted variant definitions from captured dev metadata, without executing tests. */
@@ -36,7 +37,7 @@ async function collectProjectTests(ctx: Context, options: CollectHistoireTestsOp
   const started = performance.now()
   throwIfTestAborted(options.signal)
   if (options.storyId !== undefined && !validId(options.storyId)) throw new HistoireSdkError('INVALID_ARGUMENT', 'Test target IDs must be non-empty strings')
-  const stories = ctx.storyFiles.filter(file => file.story && !file.story.docsOnly && (options.storyId === undefined || file.story.id === options.storyId))
+  const stories = ctx.storyFiles.filter(file => isTestStoryFile(file) && (options.storyId === undefined || file.story.id === options.storyId))
   if (options.storyId !== undefined && !stories.length) throw new HistoireSdkError('STORY_NOT_FOUND', 'Requested story could not be resolved')
   if (options.storyId !== undefined && stories.length > 1) throw new HistoireSdkError('STORY_AMBIGUOUS', 'Requested story ID is ambiguous')
   const root = getRunTempDir(ctx.root, 'test-collection')
@@ -61,7 +62,7 @@ async function collectProjectTests(ctx: Context, options: CollectHistoireTestsOp
       return await collectIsolatedHistoireTests(ctx, { ...options, collectionRunId: execution.runId })
     }
     const generationStarted = performance.now()
-    const specs = await generateSpecFiles(remaining, root, 'collect', execution.runId)
+    const specs = await generateSpecFiles(remaining, root, { collectionToken: execution.runId })
     debugVitestBrowser('collection:specs', { runId: execution.runId, duration: performance.now() - generationStarted, variants: specs.length })
     const include = specs.map(spec => spec.path)
     const channel = createTestCollectionChannel(execution, specs.map(spec => ({ storyId: spec.storyId, variantId: spec.variantId })), options.onProgress)
@@ -78,7 +79,13 @@ async function collectProjectTests(ctx: Context, options: CollectHistoireTestsOp
       async setup() {
         // Harness loaders are optimizer entry edges: proven-empty stories must
         // not pull their entire dependency graph back into mounted discovery.
-        const config = await getTestVitestConfig({ ...ctx, storyFiles: remaining }, include, 'definitions', [channel.plugin], options.collectionOptimizerEntries)
+        const config = await getTestVitestConfig(ctx, {
+          entries: include,
+          testStoryFiles: remaining,
+          definitions: true,
+          plugins: [channel.plugin],
+          collectionOptimizerEntries: options.collectionOptimizerEntries,
+        })
         return {
           vitestOptions: { ...config.vitestOptions, config: false, run: true, watch: false, passWithNoTests: true, include },
           viteConfig: config.viteConfig,
