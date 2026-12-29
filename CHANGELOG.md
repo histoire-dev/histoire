@@ -1,3 +1,46 @@
+## v1.0.0-beta.9
+
+[compare changes](https://github.com/Akryum/histoire/compare/v1.0.0-beta.8...v1.0.0-beta.9)
+
+### 🚀 Enhancements
+
+- **threads:** Queue follow-ups and keep streaming replies in view ([79ebac26](https://github.com/Akryum/histoire/commit/79ebac26))
+- **agents:** Organize session choices into hover submenus ([e13ff1b4](https://github.com/Akryum/histoire/commit/e13ff1b4))
+- **comments:** Drag pinned threads within the viewport ([99c5fdb8](https://github.com/Akryum/histoire/commit/99c5fdb8))
+- **canvas:** Center views at actual size and show a pixel grid above 1000% ([67a7e0a2](https://github.com/Akryum/histoire/commit/67a7e0a2))
+- **tests:** Discover cases during runs and honor story exclusions across test views ([d28e776a](https://github.com/Akryum/histoire/commit/d28e776a))
+
+### 🔥 Performance
+
+- **tests:** Streamline import warmup and keep generated specs out of Vite watchers ([0dc8ec8f](https://github.com/Akryum/histoire/commit/0dc8ec8f))
+- **tests:** Configure only the selected variant across framework adapters ([88df2991](https://github.com/Akryum/histoire/commit/88df2991))
+
+### 🩹 Fixes
+
+- **agents:** Keep ACP setup cancellable without deadlines and reuse model choices ([6fac8ded](https://github.com/Akryum/histoire/commit/6fac8ded))
+- **comments:** Keep draft attachment removal visible without hover ([0f8df2d9](https://github.com/Akryum/histoire/commit/0f8df2d9))
+- **comments:** Preserve pinned threads across HMR and fit replies to the viewport ([96bf8b6b](https://github.com/Akryum/histoire/commit/96bf8b6b))
+- **agents:** Show setup only for new sessions and configuration changes ([40661726](https://github.com/Akryum/histoire/commit/40661726))
+- **screenshots:** Capture pinned variants in the active canvas theme ([70d9c300](https://github.com/Akryum/histoire/commit/70d9c300))
+- **threads:** Preserve live subscriptions across Vite channel updates ([e4a51b2b](https://github.com/Akryum/histoire/commit/e4a51b2b))
+- **vue:** Preserve mounted stories across template hot updates ([83591bd2](https://github.com/Akryum/histoire/commit/83591bd2))
+- **threads:** Focus the prompt when opening a conversation ([7ce9682f](https://github.com/Akryum/histoire/commit/7ce9682f))
+- **acp:** Reuse installed adapters and keep idle sessions alive ([6607c0cc](https://github.com/Akryum/histoire/commit/6607c0cc))
+- **threads:** Remove history limits and show agent-managed compaction ([c00fe695](https://github.com/Akryum/histoire/commit/c00fe695))
+- **acp:** Keep compaction visible when activity history fills up ([e93373ff](https://github.com/Akryum/histoire/commit/e93373ff))
+
+### 📖 Documentation
+
+- Clarify agent guidance for preview wording ([e8c34548](https://github.com/Akryum/histoire/commit/e8c34548))
+
+### ✅ Tests
+
+- **dev-proxy:** Check the retired listener on its bound address ([b31c67cd](https://github.com/Akryum/histoire/commit/b31c67cd))
+
+### ❤️ Contributors
+
+- Guillaume Chau ([@Akryum](http://github.com/Akryum))
+
 ## v1.0.0-beta.8
 
 [compare changes](https://github.com/Akryum/histoire/compare/v1.0.0-beta.7...v1.0.0-beta.8)

@@ -1,7 +1,7 @@
 {
   "name": "@histoire/plugin-kit",
   "type": "module",
-  "version": "1.0.0-beta.8",
+  "version": "1.0.0-beta.9",
   "description": "Contracts and helpers for Histoire workbench and frame plugins",
   "license": "MIT",
   "repository": {
