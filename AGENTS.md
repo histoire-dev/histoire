@@ -52,6 +52,7 @@
 
 ## Linting
 
-- Run `pnpm exec eslint <touched files> --fix` after editing; `pnpm run lint` must have zero errors (warnings OK). `pnpm release` runs lint first and aborts on errors.
+- After routine edits, lint only files you changed. Run `pnpm exec eslint --cache --fix <touched files>` from the repo root. Fix errors (warnings OK). Keep `--cache` even for one file because uncached ESLint deletes the existing cache.
+- If the sandbox makes the root cache read-only, add `--cache-location <writable-project-dir>/.eslintcache` to focused or explicitly requested full lint commands. Reuse the same ignored path across runs, e.g. `examples/vue3/.eslintcache` for the Vue 3 example.
 - Style rules to remember: braces on every `if`, single quotes, one statement per line, sorted imports.
-- Pre-commit hook (`simple-git-hooks`) runs `pnpm run lint --quiet` on the whole repo, same lint gate as `pnpm release`. Never bypass it; fix the failure. CI runs tests and lint, and `main` requires them to pass.
+- Full lint runs at commit, release and in CI. The pre-commit hook (`simple-git-hooks`) and `pnpm release` run `pnpm run lint --quiet` on the whole repo. Let them run without duplicating the check beforehand. Never bypass these gates. Fix any errors. CI runs tests and lint, and `main` requires them to pass.
