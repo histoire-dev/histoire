@@ -18,13 +18,19 @@ export function createStoryIgnore(ctx: Context) {
   }
 }
 
-/** Prunes only kind/run/vite cache ancestry, retaining generated plugin sources. */
-export function createOptimizerCacheIgnore(ctx: Context) {
+/**
+ * Keep generated plugin sources live without crawling one-shot specs and
+ * optimizer output each time a test run writes or removes thousands of files.
+ */
+export function createRunOutputIgnore(ctx: Context) {
   const temporary = getProjectTempDir(ctx.root)
+  const cache = getProjectCacheDir(ctx.root)
+  const specDirectories = new Set(['collect', 'test-collection', 'tests'])
   return (file: string) => {
     const absolute = resolve(ctx.root, file)
-    // Exact segments also handle roots containing glob characters, and never
-    // confuse plugins/vite with the optimizer directory beside plugins.
-    return isPathWithinRoot(temporary, absolute) && relative(temporary, absolute).split('/')[2] === 'vite'
+    if (!isPathWithinRoot(temporary, absolute)) return isPathWithinRoot(cache, absolute)
+    // Match exact segments so plugins/vite stays visible beside the Vite cache.
+    const [kind, , directory] = relative(temporary, absolute).split('/')
+    return specDirectories.has(kind) || directory === 'vite'
   }
 }

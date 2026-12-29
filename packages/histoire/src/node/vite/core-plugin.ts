@@ -11,7 +11,7 @@ import { installUiHttpRouter } from '../server/ui-channel/http.js'
 import { notifyStoryChange } from '../stories.js'
 import { resolveAccessibilityRuntime } from '../util/resolve-accessibility-runtime.js'
 import { resolveHistoireAppBundledDir } from '../util/resolve-histoire-app.js'
-import { createOptimizerCacheIgnore } from '../util/story-ignore.js'
+import { createRunOutputIgnore } from '../util/story-ignore.js'
 import { getCollectionCacheFile } from '../util/temp-paths.js'
 import { createEmbedMiddleware } from '../virtual/embed/middleware.js'
 import { resolveVisualConfig } from '../visual/config.js'
@@ -159,9 +159,8 @@ export function createHistoireVitePlugin(ctx: Context, options: HistoireVitePlug
             ],
           },
           watch: {
-            // Every run owns its optimizer cache, but older caches can remain
-            // beside it. Watch plugin sources while pruning all cache folders.
-            ignored: [`!**/node_modules/.histoire/**`, '**/vite.config.*', createOptimizerCacheIgnore(ctx),
+            // Keep plugin sources live without watching generated test runs.
+            ignored: [`!**/node_modules/.histoire/**`, '**/vite.config.*', createRunOutputIgnore(ctx),
               // Offline reports must never reload the reviewing browser. Baseline
               // approvals and saved cells refresh through their owned UI channel.
               `${ctx.root}/.histoire/visual/**`, ...visual ? [`${ctx.root}/${visual.baselineDir}/**`] : []],

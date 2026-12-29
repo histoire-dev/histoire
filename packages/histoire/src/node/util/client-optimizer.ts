@@ -1,6 +1,5 @@
 import type { DevEnvironment } from 'vite'
-import { parseAst } from 'rollup/dist/parseAst.js'
-import { analyzeCollectionModule } from '../test/eligibility/analysis.js'
+import { init, parse } from 'es-module-lexer'
 import { isHistoireModuleVersionUrl } from '../vite/module-version.js'
 import { debugVitestBrowser } from './browser-debug.js'
 
@@ -9,6 +8,7 @@ type ClientEnvironment = Pick<DevEnvironment, 'depsOptimizer' | 'transformReques
 
 /** Warm runtime imports; collection may also prepare user-owned literal imports before browser dispatch. */
 export async function warmClientModules(client: ClientEnvironment, entries: string[], dynamicRoot?: string, skipOptimizedDependencies = false): Promise<ReadonlyMap<string, readonly string[]>> {
+  await init
   const visited = new Set<string>()
   const graph = new Map<string, readonly string[]>()
   /** Root stories are admitted separately because generated harness loaders use dynamic imports. */
@@ -21,9 +21,16 @@ export async function warmClientModules(client: ClientEnvironment, entries: stri
     try {
       const module = await client.transformRequest(url.replace('/@id/__x00__', '\0'))
       if (!module) return
-      // Owned loader modules enumerate admitted stories, support runtimes and
-      // setup files. Other lazy UI remains cold until a mounted target needs it.
-      const staticImports = parseAst(module.code).body.flatMap(node => ('source' in node && node.source?.type === 'Literal' && typeof node.source.value === 'string') ? [node.source.value] : [])
+      // Warmup only needs module specifiers. Registration safety analysis
+      // still runs separately when deciding whether a story can be skipped.
+      const [specifiers] = parse(module.code)
+      const staticImports: string[] = []
+      const dynamicImports: string[] = []
+      for (const { n: name, d: dynamic } of specifiers) {
+        if (!name) continue
+        if (dynamic === -1) staticImports.push(name)
+        else if (dynamic >= 0) dynamicImports.push(name)
+      }
       graph.set(url, staticImports)
       // A scan can miss interop discovered when a story's onMounted import
       // loads. Prepare those literal edges before opening tester documents;
@@ -32,7 +39,7 @@ export async function warmClientModules(client: ClientEnvironment, entries: stri
       // Optimizer output lives beneath the user's root, but its lazy framework
       // branches are not user-authored import edges and must stay cold.
       const userModule = dynamicRoot && !url.includes('/node_modules/') && !url.includes('/.histoire/cache/') && (file ? [file, `/${file}`].some(path => path.startsWith(`${dynamicRoot}/`)) : !url.startsWith('/@'))
-      const imports = url.includes('virtual:$histoire-') || userModule ? analyzeCollectionModule(module.code).imports : staticImports
+      const imports = url.includes('virtual:$histoire-') || userModule ? [...staticImports, ...dynamicImports] : staticImports
       await Promise.all(imports.map(warm))
     }
     catch (error) { debugVitestBrowser('collection:client-warmup', error instanceof Error ? error.message : error) }

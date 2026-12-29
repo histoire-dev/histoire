@@ -9,15 +9,23 @@ import { closeDevPreviewHost } from '../../vite/mcp-preview-html.js'
 import { createMarkdownProject } from '../utils/markdown-project.js'
 
 describe('vite generated directory discovery', () => {
-  it('skips optimizer caches from other runs while watching active generated story sources', async () => {
+  it('skips test outputs and optimizer caches while watching active generated story sources', async () => {
     const project = await createMarkdownProject()
     const ctx = await createContext({ root: project.ctx.root, mode: 'dev' })
     try {
-      const cache = join(ctx.root, '.histoire/tmp/dev/old-run/vite/deps')
+      const outputs = [
+        '.histoire/tmp/dev/old-run/vite/deps',
+        '.histoire/cache/vitest-test/deps',
+        '.histoire/tmp/tests/run-active/Button.story',
+        '.histoire/tmp/collect/run-active',
+        '.histoire/tmp/test-collection/run-active',
+      ]
       const generated = join(getContextRegistry(ctx).tempDir, 'plugins', 'vite')
-      await mkdir(cache, { recursive: true })
+      for (const directory of outputs) {
+        await mkdir(join(ctx.root, directory), { recursive: true })
+        await project.write('export default {}', `${directory}/generated.js`)
+      }
       await mkdir(generated, { recursive: true })
-      await project.write('export default {}', '.histoire/tmp/dev/old-run/vite/deps/cache.js')
       const generatedPath = join(generated, 'Generated.story.js')
       await writeFile(generatedPath, 'export default {}')
       const { viteConfig } = await getViteConfigWithPlugins(false, ctx)
@@ -43,7 +51,9 @@ describe('vite generated directory discovery', () => {
       await scanned
       await vi.waitFor(() => expect(Object.keys(server.watcher.getWatched())).toContain(generated))
       const directories = Object.keys(server.watcher.getWatched())
-      expect(directories).not.toContain(cache)
+      for (const directory of outputs) {
+        expect(directories).not.toContain(join(ctx.root, directory))
+      }
       expect(directories).toContain(generated)
       const changed: string[] = []
       server.watcher.on('change', file => changed.push(file))
