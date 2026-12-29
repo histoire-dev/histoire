@@ -3,6 +3,7 @@ import type { Context } from '../../context.js'
 import type { CollectionModuleAnalysis } from './analysis.js'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { analyzeCollectionModule } from './analysis.js'
+import { isInstalledModule } from './evidence.js'
 
 /** Proof transforms stop before browser-only URL rewriting; concurrent HTTP requests remain untouched. */
 const proofTransform = new AsyncLocalStorage<{ ctx: Context, id: string, complete: Error, code?: string, watchFiles?: string[] }>()
@@ -47,7 +48,17 @@ function getWatchFiles(context: unknown): string[] | undefined {
 /** Store only the same pre-import-analysis output inspected by isolated proof transforms. */
 function remember(ctx: Context, id: string, code: string, state = current(ctx), watchFiles?: string[]): RememberedAnalysis {
   let analysis: CollectionModuleAnalysis | undefined
-  const read = () => analysis ??= { ...analyzeCollectionModule(code), ...(watchFiles?.length ? { watchFiles } : {}) }
+  let source: string | undefined = code
+  let files: string[] | undefined = watchFiles
+  const read = () => {
+    if (analysis === undefined) {
+      analysis = { ...analyzeCollectionModule(source!), ...(files?.length ? { watchFiles: files } : {}) }
+      // Release raw transformed source immediately after parsing so V8 can GC large module strings.
+      source = undefined
+      files = undefined
+    }
+    return analysis
+  }
   if (analyses.get(ctx) === state) state.modules.set(id, read)
   return read
 }
@@ -64,7 +75,8 @@ export function collectionEligibilityTransformPlugin(ctx: Context): Plugin {
         proof.watchFiles = getWatchFiles(this)
         throw proof.complete
       }
-      if (current(ctx).ordinary) remember(ctx, id, code, undefined, getWatchFiles(this))
+      // Installed modules are fingerprinted directly as leaves and never read from this transform cache.
+      if (current(ctx).ordinary && !isInstalledModule(id)) remember(ctx, id, code, undefined, getWatchFiles(this))
     },
   }
 }

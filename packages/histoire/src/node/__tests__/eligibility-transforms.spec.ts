@@ -30,4 +30,16 @@ describe('collectionEligibilityTransformPlugin', () => {
     expect(second).toBe(first)
     expect(analyzeCollectionModule).toHaveBeenCalledOnce()
   })
+
+  it('skips remembering installed node_modules transforms', async () => {
+    const ctx = { root: '/project' } as Context
+    const plugin = collectionEligibilityTransformPlugin(ctx) as { transform: (code: string, id: string) => void }
+    const installedId = '/project/node_modules/some-lib/index.js'
+    plugin.transform.call({}, 'export const x = 1', installedId)
+
+    const transform = vi.fn(async () => {})
+    const result = await transformCollectionEligibility(ctx, installedId, transform)
+    expect(transform).toHaveBeenCalledOnce()
+    expect(result).toBeUndefined()
+  })
 })

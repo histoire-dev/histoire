@@ -134,6 +134,7 @@ export function createStoryCollector(options: StoryCollectorOptions) {
     collecting = true
 
     clearCache()
+    try {
 
     const edited = queuedFiles
     currentFiles = fullRefresh ? [] : [...edited]
@@ -218,6 +219,12 @@ export function createStoryCollector(options: StoryCollectorOptions) {
       server.ws.send(STORY_CHANGED_EVENT, changedStory)
     }
     await announce({ phase: 'completed', files, ...flag })
+    }
+    finally {
+      // Release collection Vite transforms and vite-node fetchCache between batches;
+      // the next batch clears them before executing anyway.
+      clearCache()
+    }
   }
 
   /**
