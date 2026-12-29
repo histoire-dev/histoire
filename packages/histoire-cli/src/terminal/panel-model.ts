@@ -9,6 +9,7 @@ export interface PanelModelInput {
   snapshot: ProgressSnapshot
   url?: string
   segments: Iterable<() => string | undefined>
+  statsLine?: string
   feedback?: string
   /** Registered views, in registration order. */
   views: readonly TerminalView[]
@@ -40,6 +41,7 @@ export function buildPanelModel(input: PanelModelInput): PanelModel {
     snapshot: input.snapshot,
     url: input.url,
     segments: [...input.segments].flatMap(provider => provider() ?? []),
+    statsLine: input.statsLine,
     feedback: input.feedback,
     hints: [
       { key: 'o', label: 'open' },

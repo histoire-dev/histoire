@@ -1,6 +1,7 @@
 import type { Context } from '../context.js'
 import type { ExecutionService } from '../runtime/execution-service.js'
 import type { CreateServerOptions as ViteServerOptions } from './vite-servers.js'
+import { createProcessStatsSampler } from '@histoire/cli/stats-sampler'
 import { createCollectionCache } from '../collect/catalog-cache.js'
 import { useCollectStories } from '../collect/index.js'
 import { useModuleLoader } from '../load.js'
@@ -22,6 +23,7 @@ import { createModuleInvalidators } from './invalidate.js'
 import { registerAgentsChannel } from './ui-channel/agents.js'
 import { registerAiThreadsChannel } from './ui-channel/ai-threads.js'
 import { registerConfigChannel } from './ui-channel/config.js'
+import { registerUiHttpRoute, uiHttpPath } from './ui-channel/http.js'
 import { registerUiChannel } from './ui-channel/index.js'
 import { registerPluginToggleHttp } from './ui-channel/plugin-toggle-http.js'
 import { createViteServers } from './vite-servers.js'
@@ -36,6 +38,8 @@ export interface CreateServerOptions extends ViteServerOptions {
   isActive?: () => boolean
   /** Controller-owned shared lane for UI fallback tests and MCP operations. */
   execution?: ExecutionService
+  /** Enables the dev-only `/__histoire/dev/stats` telemetry endpoint (`--stats`). */
+  stats?: boolean
 }
 
 /** Starts both Vite servers and owns their watchers, collection and plugin hooks. */
@@ -101,6 +105,23 @@ export async function createServer(ctx: Context, options: CreateServerOptions = 
       registerAiThreadsChannel(ctx, uiChannel, agents, isActive, server)
     }
     cleanup.add(() => uiChannel.close())
+    const devStatsSampler = options.stats === true ? createProcessStatsSampler() : undefined
+    if (devStatsSampler) cleanup.add(() => devStatsSampler.dispose())
+    const devStatsEndpoint = uiHttpPath(server, '/__histoire/stats/current')
+    cleanup.add(registerUiHttpRoute(server, devStatsEndpoint, (req, res, next) => {
+      if (req.url?.split('?')[0] !== devStatsEndpoint) return next()
+      res.statusCode = 200
+      res.setHeader('Content-Type', 'application/json')
+      res.setHeader('Cache-Control', 'no-store')
+      if (!devStatsSampler || !isActive()) {
+        res.end('{"enabled":false}')
+        return
+      }
+      res.end(JSON.stringify({
+        enabled: true,
+        runtime: devStatsSampler.sample({ viteModules: server.moduleGraph.idToModuleMap.size }),
+      }))
+    }, isActive))
     // Vite pre-bundling completes during listen; initial collection follows it.
     if (!options.middleware) {
       const port = await resolveDevServerPort(options.port ?? server.config.server?.port)

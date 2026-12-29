@@ -25,6 +25,10 @@
       "types": "./dist/terminal/output/sanitize.d.ts",
       "default": "./dist/terminal/output/sanitize.js"
     },
+    "./stats-sampler": {
+      "types": "./dist/terminal/stats/sampler.d.ts",
+      "default": "./dist/terminal/stats/sampler.js"
+    },
     "./workbench-url": {
       "types": "./dist/workbench-url.d.ts",
       "default": "./dist/workbench-url.js"

@@ -22,6 +22,8 @@ export interface PanelModel {
   url?: string
   /** Short segments after the address (counts, test activity) from later slices. */
   segments: readonly string[]
+  /** Optional dedicated stats line shown below the address row when `--stats` is active. */
+  statsLine?: string
   /** Transient feedback replacing the hints line. */
   feedback?: string
   /** Hints in display order; the last two (help, quit) survive narrow widths. */
@@ -75,5 +77,8 @@ export function renderPanel(model: PanelModel): string[] {
     : style.dim('Waiting for address')
   const rest = model.segments.map(segment => style.dim(segment))
   const footer = model.feedback ? model.feedback : hintLine(model.hints, columns, style)
-  return [header, ` ${[location, ...rest].join(style.dim(' · '))}`, ` ${footer}`].map(line => style.seal(fitWidth(line, columns)))
+  const lines = [header, ` ${[location, ...rest].join(style.dim(' · '))}`]
+  if (model.statsLine) lines.push(` ${style.dim('Stats')}  ${style.dim(model.statsLine)}`)
+  lines.push(` ${footer}`)
+  return lines.map(line => style.seal(fitWidth(line, columns)))
 }

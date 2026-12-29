@@ -30,6 +30,8 @@ export interface TerminalSessionOptions {
   flag?: boolean
   /** `--test-watch`: watch the whole book from the first ready generation, without any input. */
   testWatch?: boolean
+  /** `--stats`: show live CPU, memory and I/O performance stats in the terminal. */
+  stats?: boolean
   /** Shown in the panel title. */
   version: string
   logs: LogHistory
