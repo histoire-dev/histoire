@@ -14,12 +14,10 @@ import CanvasViewport from '../canvas/CanvasViewport.vue'
 import MeasureOverlay from '../canvas/MeasureOverlay.vue'
 import CanvasToolbar from '../canvas/toolbar/CanvasToolbar.vue'
 import ToolbarButton from '../canvas/toolbar/ToolbarButton.vue'
-import EmbedMenu from '../embed/EmbedMenu.vue'
 import MarketplaceModal from '../marketplace/shell/MarketplaceModal.vue'
 import MarketplaceSpotlightHost from '../marketplace/spotlight/MarketplaceSpotlightHost.vue'
 import MarketplaceUpdateDialog from '../marketplace/update/MarketplaceUpdateDialog.vue'
 import ContextMenu from '../menu/ContextMenu.vue'
-import HomePage from '../pages/home/HomePage.vue'
 import SearchPanel from '../panes/search/SearchPanel.vue'
 import StoriesPanel from '../panes/stories/StoriesPanel.vue'
 import ShellLayout from './ShellLayout.vue'
@@ -52,6 +50,10 @@ const AgentCursor = __HISTOIRE_DEV__ ? defineAsyncComponent(() => import('../can
 const ScreenshotPopover = __HISTOIRE_DEV__ ? defineAsyncComponent(() => import('../canvas/toolbar/ScreenshotPopover.vue')) : undefined
 const CommentsCanvasOverlay = __HISTOIRE_DEV__ ? defineAsyncComponent(() => import('../comments/CommentsCanvasOverlay.vue')) : undefined
 const PermissionPrompt = __HISTOIRE_DEV__ ? defineAsyncComponent(() => import('../agents/PermissionPrompt.vue')) : undefined
+/** Home route loads only when no story or settings route is active. */
+const HomePage = defineAsyncComponent(() => import('../pages/home/HomePage.vue'))
+/** Embed menu loads only when the toolbar popover is opened. */
+const EmbedMenu = defineAsyncComponent(() => import('../embed/EmbedMenu.vue'))
 const EmbedDialog = defineAsyncComponent(() => import('../embed/EmbedDialog.vue'))
 const commentOverlay = dev?.commentOverlay ?? ref()
 const selectedSession = shallowRef<HistoireSession>()
