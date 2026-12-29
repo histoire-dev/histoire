@@ -14,7 +14,7 @@ defineProps<{
   <div
     v-if="zoom > 10"
     aria-hidden="true"
-    class="htw:absolute htw:inset-0 htw:pointer-events-none htw:text-[#808080] htw:opacity-35 htw:[background-image:repeating-linear-gradient(to_right,currentColor_0_1px,transparent_1px_var(--pixel-size)),repeating-linear-gradient(to_bottom,currentColor_0_1px,transparent_1px_var(--pixel-size))]"
+    class="htw:absolute htw:inset-0 htw:pointer-events-none htw:text-[#808080] htw:opacity-35 htw:shadow-[inset_0_0_0_1px_currentColor] htw:[background-image:repeating-linear-gradient(to_right,currentColor_0_1px,transparent_1px_var(--pixel-size)),repeating-linear-gradient(to_bottom,currentColor_0_1px,transparent_1px_var(--pixel-size))]"
     :style="{
       '--pixel-size': `${zoom}px`,
       'inset': padding ? `${padding * zoom}px` : undefined,
