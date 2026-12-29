@@ -8,8 +8,8 @@ describe('renderSandboxEntry', () => {
     const { style, bundledStyle } = getHistoireStyleFiles()
     const entry = renderSandboxEntry(file => `${file}?v=hst-test`)
 
-    expect(entry.head).toContain(`<link rel="stylesheet" href="/@fs/${style}?v=hst-test">`)
-    expect(entry.head).toContain(`<link rel="stylesheet" href="/@fs/${bundledStyle}?v=hst-test">`)
+    expect(entry.head).toContain(`<link rel="stylesheet" href="/@fs/${style}?v=hst-test&direct">`)
+    expect(entry.head).toContain(`<link rel="stylesheet" href="/@fs/${bundledStyle}?v=hst-test&direct">`)
     // The `<link>` order keeps app styles before the bundled component styles.
     expect(entry.head.indexOf(style)).toBeLessThan(entry.head.indexOf(bundledStyle))
     expect(entry.script).toBe(`<script type="module" src="${RESOLVED_PREVIEW_RUNTIME_ID}" onerror="__histoireEntryFailed()"></script>`)
