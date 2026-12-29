@@ -16,9 +16,8 @@ export function clampVisualZoom(zoom: number): number {
 
 /**
  * Shared scale that makes every compared image fit inside one pane.
- * Automatic sizing passes `enlarge: false` so small screenshots stay crisp at natural size.
  */
-export function fitVisualZoom(pane: VisualSize, images: VisualSize[], enlarge: boolean): number | undefined {
+export function fitVisualZoom(pane: VisualSize, images: VisualSize[]): number | undefined {
   if (!pane.width || !pane.height || !images.length) {
     return undefined
   }
@@ -26,5 +25,5 @@ export function fitVisualZoom(pane: VisualSize, images: VisualSize[], enlarge: b
   const height = Math.max(...images.map(size => size.height))
   // Round down so subpixel layout never makes a fitted image overflow and show scrollbars.
   const zoom = Math.floor(Math.min(pane.width / width, pane.height / height) * 1000) / 1000
-  return clampVisualZoom(enlarge ? zoom : Math.min(1, zoom))
+  return clampVisualZoom(zoom)
 }

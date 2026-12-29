@@ -31,11 +31,7 @@ function cardSizes(page: Page) {
   }))
 }
 
-/**
- * Scopes runtime queries to the displayed variant. Automatic test collection
- * briefly mounts an offscreen copy of the same variant in the interactive
- * document, so document-wide role queries can match two buttons.
- */
+/** Scope runtime queries to the displayed variant. */
 function runtimeContent(runtime: any) {
   return runtime.locator('[data-histoire-runtime-content]')
 }

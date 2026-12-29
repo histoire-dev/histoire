@@ -74,23 +74,24 @@ describe('canvas zoom preferences', () => {
 
   it.each([
     undefined,
+    { version: 3, zoomByArrange: { single: 'fit', grid: 'fit', list: 'selection', matrix: 'fit' } },
     { zoomByArrange: { list: 'invalid' } },
-  ])('uses selection fit for fresh and invalid List defaults: %j', (saved) => {
+  ])('opens fresh, legacy and invalid List defaults at 100%: %j', (saved) => {
     const storage = createStorage(saved ? { '_histoire-ui-canvas': saved } : undefined)
     const canvas = createCanvasStore({ storage })
-    expect(canvas.zoomByArrange).toEqual({ single: 'fit', grid: 'fit', list: 'selection', matrix: 'fit' })
     canvas.setArrangement('list')
+    expect(canvas.zoom).toBe(1)
     canvas.fit()
     const restored = createCanvasStore({ storage })
     expect(restored.zoomByArrange.list).toBe('fit')
-    expect(storage.value('_histoire-ui-canvas')).toMatchObject({ version: 3 })
+    expect(storage.value('_histoire-ui-canvas')).toMatchObject({ version: 4 })
   })
 
   it('accepts selection only for List and keeps other saved preferences', () => {
     const canvas = createCanvasStore({ storage: createStorage({
       '_histoire-ui-canvas': { version: 3, zoomByArrange: { grid: 'selection', list: 'selection', matrix: 'selection' }, tool: 'pan', frameBackground: '#abcdef' },
     }) })
-    expect(canvas.zoomByArrange).toEqual({ single: 'fit', grid: 'fit', list: 'selection', matrix: 'fit' })
+    expect(canvas.zoomByArrange).toEqual({ list: 'selection' })
     expect(canvas.tool).toBe('pan')
     expect(canvas.frameBackground).toBe('#abcdef')
   })
@@ -102,17 +103,17 @@ describe('canvas zoom preferences', () => {
     expect(canvas.zoom).toBe('fit')
     canvas.setTool('pan')
     expect(createCanvasStore({ storage }).zoomByArrange.list).toBe('fit')
-    expect(storage.value('_histoire-ui-canvas')).toMatchObject({ version: 3 })
+    expect(storage.value('_histoire-ui-canvas')).toMatchObject({ version: 4 })
   })
 
   it('keeps Grid and List zoom preferences while resetting Matrix on entry', () => {
     const storage = createStorage()
     const canvas = createCanvasStore({ storage })
 
-    expect(canvas.zoom).toBe('fit')
+    expect(canvas.zoom).toBe(1)
     canvas.setZoom(0.5)
     canvas.setArrangement('list')
-    expect(canvas.zoom).toBe('selection')
+    expect(canvas.zoom).toBe(1)
     canvas.setZoom(0.75)
     canvas.setArrangement('matrix')
     canvas.setZoom(1)
@@ -123,11 +124,11 @@ describe('canvas zoom preferences', () => {
     expect(canvas.zoom).toBe(0.75)
     canvas.fit()
     canvas.setArrangement('matrix')
-    expect(canvas.zoom).toBe('fit')
+    expect(canvas.zoom).toBe(1)
 
     const saved = {
-      version: 3,
-      zoomByArrange: { single: 'fit', grid: 0.5, list: 'fit', matrix: 'fit' },
+      version: 4,
+      zoomByArrange: { grid: 0.5, list: 'fit' },
       tool: 'select',
       frameBackground: 'transparent',
       autoFitContent: false,
@@ -140,7 +141,7 @@ describe('canvas zoom preferences', () => {
     restored.setArrangement('list')
     expect(restored.zoom).toBe('fit')
     restored.setArrangement('matrix')
-    expect(restored.zoom).toBe('fit')
+    expect(restored.zoom).toBe(1)
   })
 
   it('replaces saved Matrix zoom on entry without fitting outgoing geometry', () => {
@@ -149,12 +150,12 @@ describe('canvas zoom preferences', () => {
     canvas.setGeometry({ width: 1000, height: 800 }, { x: 0, y: 0, width: 100, height: 100 })
     const offset = { ...canvas.panOffset }
     canvas.setArrangement('matrix')
-    expect(canvas.zoom).toBe('fit')
-    expect(canvas.effectiveZoom).toBe(0.5)
+    expect(canvas.zoom).toBe(1)
+    expect(canvas.effectiveZoom).toBe(1)
     expect(canvas.panOffset).toEqual(offset)
-    expect(storage.value('_histoire-ui-canvas')).toMatchObject({ zoomByArrange: { matrix: 'fit' } })
+    expect(createCanvasStore({ storage }).zoomByArrange.matrix).toBeUndefined()
     canvas.setGeometry({ width: 1000, height: 800 }, { x: 0, y: 0, width: 2000, height: 1000 })
-    expect(canvas.effectiveZoom).toBeCloseTo(0.468)
+    expect(canvas.panOffset).toEqual({ x: -500, y: -100 })
     canvas.setZoom(1.77)
     canvas.setArrangement('matrix')
     canvas.setGeometry({ width: 900, height: 700 }, { x: 0, y: 0, width: 2000, height: 1000 })
@@ -164,8 +165,8 @@ describe('canvas zoom preferences', () => {
     canvas.setArrangement('grid')
     expect(canvas.zoom).toBe(0.5)
     canvas.setArrangement('matrix')
-    expect(canvas.zoom).toBe('fit')
-    expect(canvas.zoomByArrange).toEqual({ single: 'fit', grid: 0.5, list: 0.75, matrix: 'fit' })
+    expect(canvas.zoom).toBe(1)
+    expect(canvas.zoomByArrange).toEqual({ grid: 0.5, list: 0.75 })
   })
 
   it('repairs malformed slots, clamps numeric values, and preserves other preferences', () => {
@@ -178,12 +179,12 @@ describe('canvas zoom preferences', () => {
     })
     const canvas = createCanvasStore({ storage })
 
-    expect(canvas.zoomByArrange).toEqual({ single: 'fit', grid: 0.1, list: 'selection', matrix: 20 })
+    expect(canvas.zoomByArrange).toEqual({ grid: 0.1, matrix: 20 })
     expect(canvas.tool).toBe('pan')
     expect(canvas.frameBackground).toBe('#abcdef')
   })
 
-  it('switches CanvasViewport through saved zoom slots and fits Matrix on entry', async () => {
+  it('switches CanvasViewport through saved zoom slots and opens Matrix at 100%', async () => {
     window.localStorage.setItem('_histoire-ui-canvas', JSON.stringify({ zoomByArrange: { grid: 0.5, list: 0.75, matrix: 1 } }))
     resizeObserverFixture()
     const { fixture, session } = await connectedSession()
@@ -217,7 +218,7 @@ describe('canvas zoom preferences', () => {
       arrange.value = 'matrix'
       await nextTick()
       await flushPromises()
-      expect(canvas.zoom).toBe('fit')
+      expect(canvas.zoom).toBe(1)
 
       arrange.value = 'grid'
       await nextTick()

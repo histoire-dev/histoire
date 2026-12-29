@@ -72,7 +72,7 @@ describe('canvas preference ownership', () => {
     store.selectedFrame = 'frame'
     store.panBy({ x: 50, y: 20 })
     store.setTool('select')
-    expect(JSON.parse(setItem.mock.calls.at(-1)![1])).toEqual({ version: 3, zoomByArrange: { single: 'fit', grid: 20, list: 20, matrix: 20 }, tool: 'select', frameBackground: 'white', autoFitContent: false })
+    expect(JSON.parse(setItem.mock.calls.at(-1)![1])).toEqual({ version: 4, zoomByArrange: { grid: 20, list: 20, matrix: 20 }, tool: 'select', frameBackground: 'white', autoFitContent: false })
     expect(createCanvasStore().selectedFrame).toBe(null)
   })
 
@@ -82,7 +82,7 @@ describe('canvas preference ownership', () => {
     const canvas = createCanvasStore({ storage })
     canvas.setTool(tool)
     expect(createCanvasStore({ storage }).tool).toBe(tool)
-    expect(JSON.parse(saved!)).toEqual({ version: 3, zoomByArrange: { single: 'fit', grid: 'fit', list: 'selection', matrix: 'fit' }, tool, frameBackground: 'transparent', autoFitContent: false })
+    expect(JSON.parse(saved!)).toEqual({ version: 4, zoomByArrange: {}, tool, frameBackground: 'transparent', autoFitContent: false })
   })
 
   it.each([

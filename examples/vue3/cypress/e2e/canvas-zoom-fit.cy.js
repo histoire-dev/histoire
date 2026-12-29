@@ -38,14 +38,14 @@ function assertSelectedVisible() {
 
 describe('canvas zoom and fit', () => {
   for (const initialArrangement of ['grid', 'list']) {
-    it(`fits story-only List navigation from initial ${initialArrangement}`, () => {
+    it(`centers story-only List navigation from initial ${initialArrangement}`, () => {
       visitCanvas(`/story/src-components-workbenchmatrix-story-vue?variantId&arrange=${initialArrangement}`)
       if (initialArrangement === 'grid') {
         cy.location('search').should('not.include', 'variantId=default')
         cy.get('button[aria-label="List"]').click()
       }
       cy.location('search').should('include', 'variantId=default')
-      cy.get('button[aria-label="Zoom level"]').should('contain', 'Selection')
+      cy.get('button[aria-label="Zoom level"]').should('contain', '100%')
       assertSelectedVisible()
       cy.get('[aria-label="Story tree"] .vue-recycle-scroller').scrollTo('bottom')
       cy.contains('[data-test-id="story-list-variant"]', /^Alternate$/).click()
@@ -68,7 +68,7 @@ describe('canvas zoom and fit', () => {
     cy.get('[aria-label="Search stories, docs and props"]').type('{esc}')
     cy.get('button[aria-label="List"]').click()
     cy.location('search').should('include', 'variantId=background-color')
-    cy.get('button[aria-label="Zoom level"]').should('contain', 'Selection')
+    cy.get('button[aria-label="Zoom level"]').should('contain', '100%')
     assertSelectedVisible()
   })
 
@@ -126,21 +126,15 @@ describe('canvas zoom and fit', () => {
     cy.location('search').should('include', `variantId=${variantId}`)
   })
 
-  it('defaults List to selection fit and follows later selection', () => {
+  it('defaults List to 100% and follows later selection', () => {
     visitCanvas(matrix.replace('&arrange=matrix', ''))
     cy.get('button[aria-label="List"]').click()
-    cy.get('button[aria-label="Zoom level"]').should('contain', 'Selection')
+    cy.get('button[aria-label="Zoom level"]').should('contain', '100%')
     assertSelectedVisible()
-    cy.window().should((window) => {
-      expect(storedCanvasZoom(window, 'list'), 'List stores selection-fit mode').to.equal('selection')
-    })
-    // Selection fit virtualizes the next canvas row; select through story navigation.
     cy.get('[aria-label="Story tree"] .vue-recycle-scroller').scrollTo('bottom')
     cy.contains('[data-test-id="story-list-variant"]', /^Alternate$/).click()
     cy.location('search').should('include', 'variantId=alternate')
-    cy.window().should((window) => {
-      expect(storedCanvasZoom(window, 'list'), 'later List selection retains mode').to.equal('selection')
-    })
+    cy.get('button[aria-label="Zoom level"]').should('contain', '100%')
     assertSelectedVisible()
   })
 
@@ -192,26 +186,30 @@ describe('canvas zoom and fit', () => {
     })
   }
 
-  it('fits Matrix on every entry between its fixed controls and footer', () => {
+  it('opens Matrix at 100% on every entry', () => {
     visitCanvas(matrix.replace('&arrange=matrix', '&arrange=grid'), 1.77)
     cy.get('[aria-label="Props matrix"]').should('not.be.disabled').click()
     // Axes arrive after runtime readiness; iframe existence alone does not imply ready cells.
     cy.get('.histoire-matrix-cell', { timeout: 20000 }).should('have.length', 4)
-    cy.get('button[aria-label="Zoom level"]').should('contain', 'Fit')
+    cy.get('button[aria-label="Zoom level"]').should('contain', '100%')
     zoomAction('200%')
     cy.get('button[aria-label="Zoom level"]').should('contain', '200%')
     cy.get('[aria-label="Grid"]').click()
     cy.get('button[aria-label="Zoom level"]').should('contain', '177%')
     cy.get('[aria-label="Props matrix"]').click()
-    cy.get('button[aria-label="Zoom level"]').should('contain', 'Fit')
+    cy.get('button[aria-label="Zoom level"]').should('contain', '100%')
     zoomAction('200%')
     cy.reload()
     cy.get('.histoire-matrix-cell', { timeout: 20000 }).should('have.length', 4)
-    cy.get('button[aria-label="Zoom level"]').should('contain', 'Fit')
+    cy.get('button[aria-label="Zoom level"]').should('contain', '100%')
   })
 
   it('keeps Fit transform stable when Space or middle mouse changes temporary hint', () => {
-    visitCanvas()
+    visitCanvas(codegen, 1)
+    // Fit after fonts settle so the baseline includes the measured header height.
+    cy.document().then(document => document.fonts.ready)
+    zoomAction('Fit to canvas')
+    cy.get('button[aria-label="Zoom level"]').should('contain', 'Fit')
     cy.get('.histoire-canvas-frame.is-selected').then(($frame) => {
       const before = $frame[0].getBoundingClientRect()
       cy.get(canvas).focus().trigger('keydown', { eventConstructor: 'KeyboardEvent', key: ' ', code: 'Space', force: true })

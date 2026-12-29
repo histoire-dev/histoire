@@ -58,6 +58,7 @@ const controller = createSingleResizeController({
         left: surface.left,
         top: surface.top,
         width: props.surface.clientWidth,
+        height: props.surface.clientHeight,
         scrollLeft: props.surface.scrollLeft,
         scrollTop: props.surface.scrollTop,
       },

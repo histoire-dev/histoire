@@ -68,6 +68,7 @@ function keyboard(event: KeyboardEvent): void {
     <div class="htw:col-start-1 htw:row-start-1" :style="{ clipPath: `inset(0 0 0 ${position}%)` }">
       <img v-if="props.currentUrl" class="htw:block htw:max-w-none htw:select-none htw:[image-rendering:pixelated]" :src="props.currentUrl" :alt="`current image for ${props.label}`" :style="props.currentStyle" draggable="false">
     </div>
+    <slot />
     <div
       class="htw:group/separator htw:absolute htw:top-0 htw:bottom-0 htw:flex htw:flex-col htw:justify-center htw:items-center htw:w-3 htw:ml-[-6px] htw:cursor-ew-resize htw:touch-none htw:before:[content:''] htw:before:absolute htw:before:top-0 htw:before:bottom-0 htw:before:left-[50%] htw:before:w-[1px] htw:before:[background:color-mix(in_srgb,_var(--histoire-code)_45%,_transparent)] htw:focus-visible:[outline:none]"
       role="slider"

@@ -13,7 +13,7 @@ interface CanvasListDefaultSelectionOptions {
   /** Actual arrangement after Matrix availability fallback. */
   arrangement: () => CanvasArrangement
   /** Explicit Fit and numeric choices preserve the story-only chooser. */
-  zoom: () => CanvasZoom
+  zoom: () => CanvasZoom | undefined
   /** Collection failures cannot acquire a new runtime or route. */
   unavailable: () => boolean
   /** Existing canonical selection action owns route updates and error reporting. */
@@ -25,8 +25,9 @@ export function watchCanvasListDefaultSelection(options: CanvasListDefaultSelect
   return watch(() => [options.snapshot().selection, options.snapshot().catalog.stories, options.snapshot().status, options.snapshot().stale, options.arrangement(), options.zoom(), options.unavailable()], () => {
     const snapshot = options.snapshot()
     const target = snapshot.selection
+    const zoom = options.zoom()
     if (snapshot.status !== 'ready' || snapshot.stale || options.unavailable()
-      || options.arrangement() !== 'list' || options.zoom() !== 'selection' || target?.variantId !== null) {
+      || options.arrangement() !== 'list' || (zoom !== undefined && zoom !== 'selection') || target?.variantId !== null) {
       return
     }
     const story = snapshot.catalog.stories.find(story => story.id === target.storyId)

@@ -193,7 +193,7 @@ const { insets: contentInsets, headerBounds, measure } = useCanvasGeometry({
     }
     const selected = selectedFrame.value
     // Fixed-pixel labels and gaps make extent zoom-dependent; Fit solves it without relayout feedback.
-    canvas.setGeometry(size, zoom => canvasFrameBounds(layoutFrames(zoom)), props.inspectorWidth, insets, selected ? zoom => fitBoundsForFrame(selected, zoom) : undefined)
+    canvas.setGeometry(size, zoom => canvasFrameBounds(layoutFrames(zoom)), props.inspectorWidth, insets, selected ? zoom => fitBoundsForFrame(selected, zoom) : undefined, frames.value.length)
     // Selection can arrive before the host has measurable dimensions; reveal it once ready.
     if (initialFocusPending && selectedFrame.value && size.width > props.inspectorWidth && size.height > (insets.topInset ?? 0) + (insets.bottomInset ?? 0)) {
       viewBinding.focusInitialFrame(selectedFrame.value)
@@ -232,7 +232,7 @@ function resizeSingleViewport(size: CanvasSize): void {
   void session.settings.update(singleViewportSettings(size, snapshot.value.settings.rotate)).catch(error => emit('error', error))
 }
 
-watchCanvasListDefaultSelection({ snapshot: () => snapshot.value, arrangement: () => renderedArrange.value, zoom: () => canvas.zoom, unavailable: () => diagnostics.value.length > 0, select: selectVariant })
+watchCanvasListDefaultSelection({ snapshot: () => snapshot.value, arrangement: () => renderedArrange.value, zoom: () => canvas.zoomByArrange.list, unavailable: () => diagnostics.value.length > 0, select: selectVariant })
 
 const activation = createCanvasFrameActivation({ registry, snapshot: () => snapshot.value, unavailable: () => renderedArrange.value === 'matrix' || diagnostics.value.length > 0, select: target => session.selection.select(target).catch(error => emit('error', error)) })
 

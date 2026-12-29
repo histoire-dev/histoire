@@ -51,7 +51,7 @@ describe('single variant resizing', () => {
       assertOutsideHit(selector)
       drag(selector, selector === heightHandle ? 0 : 16, selector === widthHandle ? 0 : 16)
       cy.get(widthHandle).should('have.attr', 'aria-valuenow', selector === cornerHandle ? '464' : '432')
-      cy.get(heightHandle).should('have.attr', 'aria-valuenow', selector === widthHandle ? '300' : selector === heightHandle ? '316' : '332')
+      cy.get(heightHandle).should('have.attr', 'aria-valuenow', selector === widthHandle ? '300' : selector === heightHandle ? '332' : '364')
     }
     cy.get('.histoire-single-variant').should(($surface) => {
       expect($surface[0].scrollWidth).to.equal($surface[0].clientWidth)

@@ -9,6 +9,7 @@ import { useContextMenu } from '../../../composables/context-menu.js'
 import { useMatrixStore } from '../../../stores/matrix.js'
 import { getBackgroundStyle } from '../../../util/background.js'
 import { formatMatrixValue } from '../../../util/matrix-values.js'
+import PixelGrid from '../../base/PixelGrid.vue'
 import CanvasLoadingIndicator from '../CanvasLoadingIndicator.vue'
 import CanvasReplicaPreview from '../CanvasReplicaPreview.vue'
 import { isFrameMenuShortcut, openFrameMenu } from '../frame-menu.js'
@@ -97,6 +98,7 @@ onBeforeUnmount(() => {
     <div class="histoire-matrix-cell-content htw:origin-top-left" :style="contentStyle">
       <CanvasReplicaPreview v-if="live" :key="variantId" ref="preview" :frame-id="frame.id" :story-id="frame.storyId" :variant-id="variantId" :preview-base="previewBase" :props-override="cell.props" :declared-size="fixedSize ? { width: inner.width, height: inner.height } : undefined" @status="updateStatus" />
     </div>
+    <PixelGrid v-if="live && status === 'ready'" :zoom="canvas.effectiveZoom" :bounds="inner" :padding="gutter" />
     <FramePaddingAligners v-if="gutter > 0" :width="inner.width * canvas.effectiveZoom" :height="inner.height * canvas.effectiveZoom" :padding="gutter * canvas.effectiveZoom" :background="background" />
     <button class="histoire-matrix-cell-select htw:absolute htw:inset-0 htw:w-full htw:m-0 htw:p-0 htw:border-0 htw:rounded-[inherit] htw:bg-transparent htw:cursor-pointer htw:[appearance:none] htw:focus-visible:outline-2 htw:focus-visible:outline-solid htw:focus-visible:outline-accent htw:focus-visible:-outline-offset-[3px]" type="button" :aria-label="`Select matrix cell ${formatMatrixValue(cell.row)} · ${formatMatrixValue(cell.col)}`" :aria-pressed="matrix.selectedCell.value?.key === cell.key" @click="matrix.selectCell(cell.key)" @keydown="onKeyDown" />
     <span v-if="!live" class="htw:absolute htw:inset-0 htw:grid htw:[place-content:center] htw:gap-2 htw:p-3 htw:text-muted htw:bg-input htw:text-[11px] htw:text-center htw:pointer-events-none">Not rendered</span>

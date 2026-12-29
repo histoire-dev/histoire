@@ -9,6 +9,38 @@ const bounds = { x: 0, y: 0, width: 720, height: 640 }
 const frame = { ...bounds, id: 'frame', storyId: 'story', variantId: 'variant' }
 
 describe('canvas geometry ownership', () => {
+  it('centers natural size until multiple variants overflow and respects explicit 100%', () => {
+    const canvas = createCanvasStore()
+    const viewport = { width: 1200, height: 900 }
+    const insets = { topInset: 120, bottomInset: 60 }
+    const wide = { ...bounds, width: 1800 }
+    canvas.setGeometry(viewport, wide, 300, insets)
+    canvas.focusFrame({ ...frame, ...wide })
+    expect(canvas.effectiveZoom).toBe(1)
+    expect(canvas.panOffset).toEqual({ x: -450, y: 160 })
+    canvas.setGeometry(viewport, wide, 300, insets, undefined, 2)
+    expect(canvas.zoom).toBe('fit')
+    expect(canvas.effectiveZoom).toBeCloseTo(836 / 1800)
+    canvas.setGeometry(viewport, bounds, 300, insets, undefined, 2)
+    expect(canvas.zoom).toBe(1)
+    expect(canvas.panOffset).toEqual({ x: 90, y: 160 })
+    canvas.setZoom(1)
+    canvas.setGeometry(viewport, wide, 300, insets, undefined, 2)
+    expect(canvas.effectiveZoom).toBe(1)
+  })
+
+  it('centers selected List rows at natural size until panned', () => {
+    const canvas = createCanvasStore()
+    canvas.setArrangement('list')
+    const viewport = { width: 900, height: 800 }
+    const list = { ...bounds, height: 2400 }
+    canvas.setGeometry(viewport, list, 0, {}, { ...frame, y: 800 })
+    expect(canvas.panOffset).toEqual({ x: 90, y: -720 })
+    canvas.panBy({ x: 15, y: 20 })
+    canvas.setGeometry(viewport, list, 0, {}, frame)
+    expect(canvas.panOffset).toEqual({ x: 105, y: -700 })
+  })
+
   it('keeps selection mode pending until current target and viewport are measured', () => {
     const canvas = createCanvasStore()
     canvas.setArrangement('list')
@@ -49,6 +81,7 @@ describe('canvas geometry ownership', () => {
     const canvas = createCanvasStore()
     canvas.setArrangement('list')
     canvas.setGeometry({ width: 1200, height: 900 }, bounds, 0, {}, frame)
+    canvas.zoomToSelection(frame)
     if (action === 'panBy') canvas.panBy({ x: 24, y: 0 })
     else if (action === 'setPanOffset') canvas.setPanOffset({ x: 25, y: 30 })
     else if (action === 'setZoom') canvas.setZoom(0.5)
@@ -56,15 +89,16 @@ describe('canvas geometry ownership', () => {
     const manualZoom = canvas.zoom
     expect(manualZoom).not.toBe('selection')
     canvas.setArrangement('grid')
-    expect(canvas.zoom).toBe('fit')
+    expect(canvas.zoom).toBe(1)
     canvas.setArrangement('list')
     expect(canvas.zoom).toBe(manualZoom)
     canvas.resetZoom()
-    expect(canvas.zoom).toBe('selection')
+    expect(canvas.zoom).toBe(1)
   })
 
   it('keeps Fit pending until measured viewport exists and refits after selection focus', () => {
     const canvas = createCanvasStore()
+    canvas.fit()
     canvas.setGeometry({ width: 0, height: 0 }, bounds, 300, { topInset: 184 })
     canvas.focusFrame(frame)
     expect(canvas.zoom).toBe('fit')
@@ -79,6 +113,7 @@ describe('canvas geometry ownership', () => {
 
   it('automatic selection focus preserves Fit while manual pan selects numeric zoom', () => {
     const canvas = createCanvasStore()
+    canvas.fit()
     canvas.setGeometry({ width: 400, height: 300 }, bounds)
     canvas.focusFrame({ ...frame, x: 5000, y: 5000 })
     expect(canvas.zoom).toBe('fit')
@@ -127,6 +162,7 @@ describe('canvas geometry ownership', () => {
 
   it.each(['grid', 'list'] as const)('converges %s Fit with screen-space labels below header and above footer', (arrange) => {
     const canvas = createCanvasStore()
+    canvas.fit()
     /** Whole-canvas extent with fixed-pixel labels and gaps resolved at a candidate zoom. */
     const extentAt = (zoom: number) => canvasFrameBounds(layoutCanvasFrames('story', ['a', 'b', 'c', 'd'], bounds, arrange, 3, zoom))
     // One measurement must converge without relying on reactive relayout feedback.
@@ -184,6 +220,8 @@ describe('canvas geometry ownership', () => {
 
   it('converges matrix Fit after a narrow viewport expands, keeping previews clear of controls', () => {
     const canvas = createCanvasStore()
+    canvas.setArrangement('matrix')
+    canvas.fit()
     const rows = { name: 'disabled', values: [false, true] }
     const cols = { name: 'active', values: [false, true] }
     const cells = expandMatrixCells('story', rows, cols, {})

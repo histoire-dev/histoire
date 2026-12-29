@@ -153,6 +153,7 @@ describe('custom canvas views', () => {
     const { view, record } = compareView([], { layout: () => Array.from({ length: columns }, (_, index) => ({ x: index * 400, y: 0, width: 360, height: 240 })) })
     const test = await viewFixture(view)
     await test.arrange('acme:compare')
+    test.canvas.fit()
     const initial = test.canvas.effectiveZoom
     columns = 12
     await flushPromises()

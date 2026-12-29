@@ -29,6 +29,8 @@ export interface SingleResizeGeometry {
     top: number
     /** Visible content width. */
     width: number
+    /** Visible content height. */
+    height: number
     /** Native horizontal scroll offset. */
     scrollLeft: number
     /** Native vertical scroll offset. */
@@ -93,16 +95,10 @@ export function createSingleResizeController(options: SingleResizeControllerOpti
     options.onResize(bounded)
   }
 
-  /** Project a right-edge pointer into centered or overflowed frame width. */
-  function pointerWidth(event: PointerEvent, geometry: SingleResizeGeometry): number {
-    const right = event.clientX + edgeOffset.x - geometry.surface.left + geometry.surface.scrollLeft
-    const displayed = right > geometry.surface.width ? right : right * 2 - geometry.surface.width
-    return displayed / geometry.zoom - (options.getInset?.() ?? 0) * 2
-  }
-
-  /** Project a bottom-edge pointer through native scroll and displayed zoom. */
-  function pointerHeight(event: PointerEvent, geometry: SingleResizeGeometry): number {
-    return (event.clientY + edgeOffset.y - geometry.surface.top + geometry.surface.scrollTop) / geometry.zoom - (options.getInset?.() ?? 0) * 2
+  /** A centered edge moves half the size delta. Overflow pins the opposite edge. */
+  function pointerSize(edge: number, extent: number, zoom: number): number {
+    const displayed = edge > extent ? edge : edge * 2 - extent
+    return displayed / zoom - (options.getInset?.() ?? 0) * 2
   }
 
   /** Begin primary pointer ownership for one grip. */
@@ -136,9 +132,10 @@ export function createSingleResizeController(options: SingleResizeControllerOpti
     event.preventDefault()
     event.stopPropagation()
     const current = draft ?? options.getSize()
+    const { surface, zoom } = geometry
     resize({
-      width: ownsWidth ? pointerWidth(event, geometry) : current.width,
-      height: ownsHeight ? pointerHeight(event, geometry) : current.height,
+      width: ownsWidth ? pointerSize(event.clientX + edgeOffset.x - surface.left + surface.scrollLeft, surface.width, zoom) : current.width,
+      height: ownsHeight ? pointerSize(event.clientY + edgeOffset.y - surface.top + surface.scrollTop, surface.height, zoom) : current.height,
     })
   }
 

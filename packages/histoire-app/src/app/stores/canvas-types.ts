@@ -1,5 +1,5 @@
 import type { CanvasFitOptions, CanvasPoint, CanvasRect } from '../components/canvas/pan/usePanZoom.js'
-import type { BuiltinCanvasArrangement, CanvasArrangement, PluginCanvasArrangement } from './canvas-arrangement.js'
+import type { CanvasArrangement } from './canvas-arrangement.js'
 
 /** Pointer mode shipped with the workbench. `comment` exists only in dev with comments available and is never persisted. */
 export type BuiltinCanvasTool = 'select' | 'pan' | 'measure' | 'comment'
@@ -14,11 +14,8 @@ export type CanvasZoom = number | 'fit' | 'selection'
 /** Frame bounds can resolve fixed-pixel labels at each candidate scale. */
 export type CanvasFitTarget = CanvasRect | ((zoom: number) => CanvasRect)
 
-/**
- * Locally persisted zoom preference for every built-in arrangement, plus plugin views visited
- * so far; a plugin view without an entry opens at Fit (see `arrangementZoom`).
- */
-export type CanvasZoomByArrange = Record<BuiltinCanvasArrangement, CanvasZoom> & Partial<Record<PluginCanvasArrangement, CanvasZoom>>
+/** Missing entries use centered defaults, distinct from an explicit 100% choice. */
+export type CanvasZoomByArrange = Partial<Record<CanvasArrangement, CanvasZoom>>
 
 /** Session-owned view state saved separately for each story. */
 export interface CanvasViewSnapshot {

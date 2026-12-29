@@ -26,7 +26,7 @@ function fixture(size = { width: 400, height: 300 }, zoom = 1) {
   const start = vi.fn()
   const geometry = {
     frame: { left: 300, top: 100, right: 700, bottom: 400 },
-    surface: { left: 100, top: 100, width: 800, scrollLeft: 0, scrollTop: 0 },
+    surface: { left: 100, top: 100, width: 800, height: 300, scrollLeft: 0, scrollTop: 0 },
     zoom,
   }
   const controller = createSingleResizeController({
@@ -40,20 +40,20 @@ function fixture(size = { width: 400, height: 300 }, zoom = 1) {
 }
 
 describe('single viewport resize ownership', () => {
-  it('keeps a centered width edge under the pointer and converts displayed movement through zoom', () => {
+  it('keeps a centered corner under the pointer and converts displayed movement through zoom', () => {
     const test = fixture({ width: 400, height: 300 }, 0.5)
-    test.geometry.frame = { left: 400, top: 100, right: 600, bottom: 250 }
-    test.controller.onPointerDown('width', pointer('pointerdown', test.target, 596, 150))
-    test.controller.onPointerMove(pointer('pointermove', test.target, 646, 150))
+    test.geometry.frame = { left: 400, top: 175, right: 600, bottom: 325 }
+    test.controller.onPointerDown('both', pointer('pointerdown', test.target, 596, 321))
+    test.controller.onPointerMove(pointer('pointermove', test.target, 646, 346))
 
-    expect(test.current()).toEqual({ width: 600, height: 300 })
+    expect(test.current()).toEqual({ width: 600, height: 400 })
     expect(test.start).toHaveBeenCalledOnce()
     expect(test.resize).toHaveBeenCalledOnce()
     expect(test.controller.active.value).toBe(true)
 
-    test.controller.onPointerEnd(pointer('pointerup', test.target, 646, 150))
+    test.controller.onPointerEnd(pointer('pointerup', test.target, 646, 346))
     expect(test.commit).toHaveBeenCalledOnce()
-    expect(test.commit).toHaveBeenCalledWith({ width: 600, height: 300 })
+    expect(test.commit).toHaveBeenCalledWith({ width: 600, height: 400 })
     expect(test.target.releasePointerCapture).toHaveBeenCalledWith(1)
   })
 

@@ -18,7 +18,9 @@ With **Measure** active, hover the selected variant to inspect its size and spac
 
 **Fit** scales oversized viewports down and keeps smaller ones at 100%. Resizing with the frame grips keeps the current scale and switches to manual zoom. Select **Fit** or **Responsive** again to restore automatic scaling or sizing. In Single variant, scroll oversized content normally.
 
-Histoire remembers zoom separately for Single variant, Grid, List, and Props matrix. With **Sync zoom across stories** off, switching stories resets the active arrangement to Fit.
+Views open centered at 100%. Grid fits all variants when multiple frames exceed the available space. List centers the selected variant. Props matrix starts at 100% each time you enter it.
+
+Histoire remembers zoom separately for Single variant, Grid, and List. With **Sync zoom across stories** off, new stories use the default view and returning to a story restores its camera.
 
 In Grid and List, selecting another variant updates the inspector while mounted frames keep their documents and state. `ui.frameBudget` limits how many frames stay live. Returning to an unmounted frame restores retained editable state. DOM-only state lasts for the life of its frame.
 

@@ -4,6 +4,8 @@ import { HstButton } from '@histoire/controls/vue'
 import { useHistoireSnapshot } from '@histoire/vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { useWorkbenchVisual } from '../../../stores/visual.js'
+import { centerScroll } from '../../../util/center-scroll.js'
+import PixelGrid from '../../base/PixelGrid.vue'
 import WorkbenchEmptyState from '../../shell/WorkbenchEmptyState.vue'
 import WorkbenchErrorState from '../../shell/WorkbenchErrorState.vue'
 import { restoreVisualViewerFocus, trapVisualViewerFocus } from './viewer-focus.js'
@@ -23,7 +25,6 @@ const board = ref<HTMLElement>()
 const view = ref<VisualView>('slider')
 const opacity = ref(50)
 const zoom = ref(1)
-/** `auto` shrinks large images to fit, `fit` also enlarges small ones, `manual` keeps user zoom. */
 const sizing = ref<VisualSizing>('auto')
 const id = useId()
 let restore: HTMLElement | null = null
@@ -48,6 +49,10 @@ function applySizing(): void {
   if (sizing.value === 'manual') {
     return
   }
+  if (sizing.value === 'auto') {
+    board.value?.querySelectorAll<HTMLElement>('.image-scroll').forEach(centerScroll)
+    return
+  }
   const pane = board.value?.querySelector<HTMLElement>('.image-scroll')
   const dimensions = [result.value?.baselineDimensions, result.value?.currentDimensions].filter(size => !!size)
   if (!pane) return
@@ -55,7 +60,7 @@ function applySizing(): void {
   const style = getComputedStyle(pane)
   const width = pane.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight)
   const height = pane.clientHeight - Number.parseFloat(style.paddingTop) - Number.parseFloat(style.paddingBottom)
-  const next = fitVisualZoom({ width, height }, dimensions, sizing.value === 'fit')
+  const next = fitVisualZoom({ width, height }, dimensions)
   if (next) {
     zoom.value = next
   }
@@ -170,13 +175,16 @@ onBeforeUnmount(() => {
             <template v-if="view === 'slider'">
               <VisualImageLabel label="Baseline" />
               <VisualImageLabel label="Current" right />
-              <VisualSlider class="htw:relative htw:flex-none htw:w-max htw:h-max htw:rounded-[6px] htw:overflow-clip htw:shadow-[0_24px_64px_rgb(0_0_0_/_35%)]" :baseline-url="imageUrl('baseline')" :current-url="imageUrl('current')" :baseline-style="imageStyle('baseline')" :current-style="imageStyle('current')" :label="result.case.label" />
+              <VisualSlider class="htw:relative htw:flex-none htw:w-max htw:h-max htw:rounded-[6px] htw:overflow-clip htw:shadow-[0_24px_64px_rgb(0_0_0_/_35%)]" :baseline-url="imageUrl('baseline')" :current-url="imageUrl('current')" :baseline-style="imageStyle('baseline')" :current-style="imageStyle('current')" :label="result.case.label">
+                <PixelGrid :zoom="zoom" />
+              </VisualSlider>
             </template>
             <template v-else>
               <VisualImageLabel label="Overlay" />
               <div class="htw:relative htw:flex-none htw:w-max htw:h-max htw:rounded-[6px] htw:overflow-clip htw:shadow-[0_24px_64px_rgb(0_0_0_/_35%)] htw:grid">
                 <img class="htw:block htw:max-w-none htw:select-none htw:[image-rendering:pixelated] htw:col-start-1 htw:row-start-1" :src="imageUrl('baseline')" :alt="`baseline image for ${result.case.label}`" :style="imageStyle('baseline')" draggable="false">
                 <img class="htw:block htw:max-w-none htw:select-none htw:[image-rendering:pixelated] htw:col-start-1 htw:row-start-1" :src="imageUrl('current')" :alt="`current image for ${result.case.label}`" :style="[imageStyle('current'), { opacity: opacity / 100 }]" draggable="false">
+                <PixelGrid :zoom="zoom" />
               </div>
             </template>
           </div>
@@ -189,6 +197,7 @@ onBeforeUnmount(() => {
               <VisualImageLabel :label="kind === 'baseline' ? 'Baseline' : kind === 'current' ? 'Current' : 'Diff'" :dimensions="kind === 'baseline' ? result.baselineDimensions : undefined" />
               <div class="htw:relative htw:flex-none htw:w-max htw:h-max htw:rounded-[6px] htw:overflow-clip htw:shadow-[0_24px_64px_rgb(0_0_0_/_35%)]">
                 <img class="htw:block htw:max-w-none htw:select-none htw:[image-rendering:pixelated]" :src="imageUrl(kind)" :alt="`${kind} image for ${result.case.label}`" :style="imageStyle(kind)" draggable="false">
+                <PixelGrid :zoom="zoom" />
               </div>
             </div>
             <WorkbenchEmptyState v-else fill icon="camera" title="No baseline" />

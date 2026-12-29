@@ -7,6 +7,7 @@ import { useCanvasFrameBackground, useCanvasFrames, useCanvasStore } from '../..
 import { useContextMenu } from '../../composables/context-menu.js'
 import { getBackgroundStyle } from '../../util/background.js'
 import { useFrameActions } from '../../util/frame-actions.js'
+import PixelGrid from '../base/PixelGrid.vue'
 import { useWorkbenchTestsModel } from '../panes/tests/model.js'
 import { getActiveCanvasTool } from './active-tool.js'
 
@@ -97,6 +98,9 @@ const indicator = computed(() => {
   }
   if (row?.summary) {
     const { passed, skipped } = row.summary
+    if (!passed && !skipped) {
+      return null
+    }
     return { icon: 'checkmark-filled', color: 'htw:text-accent', label: `Tests completed. ${passed} passed, ${skipped} skipped.` }
   }
   return props.variant.hasTests ? { icon: 'subtract', color: 'htw:text-muted', label: 'Tests not run' } : null
@@ -227,6 +231,7 @@ function openMenu(event: MouseEvent | KeyboardEvent) {
         <!-- Script-less copy of the last rendering; same origin only so fonts and assets load. -->
         <iframe v-if="snapshotDocument" class="htw:absolute htw:inset-0 htw:w-full htw:h-full htw:border-0 htw:[color-scheme:normal] htw:pointer-events-none" :srcdoc="snapshotDocument" sandbox="allow-same-origin" tabindex="-1" aria-hidden="true" />
       </div>
+      <PixelGrid v-if="status === 'ready' || showSnapshot" :zoom="scale" :bounds="{ width, height }" :padding="padding" />
       <FramePaddingAligners v-if="padding > 0" :width="width * scale" :height="height * scale" :padding="padding * scale" :background="background" />
       <div v-if="!live && !showSnapshot" class="htw:absolute htw:inset-0 htw:flex htw:flex-col htw:items-center htw:justify-center htw:gap-3 htw:p-4 htw:text-[12px] htw:text-center htw:text-muted htw:bg-input">
         {{ variant.title }}

@@ -72,8 +72,8 @@ onBeforeUnmount(() => canvas.setSingleViewportDraft(null))
 
 <template>
   <div class="htw:absolute htw:overflow-clip htw:[overflow-clip-margin:13px]" :style="{ left: `${area.x}px`, top: `${area.y}px`, width: `${area.width}px`, height: `${area.height}px` }">
-    <div ref="surface" class="histoire-single-variant htw:absolute htw:inset-0 htw:overflow-auto htw:touch-auto">
-      <div v-if="frame && variant" ref="frameShell" class="histoire-single-frame-shell htw:relative htw:w-fit htw:mx-auto">
+    <div ref="surface" class="histoire-single-variant htw:flex htw:flex-col htw:absolute htw:inset-0 htw:overflow-auto htw:touch-auto">
+      <div v-if="frame && variant" ref="frameShell" class="histoire-single-frame-shell htw:relative htw:w-fit htw:flex-none htw:m-auto">
         <CanvasFrame :key="JSON.stringify([previewBase, frame.storyId])" presentation="single" :dragging="resizing" :frame="frame" :variant="variant" :live="true" :selected="true" :preview-base="previewBase" :width="frame.width" :height="frame.height" :padding="gutter" :stale="stale" @contextmenu="(event, target) => emit('contextmenu', event, target)" />
       </div>
       <WorkbenchEmptyState v-else icon="document" title="Select a variant" />

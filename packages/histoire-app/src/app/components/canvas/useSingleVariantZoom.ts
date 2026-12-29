@@ -2,6 +2,7 @@ import type { Ref } from 'vue'
 import type { CanvasStore } from '../../stores/canvas.js'
 import type { CanvasPoint, CanvasRect, CanvasSize } from './pan/usePanZoom.js'
 import { nextTick, onBeforeUnmount, watch } from 'vue'
+import { centerScroll } from '../../util/center-scroll.js'
 
 /** Keep native scroll coordinates anchored while scaling the selected document. */
 export function useSingleVariantZoom(canvas: CanvasStore, surface: Ref<HTMLElement | undefined>, options: {
@@ -13,12 +14,9 @@ export function useSingleVariantZoom(canvas: CanvasStore, surface: Ref<HTMLEleme
   frameId: () => string | undefined
 }) {
   let revision = 0
-  /** Fit and replacement documents start at their reachable leading edge. */
+  /** Auto margins center small frames. Scroll to the midpoint on overflowing axes. */
   function resetScroll() {
-    if (surface.value) {
-      surface.value.scrollLeft = 0
-      surface.value.scrollTop = 0
-    }
+    if (surface.value) centerScroll(surface.value)
   }
   const stopZoom = canvas.onSingleZoom((zoom, cursor, fit) => {
     const element = surface.value

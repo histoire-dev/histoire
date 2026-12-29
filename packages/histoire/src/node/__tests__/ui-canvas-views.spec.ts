@@ -89,7 +89,7 @@ describe('custom canvas view arrangement', () => {
 })
 
 describe('custom canvas view camera', () => {
-  it('remembers zoom per plugin view, falls back to Fit, and persists well-formed view keys only', () => {
+  it('remembers zoom per plugin view, defaults to 100%, and persists well-formed view keys only', () => {
     const storage = memoryStorage()
     storage.setItem('_histoire-ui-canvas', JSON.stringify({ version: 3, zoomByArrange: { 'grid': 1, 'acme:compare': 0.75, 'acme:broken': 'nope', 'bogus': 2 } }))
     const canvas = createCanvasStore({ storage })
@@ -97,7 +97,7 @@ describe('custom canvas view camera', () => {
     expect(canvas.zoomByArrange['acme:broken']).toBeUndefined()
     expect('bogus' in canvas.zoomByArrange).toBe(false)
     canvas.setArrangement('acme:other')
-    expect(canvas.zoom).toBe('fit')
+    expect(canvas.zoom).toBe(1)
     canvas.setArrangement('acme:compare')
     expect(canvas.zoom).toBe(0.75)
     expect(canvas.effectiveZoom).toBe(0.75)
@@ -109,6 +109,8 @@ describe('custom canvas view camera', () => {
     const canvas = createCanvasStore()
     canvas.setArrangement('acme:compare')
     canvas.setGeometry({ width: 800, height: 600 }, { x: 0, y: 0, width: 1600, height: 400 })
+    expect(canvas.panOffset).toEqual({ x: -400, y: 100 })
+    canvas.fit()
     expect(canvas.effectiveZoom).toBeLessThan(1)
     canvas.setArrangement('acme:free')
     canvas.setZoom(2)

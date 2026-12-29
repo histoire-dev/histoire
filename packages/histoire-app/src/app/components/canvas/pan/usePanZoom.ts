@@ -111,6 +111,18 @@ export function fitCanvas(bounds: CanvasRect, viewport: CanvasSize, options: Can
   }
 }
 
+/** Resolve fixed-size labels and gaps at each candidate zoom until the layout fits. */
+export function fitCanvasTarget(frame: CanvasRect | ((zoom: number) => CanvasRect), viewport: CanvasSize, options: CanvasFitOptions, zoom: number) {
+  let transform = fitCanvas(typeof frame === 'function' ? frame(zoom) : frame, viewport, options)
+  if (typeof frame === 'function') {
+    for (let pass = 0; Math.abs(transform.zoom - zoom) > 0.000001 && pass < 32; pass++) {
+      zoom = transform.zoom
+      transform = fitCanvas(frame(zoom), viewport, options)
+    }
+  }
+  return transform
+}
+
 /** Provides transform operations against a caller-owned store. */
 export function usePanZoom(state: PanZoomState) {
   /** Applies a cursor-anchored zoom. */

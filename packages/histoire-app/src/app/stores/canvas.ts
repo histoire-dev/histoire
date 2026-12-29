@@ -9,7 +9,7 @@ import type { CanvasArrangement } from './canvas-arrangement.js'
 import type { CanvasContentInsets, CanvasFitTarget, CanvasPreferences, CanvasStorage, CanvasViewSnapshot, CanvasZoom } from './canvas-types.js'
 import { computed, reactive, type Ref, ref } from 'vue'
 import { createCanvasContentSizes } from '../components/canvas/content-sizes.js'
-import { canvasContentRect, clampZoom, fitCanvas, zoomAroundPoint } from '../components/canvas/pan/usePanZoom.js'
+import { canvasContentRect, clampZoom, fitCanvasTarget, zoomAroundPoint } from '../components/canvas/pan/usePanZoom.js'
 import { fitSingleViewport } from '../components/canvas/single-zoom.js'
 import { arrangementZoom, readCanvasPreferences, saveCanvasPreferences } from './canvas-preferences.js'
 
@@ -40,7 +40,7 @@ export function createCanvasStore(options: {
     singleViewportSize: { width: 1, height: 1 },
     singleViewportDraft: null as CanvasSize | null,
     arrangement: 'grid' as CanvasArrangement,
-    zoom: preferences.zoomByArrange.grid,
+    zoom: arrangementZoom(preferences.zoomByArrange, 'grid'),
     effectiveZoom: typeof preferences.zoomByArrange.grid === 'number' ? preferences.zoomByArrange.grid : 1,
     panOffset: { x: 32, y: 32 },
     selectedFrame: null as string | null,
@@ -80,7 +80,7 @@ export function createCanvasStore(options: {
     state.zoom = zoom
     state.zoomByArrange[state.arrangement] = zoom
   }
-  /** Restore remembered zoom except Matrix, which enters Fit before measuring new geometry. */
+  /** Restore remembered zoom except Matrix, which opens at 100% before measuring new geometry. */
   function setArrangement(arrangement: CanvasArrangement) {
     if (state.arrangement === arrangement) return
     state.arrangement = arrangement
@@ -131,7 +131,7 @@ export function createCanvasStore(options: {
     if (state.arrangement === 'single' && state.zoom === 'fit') fit()
   }
   /** Geometry comes from canvas adapter, never transformed DOM dimensions; bounds may depend on zoom. Without bounds, Fit keeps the camera. */
-  function setGeometry(viewport: CanvasSize, bounds: CanvasFitTarget | undefined, inspectorWidth = 0, insets: CanvasContentInsets = {}, selectedBounds?: CanvasFitTarget) {
+  function setGeometry(viewport: CanvasSize, bounds: CanvasFitTarget | undefined, inspectorWidth = 0, insets: CanvasContentInsets = {}, selectedBounds?: CanvasFitTarget, variantCount = 1) {
     // Every measurement replaces ownership; an absent selection retires old frame bounds.
     selectionBounds = selectedBounds
     const nextInsets = { topInset: Math.max(0, insets.topInset ?? 0), bottomInset: Math.max(0, insets.bottomInset ?? 0) }
@@ -142,23 +142,40 @@ export function createCanvasStore(options: {
     state.bounds = typeof bounds === 'function' ? bounds(state.effectiveZoom) : bounds ?? { x: 0, y: 0, width: 0, height: 0 }
     state.inspectorWidth = inspectorWidth
     state.contentInsets = nextInsets
-    if (state.zoom === 'fit') fit()
-    else if (state.zoom === 'selection') fitSelection()
-    else state.effectiveZoom = state.zoom
+    if (state.zoomByArrange[state.arrangement] === undefined && bounds) {
+      const area = contentRect()
+      if (!area.width || !area.height) return
+      const target = state.arrangement === 'list' && selectedBounds ? selectedBounds : bounds
+      const rect = target === bounds && state.effectiveZoom === 1 ? state.bounds : typeof target === 'function' ? target(1) : target
+      const overflow = rect.width > area.width || rect.height > area.height
+      const fitGrid = state.arrangement === 'grid' && variantCount > 1 && overflow
+      state.zoom = fitGrid ? 'fit' : 1
+      applyTransform(fitGrid
+        ? frameTransform(bounds)!
+        : {
+            zoom: 1,
+            offset: { x: area.x + (area.width - rect.width) / 2 - rect.x, y: area.y + (area.height - rect.height) / 2 - rect.y },
+          })
+    }
+    else if (state.zoom === 'fit') {
+      fit()
+    }
+    else if (state.zoom === 'selection') {
+      fitSelection()
+    }
+    else {
+      state.effectiveZoom = state.zoom
+    }
   }
   /** Shift canvas without changing selected variant. */
   function panBy(delta: CanvasPoint) {
-    if (state.arrangement === 'single') return
-    state.panOffset = { x: state.panOffset.x + delta.x, y: state.panOffset.y + delta.y }
-    const changed = state.zoom !== state.effectiveZoom
-    setActiveZoom(state.effectiveZoom)
-    if (changed) save()
+    setPanOffset({ x: state.panOffset.x + delta.x, y: state.panOffset.y + delta.y })
   }
   /** Update drag-owned translation while retaining the active arrangement's effective scale. */
   function setPanOffset(offset: CanvasPoint) {
     if (state.arrangement === 'single') return
     state.panOffset = offset
-    const changed = state.zoom !== state.effectiveZoom
+    const changed = state.zoomByArrange[state.arrangement] !== state.effectiveZoom
     setActiveZoom(state.effectiveZoom)
     if (changed) save()
   }
@@ -166,7 +183,7 @@ export function createCanvasStore(options: {
   function snapshotView(arrangement = state.arrangement): CanvasViewSnapshot {
     return { arrangement, zoomByArrange: { ...state.zoomByArrange }, panOffset: { ...state.panOffset } }
   }
-  /** Restore detached view state; Matrix enters Fit and awaits destination geometry. */
+  /** Restore detached view state; Matrix opens at 100% and awaits destination geometry. */
   function restoreView(snapshot: CanvasViewSnapshot) {
     state.zoomByArrange = { ...snapshot.zoomByArrange }
     state.arrangement = snapshot.arrangement
@@ -207,10 +224,11 @@ export function createCanvasStore(options: {
   /** Bring URL-selected frame into unobstructed canvas area. */
   function focusFrame(frame: CanvasFrameLayout) {
     selectFrame(frame)
-    revealFrame(frame)
+    // Default geometry already centers the selection, including oversized frames.
+    if (state.zoomByArrange[state.arrangement] !== undefined) revealFrame(frame)
   }
   /** Apply converged transforms only when values change, avoiding reactive layout feedback. */
-  function applyTransform(transform: ReturnType<typeof fitCanvas>, zoomTolerance = 0.000001) {
+  function applyTransform(transform: ReturnType<typeof fitCanvasTarget>, zoomTolerance = 0.000001) {
     if (Math.abs(state.effectiveZoom - transform.zoom) > zoomTolerance) state.effectiveZoom = transform.zoom
     if (Math.abs(state.panOffset.x - transform.offset.x) > 0.000001 || Math.abs(state.panOffset.y - transform.offset.y) > 0.000001) state.panOffset = transform.offset
   }
@@ -219,16 +237,7 @@ export function createCanvasStore(options: {
     const content = contentRect()
     if (!content.width || !content.height) return
     const options = { padding: 32, inspectorWidth: state.inspectorWidth, ...state.contentInsets }
-    let zoom = state.effectiveZoom
-    let transform = fitCanvas(typeof frame === 'function' ? frame(zoom) : frame, state.viewport, options)
-    // Labels/gaps stay in screen pixels: resolve their world bounds at each candidate scale.
-    if (typeof frame === 'function') {
-      for (let pass = 0; Math.abs(transform.zoom - zoom) > 0.000001 && pass < 32; pass++) {
-        zoom = transform.zoom
-        transform = fitCanvas(frame(zoom), state.viewport, options)
-      }
-    }
-    return transform
+    return fitCanvasTarget(frame, state.viewport, options, state.effectiveZoom)
   }
   /** Refit the measured selection without replacing its persistent mode. */
   function fitSelection() {
@@ -252,12 +261,12 @@ export function createCanvasStore(options: {
     setActiveZoom('selection')
     fitSelection()
   }
-  /** Story entry defaults defer List/Matrix fitting until destination geometry arrives. */
+  /** Let destination geometry center the new story without reusing outgoing bounds. */
   function resetZoom() {
-    if (state.arrangement !== 'list' && state.arrangement !== 'matrix') return fit()
-    // Story transitions must wait for destination geometry instead of fitting the old story.
     selectionBounds = undefined
-    setActiveZoom(state.arrangement === 'matrix' ? 'fit' : 'selection')
+    delete state.zoomByArrange[state.arrangement]
+    state.zoom = 1
+    state.effectiveZoom = 1
     save()
   }
   return Object.assign(state, { setZoom, setArrangement, fit, resetZoom, setGeometry, setSingleGeometry, panBy, setPanOffset, snapshotView, restoreView, revealFrame, selectFrame, focusFrame, zoomToFrame, zoomToSelection, contentSizes: createCanvasContentSizes(),

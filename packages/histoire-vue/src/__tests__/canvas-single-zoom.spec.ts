@@ -22,12 +22,17 @@ function scrollFixture(width = 1600, height = 1000) {
     },
   }), { attachTo: document.body })
   const element = surface.value!
-  Object.defineProperties(element, { clientWidth: { value: 800 }, clientHeight: { value: 600 } })
+  Object.defineProperties(element, {
+    clientWidth: { value: 800 },
+    clientHeight: { value: 600 },
+    scrollWidth: { get: () => Math.max(800, width * canvas.effectiveZoom) },
+    scrollHeight: { get: () => Math.max(600, height * canvas.effectiveZoom) },
+  })
   vi.spyOn(element, 'getBoundingClientRect').mockImplementation(() => ({ left: 100, top: 50, width: 800, height: 600 }) as DOMRect)
   const frame = element.firstElementChild as HTMLElement
   vi.spyOn(frame, 'getBoundingClientRect').mockImplementation(() => {
     const displayedWidth = Number.parseFloat(frame.style.width)
-    return { left: 100 + Math.max(0, (800 - displayedWidth) / 2) - element.scrollLeft, top: 50 - element.scrollTop, width: displayedWidth, height: height * displayedWidth / width } as DOMRect
+    return { left: 100 + Math.max(0, (800 - displayedWidth) / 2) - element.scrollLeft, top: 50 + Math.max(0, (600 - height * displayedWidth / width) / 2) - element.scrollTop, width: displayedWidth, height: height * displayedWidth / width } as DOMRect
   })
   return { canvas, frameId, element, wrapper }
 }
@@ -37,14 +42,16 @@ describe('single native zoom anchoring', () => {
     const test = scrollFixture()
     try {
       await nextTick()
+      expect(test.element.scrollLeft).toBe(400)
+      expect(test.element.scrollTop).toBe(200)
       test.canvas.setZoom(0.75, { x: 216, y: 336 })
       test.canvas.setZoom(1, { x: 216, y: 336 })
       await nextTick()
-      expect(test.element.scrollLeft).toBe(200)
+      expect(test.element.scrollLeft).toBe(400)
       expect(test.element.scrollTop).toBe(200)
       test.canvas.setZoom(2, { x: 216, y: 336 })
       await nextTick()
-      expect(test.element.scrollLeft).toBe(600)
+      expect(test.element.scrollLeft).toBe(1000)
       expect(test.element.scrollTop).toBe(600)
       test.canvas.fit()
       await nextTick()
@@ -61,7 +68,7 @@ describe('single native zoom anchoring', () => {
       test.canvas.setZoom(4)
       await nextTick()
       expect(test.element.scrollLeft).toBe(200)
-      expect(test.element.scrollTop).toBe(900)
+      expect(test.element.scrollTop).toBe(300)
     }
     finally { test.wrapper.unmount() }
   })
@@ -69,15 +76,15 @@ describe('single native zoom anchoring', () => {
   it('retires pending scroll adjustments when variant changes or surface unmounts', async () => {
     const test = scrollFixture()
     await nextTick()
-    test.canvas.setZoom(1, { x: 216, y: 336 })
+    test.canvas.setZoom(1.5, { x: 216, y: 336 })
     test.frameId.value = 'second'
     await nextTick()
-    expect(test.element.scrollLeft).toBe(0)
-    expect(test.element.scrollTop).toBe(0)
+    expect(test.element.scrollLeft).toBe(800)
+    expect(test.element.scrollTop).toBe(450)
     test.canvas.setZoom(2, { x: 216, y: 336 })
     test.wrapper.unmount()
     await nextTick()
-    expect(test.element.scrollLeft).toBe(0)
-    expect(test.element.scrollTop).toBe(0)
+    expect(test.element.scrollLeft).toBe(800)
+    expect(test.element.scrollTop).toBe(450)
   })
 })

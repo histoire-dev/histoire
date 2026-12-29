@@ -145,7 +145,7 @@ describe('canvas overlay geometry', () => {
     expect(test.canvas.zoom).toBe(zoom)
   })
 
-  it('keeps documentation-only targets unselected in List selection mode', async () => {
+  it('keeps documentation-only targets unselected on default List entry', async () => {
     const test = await canvasFixture('fit', 900, false, 'list')
     // Legacy docs catalogs can still contain a synthetic variant.
     test.fixture.descriptor.catalog.stories.find(story => story.id === 'docs')!.variants.push({ id: '_default', title: 'Default' })
@@ -153,7 +153,7 @@ describe('canvas overlay geometry', () => {
     await test.session.selection.select({ storyId: 'docs', variantId: null })
     await flushPromises()
     expect(test.session.getSnapshot().selection).toEqual({ storyId: 'docs', variantId: null })
-    expect(test.canvas.zoom).toBe('selection')
+    expect(test.canvas.zoom).toBe(1)
   })
 
   it('defers initial List selection fit until viewport is measurable', async () => {
@@ -202,7 +202,7 @@ describe('canvas overlay geometry', () => {
     await test.session.selection.select({ storyId: 'a:b', variantId: 'other' })
     await flushPromises()
     expect(test.canvas.zoom).toBe('fit')
-    test.canvas.resetZoom()
+    test.canvas.zoomToSelection(test.canvas.bounds)
     await test.resize()
     expect(test.canvas.zoom).toBe('selection')
     assertSelectionFits(test)
