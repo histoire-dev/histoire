@@ -34,9 +34,11 @@ export default _defineComponent({
       rawVariants = options.variants
     }
 
-    for (const index in props.story.variants) {
+    const { variants, testVariant } = props.story
+    for (const [index, variant] of variants.entries()) {
+      if (testVariant && testVariant.id !== variant.id) continue
       const rawVariant = rawVariants[index]
-      Object.assign(props.story.variants[index], {
+      Object.assign(variant, {
         slots: () => ({ default: rawVariant.onMount, controls: rawVariant.onMountControls }),
         source: rawVariant.source ?? options.source,
         responsiveDisabled: rawVariant.responsiveDisabled ?? options.responsiveDisabled,

@@ -34,11 +34,11 @@ function updateVariant () {
     })
   }
 }
-updateVariant()
-
-afterUpdate(() => {
+// Every declaration consumes its ordinal, but only the test target needs setup.
+if (!story.testVariant || story.testVariant.id === variant.id) {
   updateVariant()
-})
+  afterUpdate(updateVariant)
+}
 </script>
 
 {#if false}

@@ -43,16 +43,32 @@ it('uses the live discovery canvas once, then mounts each further browser case f
 import { onMounted, ref } from 'vue'
 const mount = ref(0)
 onMounted(() => {
-  window.storyMountCount = (window.storyMountCount ?? 0) + 1
-  mount.value = window.storyMountCount
+  const count = (window.storyMountCount ?? 0) + 1
+  window.storyMountCount = count
+  // First-frame updates must reach the canvas before assertions run.
+  requestAnimationFrame(() => {
+    mount.value = count
+  })
 })
 </script><template><button :data-mount="mount">Fresh state</button></template>`)
     await writeFile(join(fixture.root, 'Mount.story.vue'), `<script setup>
 import MountCounter from './MountCounter.vue'
 import { onTest } from 'histoire/client'
 import { afterEach, expect, it } from 'vitest'
+async function selectedState() {
+  await Promise.resolve()
+  return { label: 'Initialized' }
+}
+function siblingState() {
+  window.siblingInitialized = true
+  return {}
+}
 onTest(({ canvas, variant }) => {
-  afterEach(() => expect(canvas.isConnected).toBe(true))
+  afterEach(() => {
+    expect(canvas.isConnected).toBe(true)
+    expect(window.siblingInitialized).toBeUndefined()
+    expect(variant.state.label).toBe('Initialized')
+  })
   it('first ' + variant.id, () => {
     const button = canvas.querySelector('button')
     expect(button.dataset.mount).toBe('1')
@@ -65,7 +81,7 @@ onTest(({ canvas, variant }) => {
   })
   it.skip('skipped case', () => { throw new Error('must stay skipped') })
 })
-</script><template><Story id="mount"><Variant id="main"><MountCounter /></Variant></Story></template>`)
+</script><template><Story id="mount"><Variant id="other" :init-state="siblingState">Other</Variant><Variant id="main" :init-state="selectedState"><MountCounter /></Variant></Story></template>`)
 
     for (let run = 0; run < 2; run++) {
       const result = await project.runTests({ storyId: 'mount', variantId: 'main' })

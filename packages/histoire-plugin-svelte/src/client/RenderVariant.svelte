@@ -14,7 +14,7 @@ $: shouldRender = currentVariant.id === variant.id
 export let source = null
 
 $: {
-  if (source != null) {
+  if (source != null && (!story.testVariant || shouldRender)) {
     Object.assign(currentVariant, {
       source,
     })

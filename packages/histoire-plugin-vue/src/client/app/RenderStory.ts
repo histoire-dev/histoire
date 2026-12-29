@@ -80,10 +80,15 @@ export default _defineComponent({
       stateSync = syncStateBundledAndExternal(props.variant.state, externalState)
     }
 
+    /** Flush the bundled state bridge after the host's first frame. */
     async function waitForVariantStateSettled() {
       await _nextTick()
       await _nextTick()
-      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+      // Isolated tests only need the mounted canvas. Interactive renderers
+      // also wait for paint before publishing their runtime snapshot.
+      if (!props.story.testVariant) {
+        await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+      }
     }
 
     async function mountVariant() {

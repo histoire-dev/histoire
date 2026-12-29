@@ -51,6 +51,27 @@ describe('react story collection', () => {
 })
 
 describe('react runtime adapters', () => {
+  it('initializes only the selected declaration in an isolated test mount', async () => {
+    let siblingInitialized = false
+    const story = runtimeStory(() => (
+      <Story>
+        <Variant initState={() => {
+          siblingInitialized = true
+          return {}
+        }}
+        >
+          First
+        </Variant>
+        <Variant initState={() => ({ label: 'Second' })}>{({ state }) => <p>{state.label}</p>}</Variant>
+      </Story>
+    ))
+    story.testVariant = story.variants[1]
+    await mount(MountStory, { story })
+    const target = await mount(RenderStory, { story, variant: story.testVariant })
+    expect(target.textContent).toContain('Second')
+    expect(siblingInitialized).toBe(false)
+  })
+
   /** Story exercises inherited state, controls, source, and setup providers. */
   function Example() {
     return (

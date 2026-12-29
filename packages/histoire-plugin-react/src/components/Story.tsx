@@ -43,9 +43,20 @@ export function Story<S extends Record<string, any> = Record<string, any>>(props
     if (index === -1) storyData.push(collectedStory)
     else storyData[index] = collectedStory
   }
-  return declarations.map((declaration, index) => (
-    <HstContext.Provider key={declaration.key ?? index} value={{ ...context, collectedStory, storyProps: props, index, implicit }}>
-      {declaration}
-    </HstContext.Provider>
-  ))
+  /** Keep original declaration ordinals for generated IDs and inherited state. */
+  function renderDeclaration(declaration: ReactElement<VariantProps>, index: number) {
+    return (
+      <HstContext.Provider key={declaration.key ?? index} value={{ ...context, collectedStory, storyProps: props, index, implicit }}>
+        {declaration}
+      </HstContext.Provider>
+    )
+  }
+
+  const story = context.story
+  const target = story?.testVariant
+  if (story && target) {
+    const index = story.variants.findIndex(variant => variant.id === target.id)
+    return declarations[index] ? renderDeclaration(declarations[index], index) : null
+  }
+  return declarations.map(renderDeclaration)
 }

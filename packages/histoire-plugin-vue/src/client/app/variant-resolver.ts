@@ -12,6 +12,11 @@ interface Branch {
   positions?: Branch[]
 }
 
+/** Whether a slot entry declares a Histoire variant. */
+function isVariantDeclaration(child: VNodeChild): boolean {
+  return isVNode(child) && typeof child.type === 'object' && '__histoireType' in child.type && child.type.__histoireType === 'variant'
+}
+
 /** Declaration identities from the configuration pass, shared by canvas and controls. */
 const declarations = new WeakMap<Story, Branch>()
 
@@ -47,23 +52,37 @@ export function createVariantResolver(owner: Story, mode: 'mount' | 'render') {
   /** Match each variant declaration to its current catalog entry. */
   return (nodes: VNode[], story: Story, bind: (node: VNode, variant: Variant) => VNode) => {
     let index = 0
-    const variants = new Map(story.variants.map(variant => [variant.id, variant]))
+    // Test sessions own one target. Still walk every declaration to preserve
+    // implicit IDs and keyed branches, without mounting unrelated components.
+    const target = story.testVariant
+    const catalog = target ? toRaw(story.variants) : story.variants
+    const candidates = target ? [target] : catalog
+    const variants = new Map(candidates.map(variant => [variant.id, variant]))
 
     /** Copy only the paths containing variant declarations. */
     function visit(children: VNodeArrayChildren, parent: Branch): VNodeArrayChildren {
-      let result: VNodeArrayChildren
+      // Pure v-for lists need no comment placeholders in isolated tests.
+      // Mixed slots keep their positions so adjacent components stay mounted.
+      const selected: VNodeArrayChildren | undefined = target && children.every(isVariantDeclaration) ? [] : undefined
+      let result: VNodeArrayChildren | undefined
       children.forEach((child, position) => {
         let replacement: VNodeChild
         if (Array.isArray(child)) {
           replacement = visit(child, childBranch(parent, position))
         }
         else if (isVNode(child)) {
-          if (typeof child.type === 'object' && '__histoireType' in child.type && child.type.__histoireType === 'variant') {
+          if (isVariantDeclaration(child)) {
             const branch = childBranch(parent, position, child.key)
             if (initial) {
-              branch.id = story.variants[index++]?.id
+              branch.id = catalog[index++]?.id
             }
             const variant = variants.get(child.props?.id ?? branch.id)
+            if (selected) {
+              if (variant) {
+                selected.push(bind(child, variant))
+              }
+              return
+            }
             replacement = variant ? bind(child, variant) : createCommentVNode()
           }
           else if (Array.isArray(child.children)) {
@@ -79,7 +98,7 @@ export function createVariantResolver(owner: Story, mode: 'mount' | 'render') {
           result[position] = replacement
         }
       })
-      return result ?? children
+      return selected ?? result ?? children
     }
 
     // Top-level slots are normalized VNodes and we only replace them with VNodes.

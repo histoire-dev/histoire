@@ -5,8 +5,9 @@ import { GenericMountStory, GenericRenderStory } from '@histoire/app/sandbox'
 import { createStoryExecutionOwner } from '@histoire/shared'
 import FloatingVue from '@histoire/vendors/floating-vue'
 import { createPinia } from '@histoire/vendors/pinia'
-import { createApp, h, nextTick } from '@histoire/vendors/vue'
+import { createApp, h, nextTick, shallowReactive, watch } from '@histoire/vendors/vue'
 import { applyOffscreenHostStyle } from './offscreen-host.js'
+import { withTimeout } from './variant-test-session/timeouts.js'
 import { getStoryVariant } from './variant-test-session/variant.js'
 
 interface RenderMountOptions {
@@ -58,7 +59,14 @@ export async function bootstrapVariant(
   withRegistry: WithRegistry,
   timeoutMs: number,
 ): Promise<BootstrappedVariant> {
-  const variant = getStoryVariant(file, variantId)
+  // Only the target needs observable readiness. Every adapter writes through
+  // the same entry, including ones that resolve initState after mounting.
+  const target = getStoryVariant(file, variantId)
+  const variant = shallowReactive(target)
+  file.story.variants[file.story.variants.indexOf(target)] = variant
+  // The mapped story belongs to one test mount. Keep the complete catalog for
+  // declaration order, without passing the target through enumerable story attrs.
+  Object.defineProperty(file.story, 'testVariant', { value: variant, configurable: true })
   const host = createHost()
   const registrations: HistoireTestRegistration[] = []
   const app = createTestApp(() => h('div', { class: 'htw-sandbox-hidden' }, [h(GenericMountStory, {
@@ -187,18 +195,20 @@ function cleanupMountedApp(app: App<Element>, host: HTMLElement) {
   host.remove()
 }
 
+/** Resume as soon as the adapter finishes configuration, even between frames. */
 async function waitForVariantConfig(variant: StoryFile['story']['variants'][number], timeoutMs: number) {
-  if (variant.configReady) {
-    return
+  if (variant.configReady) return
+
+  let stop: () => void
+  const ready = new Promise<void>((resolve) => {
+    stop = watch(() => variant.configReady, (configured) => {
+      if (configured) resolve()
+    })
+  })
+  try {
+    await withTimeout(ready, timeoutMs, () => new Error(`Timed out waiting for histoire variant "${variant.id}" to finish bootstrap.`))
   }
-
-  const start = Date.now()
-
-  while (!variant.configReady) {
-    if (Date.now() - start > timeoutMs) {
-      throw new Error(`Timed out waiting for histoire variant "${variant.id}" to finish bootstrap.`)
-    }
-
-    await new Promise(resolve => window.setTimeout(resolve, 16))
+  finally {
+    stop()
   }
 }
